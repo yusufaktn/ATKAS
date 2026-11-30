@@ -1,0 +1,6 @@
+{
+  "name": "ATKAS — Lapseki Tarım Rehberi",
+  "description": "Çanakkale Lapseki ilçesi için tarla sınırı, toprak tahlili ve iklim verilerine dayalı Akıllı Tarım Karar Destek Sistemi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

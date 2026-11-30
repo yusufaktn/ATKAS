@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --canvas: #F5F6F3;
+    --surface: #FFFFFF;
+    --surface-muted: #ECEFE9;
+    --border-line: #E0E4DA;
+    --primary: #1E4620;
+    --primary-hover: #153317;
+    --accent: #C2591A;
+    --ink: #1C261D;
+    --text-muted: #58635A;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "Onest", system-ui, -apple-system, sans-serif;
+    font-size: 14.5px;
+    line-height: 1.55;
+    background-color: var(--canvas);
+    color: var(--ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: "Bricolage Grotesque", "Onest", system-ui, sans-serif;
+    text-wrap: balance;
+  }
+}
+
+.font-metric {
+  font-family: "Bricolage Grotesque", "Onest", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.gis-panel {
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid #DCE1D6;
+  box-shadow: 0 12px 32px -8px rgba(28, 38, 29, 0.16);
+}
+
+.field-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.field-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.field-scroll::-webkit-scrollbar-thumb {
+  background-color: #CFD5C8;
+  border-radius: 3px;
+}
+
+.field-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #B4BDA9;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Leaflet map refinements */
+.leaflet-container {
+  font-family: "Onest", system-ui, sans-serif;
+  background-color: #E7EBE3;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid #DCE1D6 !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(28, 38, 29, 0.12) !important;
+}
+
+.leaflet-control-zoom a {
+  background-color: #FFFFFF !important;
+  color: #1C261D !important;
+  border-bottom-color: #E0E4DA !important;
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #F5F6F3 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #58635A !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+}
+
+@media (max-width: 767px) {
+  .leaflet-bottom.leaflet-right {
+    bottom: 204px !important;
+    right: 6px !important;
+  }
+
+  .leaflet-control-attribution {
+    display: none !important;
+  }
+}
+
+.parcel-area-tooltip {
+  background-color: #1E4620 !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 10px !important;
+  padding: 5px 10px !important;
+  font-family: "Bricolage Grotesque", "Onest", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 20px rgba(28, 38, 29, 0.28) !important;
+  white-space: nowrap !important;
+}
+
+.parcel-area-tooltip::before {
+  display: none !important;
+}

@@ -1,0 +1,42 @@
+{
+  "entities": {
+    "UserSessionRecord": {
+      "title": "UserSessionRecord",
+      "description": "Minimal authenticated user identity record used solely when syncing Firebase Auth profiles.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified user email address",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserSessionRecord"
+      },
+      "description": "Private user identity documents isolated by UID; application domain data is persisted in the Backend API (PostgreSQL)."
+    }
+  }
+}

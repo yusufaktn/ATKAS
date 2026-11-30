@@ -1,0 +1,29 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Entity
+{
+    public class ToprakAnalizi:BaseEntity
+    {
+        public int ParselId { get; set; }
+        public Parsel Parsel { get; set; } = null!;
+
+        public  DateTime? AnalizTarihi { get; set; }
+        public double? PhDegeri { get; set; } // Örn: 6.8
+        public double? OrganikMaddeYuzdesi { get; set; } // Örn: 2.1 (%)
+
+        [MaxLength(50)]
+        public string? ToprakTeksturu { get; set; } // Örn: "Tınlı", "Killi-Tınlı", "Kumlu"
+
+        // İleride eklenebilecek opsiyonel rapor verileri
+        public double? KirecYuzdesi { get; set; }
+        public double? Tuzluluk { get; set; }
+
+        [MaxLength(500)]
+        public string? Notlar { get; set; }
+    }
+}
