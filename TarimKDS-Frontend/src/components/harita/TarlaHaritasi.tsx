@@ -155,14 +155,16 @@ export function TarlaHaritasi({
       }
       map.remove();
       mapRef.current = null;
+      cizimAraciRef.current = null;
     };
   }, []);
 
   useEffect(() => {
     if (mobildeHaritaAktif && mapRef.current) {
-      setTimeout(() => {
+      const boyutZamanlayicisi = window.setTimeout(() => {
         mapRef.current?.invalidateSize();
       }, 60);
+      return () => window.clearTimeout(boyutZamanlayicisi);
     }
   }, [mobildeHaritaAktif]);
 

@@ -80,7 +80,7 @@ async function logoDataUrlGetir(): Promise<string | null> {
     const res = await fetch(
       '/assets/aistudio/WhatsApp_Image_2026-11-29_at_21.11.21_247e7942.jpeg'
     );
-    if (!res.ok) return null;
+    if (!res.ok || !res.headers.get('content-type')?.startsWith('image/')) return null;
     const blob = await res.blob();
     return await new Promise<string | null>((resolve) => {
       const reader = new FileReader();

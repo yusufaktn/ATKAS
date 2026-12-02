@@ -22,6 +22,9 @@ namespace Entity
         [Column(TypeName = "jsonb")]
         public string PoligonKoordidantJson { get; set; } = "[]";
         public double? AlanDekar { get; set; }
+        public bool OrnekMi { get; set; }
+        public string? SahipEposta { get; set; }
+        public MuhendisIncelemesi? MuhendisIncelemesi { get; set; }
 
         public ICollection<ToprakAnalizi> ToprakAnalizleri { get; set; } = new List<ToprakAnalizi>();
         public ICollection<IklimKaydi> IklimKayitlari { get; set; } = new List<IklimKaydi>();

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   LAPSEKI_BOLGELERI,
   LAPSEKI_URUN_KRITERLERI,
@@ -9,7 +9,6 @@ import {
   AnalizService,
   IklimService,
   ParselService,
-  ZiraatService,
 } from '../services/apiServices.ts';
 import type {
   DegerlendirmeYanitiDto,
@@ -29,7 +28,7 @@ export interface HaritaCizimSonucu {
   koyMahalle: string;
 }
 
-export function useTarlaCalismaAlani() {
+export function useTarlaCalismaAlani(haritaAktif: boolean) {
   const baslangicParsel = ORNEK_LAPSEKI_PARSELLERI[0];
 
   const [kayitliParseller, setKayitliParseller] = useState<ParselDto[]>(
@@ -65,43 +64,44 @@ export function useTarlaCalismaAlani() {
   const [sonuc, setSonuc] = useState<DegerlendirmeYanitiDto | null>(null);
   const [yukleniyor, setYukleniyor] = useState(false);
   const [kaydedildiMesaji, setKaydedildiMesaji] = useState<string | null>(null);
+  const iklimIstegi = useRef(0);
 
   const bolgeIkliminiGuncelle = useCallback(
     async (enlem: number, boylam: number) => {
+      const istek = ++iklimIstegi.current;
       setIklimYukleniyor(true);
       try {
         const yeniIklim = await IklimService.getir(enlem, boylam);
-        setAktifIklim(yeniIklim);
+        if (istek === iklimIstegi.current) setAktifIklim(yeniIklim);
         return yeniIklim;
       } finally {
-        setIklimYukleniyor(false);
+        if (istek === iklimIstegi.current) setIklimYukleniyor(false);
       }
     },
     []
   );
 
+  const parselListeIstegi = useRef(0);
+  const parselleriYenile = useCallback(async (oturumlu: boolean) => {
+    const istek = ++parselListeIstegi.current;
+    setKayitliParseller(ORNEK_LAPSEKI_PARSELLERI);
+    const liste = await ParselService.listele(oturumlu);
+    if (istek === parselListeIstegi.current) setKayitliParseller(liste);
+  }, []);
+
   useEffect(() => {
-    ParselService.listele().then((liste) => {
-      if (liste.length > 0) setKayitliParseller(liste);
-    });
     AnalizService.urunKriterleriniGetir().then((liste) => {
       if (liste.length > 0) setUrunKriterleri(liste);
     });
+  }, []);
+
+  useEffect(() => {
+    if (!haritaAktif || iklimIstegi.current > 0) return;
     void bolgeIkliminiGuncelle(
       baslangicParsel.merkezEnlem,
       baslangicParsel.merkezBoylam
     );
-  }, [baslangicParsel.merkezEnlem, baslangicParsel.merkezBoylam, bolgeIkliminiGuncelle]);
-
-  const yetkiliParselleriYenile = useCallback(() => {
-    ZiraatService.parselleriGetir()
-      .then((liste) => {
-        if (liste.length > 0) setKayitliParseller(liste);
-      })
-      .catch(() => {
-        // Yetki veya ağ hatasında mevcut listeyle devam et
-      });
-  }, []);
+  }, [haritaAktif, baslangicParsel.merkezEnlem, baslangicParsel.merkezBoylam, bolgeIkliminiGuncelle]);
 
   const analizCalistir = useCallback(
     async (parsel: ParselDto, toprak: ToprakAnaliziDto) => {
@@ -214,6 +214,7 @@ export function useTarlaCalismaAlani() {
   const tarlaKaydet = useCallback(async () => {
     const kaydedilecek: ParselDto = {
       ...aktifParsel,
+      id: aktifParsel.ornekMi ? undefined : aktifParsel.id,
       parselAdi:
         aktifParsel.parselAdi.trim() ||
         `${aktifParsel.koyMahalle || 'Lapseki'} Tarlam`,
@@ -221,7 +222,13 @@ export function useTarlaCalismaAlani() {
       ornekMi: false,
     };
 
-    const kayit = await ParselService.kaydet(kaydedilecek);
+    let kayit: ParselDto;
+    try {
+      kayit = await ParselService.kaydet(kaydedilecek);
+    } catch (error) {
+      setKaydedildiMesaji(error instanceof Error ? error.message : 'Tarla kaydedilemedi.');
+      return;
+    }
     setAktifParsel(kayit);
     setKayitliParseller((prev) => [
       kayit,
@@ -233,7 +240,12 @@ export function useTarlaCalismaAlani() {
   }, [aktifParsel, aktifToprak]);
 
   const parselSil = useCallback(async (id: number) => {
-    await ParselService.sil(id);
+    try {
+      await ParselService.sil(id);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Tarla silinemedi.');
+      return;
+    }
     setKayitliParseller((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
@@ -264,7 +276,7 @@ export function useTarlaCalismaAlani() {
     setSonuc,
     yukleniyor,
     kaydedildiMesaji,
-    yetkiliParselleriYenile,
+    parselleriYenile,
     analizCalistir,
     bolgeSec,
     cizimTamamlandi,

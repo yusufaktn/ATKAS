@@ -15,6 +15,7 @@ namespace Entity
         public  DateTime? AnalizTarihi { get; set; }
         public double? PhDegeri { get; set; } // Örn: 6.8
         public double? OrganikMaddeYuzdesi { get; set; } // Örn: 2.1 (%)
+        public bool TahlilYok { get; set; }
 
         [MaxLength(50)]
         public string? ToprakTeksturu { get; set; } // Örn: "Tınlı", "Killi-Tınlı", "Kumlu"
