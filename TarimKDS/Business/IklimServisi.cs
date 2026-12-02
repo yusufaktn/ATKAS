@@ -1,0 +1,64 @@
+using Dto;
+using System.Globalization;
+using System.Net.Http.Json;
+using System.Text.Json;
+
+namespace Business;
+
+public class IklimServisi(HttpClient http)
+{
+    private static readonly CultureInfo Turkce = CultureInfo.GetCultureInfo("tr-TR");
+    public static readonly Iklim Varsayilan = new(15.4, 4.8, 624, "Düşük", "Lapseki Bölgesel İklim Referansı",
+        "Son 5 yıl Lapseki ortalaması",
+        [new("Pzt", "24 Kas", 12.4, 1.2), new("Sal", "25 Kas", 13.1, 0),
+         new("Çar", "26 Kas", 11.8, 6.4), new("Per", "27 Kas", 10.6, 11.2),
+         new("Cum", "28 Kas", 11.9, 2), new("Cmt", "29 Kas", 13.5, 0), new("Paz", "30 Kas", 14.2, 0.4)]);
+
+    public async Task<Iklim> Getir(double lat, double lng)
+    {
+        var konum = FormattableString.Invariant($"latitude={lat:F4}&longitude={lng:F4}&timezone=Europe/Istanbul");
+        var tarihsel = GunleriGetir($"https://archive-api.open-meteo.com/v1/archive?{konum}&start_date=2021-01-01&end_date=2025-12-31&daily=temperature_2m_mean,temperature_2m_min,precipitation_sum");
+        var haftalik = GunleriGetir($"https://api.open-meteo.com/v1/forecast?{konum}&past_days=6&forecast_days=1&daily=temperature_2m_mean,precipitation_sum");
+
+        var trend = (await haftalik).Where(g => g.Sicaklik.HasValue)
+            .Select(g => new IklimNoktasi(g.Tarih.ToString("ddd", Turkce), g.Tarih.ToString("dd MMM", Turkce),
+                Math.Round(g.Sicaklik!.Value, 1), Math.Round(g.Yagis ?? 0, 1))).ToArray();
+        if (trend.Length < 4) trend = Varsayilan.HaftalikTrend!;
+
+        var gunler = await tarihsel;
+        var sicaklik = gunler.Average(g => g.Sicaklik);
+        var minimum = gunler.Average(g => g.Minimum);
+        if (sicaklik is null || minimum is null) return Varsayilan with { HaftalikTrend = trend };
+
+        var yil = Math.Max(1, gunler.Length / 365.25);
+        var don = gunler.Count(g => (g.Tarih.Month is 3 or 4) && g.Minimum <= 0) / yil;
+        return new(Math.Round(sicaklik.Value, 1), Math.Round(minimum.Value, 1),
+            Math.Round(gunler.Sum(g => g.Yagis ?? 0) / yil),
+            don >= 6 ? "Yüksek" : don >= 2.5 ? "Orta" : "Düşük",
+            "Open-Meteo Tarihsel İklim Servisi", "2021–2025 (5 yıllık tarla konumu ortalaması)", trend);
+    }
+
+    private async Task<Gun[]> GunleriGetir(string url)
+    {
+        try
+        {
+            var json = await http.GetFromJsonAsync<JsonElement>(url);
+            var daily = json.GetProperty("daily");
+            return daily.GetProperty("time").EnumerateArray().Select((tarih, index) => new Gun(
+                DateOnly.ParseExact(tarih.GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture),
+                Oku(daily, "temperature_2m_mean", index), Oku(daily, "temperature_2m_min", index),
+                Oku(daily, "precipitation_sum", index))).ToArray();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException
+            or KeyNotFoundException or InvalidOperationException or FormatException)
+        {
+            return [];
+        }
+    }
+
+    private static double? Oku(JsonElement daily, string alan, int index) =>
+        daily.TryGetProperty(alan, out var dizi) && index < dizi.GetArrayLength() &&
+        dizi[index].ValueKind == JsonValueKind.Number ? dizi[index].GetDouble() : null;
+
+    private record Gun(DateOnly Tarih, double? Sicaklik, double? Minimum, double? Yagis);
+}

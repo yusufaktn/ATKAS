@@ -59,6 +59,10 @@ export function GirisModal({
         setHata('Giriş penceresi kapatıldı. Devam etmek için tekrar deneyin.');
       } else if (kodVeyaMesaj.includes('auth/popup-blocked')) {
         setHata('Tarayıcı açılır pencereyi engelledi. Lütfen açılır pencerelere izin verin.');
+      } else if (kodVeyaMesaj.includes('auth/unauthorized-domain')) {
+        setHata('Bu adres Firebase’de yetkili değil. Firebase Authentication ayarlarında alan adını ekleyin.');
+      } else if (kodVeyaMesaj.includes('auth/operation-not-allowed')) {
+        setHata('Google girişi Firebase Authentication ayarlarında etkin değil.');
       } else if (kodVeyaMesaj.includes('auth/network-request-failed')) {
         setHata('Ağ bağlantısı kurulamadı. İnternet bağlantınızı kontrol edin.');
       } else {

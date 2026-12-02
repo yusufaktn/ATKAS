@@ -9,6 +9,7 @@ export function useOturum(onYetkiliGiris?: (profil: KullaniciProfilDto) => void)
   const [girisModalAcik, setGirisModalAcik] = useState(false);
 
   useEffect(() => {
+    let etkin = true;
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (!firebaseUser) {
         setKullanici(null);
@@ -16,6 +17,7 @@ export function useOturum(onYetkiliGiris?: (profil: KullaniciProfilDto) => void)
       }
 
       AuthService.oturumProfiliniGetir().then((profil) => {
+        if (!etkin || auth.currentUser !== firebaseUser) return;
         if (profil) {
           setKullanici(profil);
           onYetkiliGiris?.(profil);
@@ -25,7 +27,10 @@ export function useOturum(onYetkiliGiris?: (profil: KullaniciProfilDto) => void)
       });
     });
 
-    return () => unsubscribe();
+    return () => {
+      etkin = false;
+      unsubscribe();
+    };
   }, [onYetkiliGiris]);
 
   const cikisYap = useCallback(async () => {

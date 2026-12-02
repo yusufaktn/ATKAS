@@ -30,9 +30,7 @@ export default function App() {
 
   const handleYetkiliGiris = useCallback(
     (profil: KullaniciProfilDto) => {
-      if (profil.rol === 'ziraat_muhendisi' || profil.rol === 'admin') {
-        yetkiliParselleriYenile();
-      }
+      void yetkiliParselleriYenile(profil.rol);
     },
     [yetkiliParselleriYenile]
   );
@@ -87,6 +85,8 @@ export default function App() {
 
   async function handleCikisYap() {
     await cikisYap();
+    alan.cizimTemizlendi();
+    await yetkiliParselleriYenile();
     setAktifGorunum('harita');
   }
 
@@ -160,7 +160,10 @@ export default function App() {
             setMobilSekme('sonuclar');
             void alan.analizCalistir(alan.aktifParsel, alan.aktifToprak);
           }}
-          onTarlaKaydet={() => void alan.tarlaKaydet()}
+          onTarlaKaydet={() => {
+            if (!kullanici) setGirisModalAcik(true);
+            else void alan.tarlaKaydet();
+          }}
         />
       )}
 
@@ -209,6 +212,7 @@ export default function App() {
         onKapat={() => setGirisModalAcik(false)}
         onGirisBasarili={(profil) => {
           setKullanici(profil);
+          handleYetkiliGiris(profil);
           if (profil.rol === 'admin') {
             setAktifGorunum('admin');
           } else if (profil.rol === 'ziraat_muhendisi') {

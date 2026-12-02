@@ -1,4 +1,4 @@
-import { signInWithPopup, signOut } from 'firebase/auth';
+import { signInWithPopup, signOut, type User } from 'firebase/auth';
 import { environment } from '../config/environment.ts';
 import {
   LAPSEKI_URUN_KRITERLERI,
@@ -21,7 +21,6 @@ import type {
   UrunKriteriDto,
 } from '../types/tarim.ts';
 
-const YEREL_DEPOLAMA_ANAHTARI = 'atkas_lapseki_parseller_v1';
 const API_BASE = environment.apiUrl.replace(/\/$/, '');
 
 async function yetkiliBasliklar(jsonIcerik = true): Promise<HeadersInit> {
@@ -52,62 +51,50 @@ async function hataMesajiCoz(res: Response, varsayilanMesaj: string): Promise<st
   }
 }
 
-function yereldenOku(): ParselDto[] {
-  try {
-    const raw = window.localStorage.getItem(YEREL_DEPOLAMA_ANAHTARI);
-    if (!raw) {
-      window.localStorage.setItem(
-        YEREL_DEPOLAMA_ANAHTARI,
-        JSON.stringify(ORNEK_LAPSEKI_PARSELLERI)
-      );
-      return [...ORNEK_LAPSEKI_PARSELLERI];
-    }
-    const parsed = JSON.parse(raw) as ParselDto[];
-    return Array.isArray(parsed) && parsed.length > 0
-      ? parsed
-      : [...ORNEK_LAPSEKI_PARSELLERI];
-  } catch {
-    return [...ORNEK_LAPSEKI_PARSELLERI];
-  }
+const bekleyenOturumlar = new WeakMap<User, Promise<KullaniciProfilDto>>();
+
+function oturumuDogrula(kullanici: User): Promise<KullaniciProfilDto> {
+  const bekleyen = bekleyenOturumlar.get(kullanici);
+  if (bekleyen) return bekleyen;
+
+  const istek = oturumIstegiGonder(kullanici).finally(() => bekleyenOturumlar.delete(kullanici));
+  bekleyenOturumlar.set(kullanici, istek);
+  return istek;
 }
 
-function yereleYaz(parseller: ParselDto[]): void {
-  try {
-    window.localStorage.setItem(YEREL_DEPOLAMA_ANAHTARI, JSON.stringify(parseller));
-  } catch {
-    // Tarayıcı depolaması kısıtlıysa sessizce devam et
+async function oturumIstegiGonder(kullanici: User): Promise<KullaniciProfilDto> {
+  const token = await kullanici.getIdToken();
+  const res = await fetch(`${API_BASE}/auth/oturum`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    const varsayilanMesaj = res.status === 403
+      ? 'Bu hesap ATKAS’ta etkin değil.'
+      : 'Oturum doğrulanamadı.';
+    throw new Error(await hataMesajiCoz(res, varsayilanMesaj));
   }
+
+  return (await res.json()) as KullaniciProfilDto;
 }
 
 export const AuthService = {
   async googleIleGirisYap(): Promise<KullaniciProfilDto> {
-    const sonuc = await signInWithPopup(auth, googleProvider);
-    const token = await sonuc.user.getIdToken(true);
-    const res = await fetch(`${API_BASE}/auth/oturum`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    if (!res.ok) {
-      const mesaj = await hataMesajiCoz(res, 'Oturum doğrulanamadı.');
-      await signOut(auth);
-      throw new Error(mesaj);
+    const { user } = await signInWithPopup(auth, googleProvider);
+    try {
+      return await oturumuDogrula(user);
+    } catch (error) {
+      if (auth.currentUser === user) await signOut(auth);
+      throw error;
     }
-    return (await res.json()) as KullaniciProfilDto;
   },
 
   async oturumProfiliniGetir(): Promise<KullaniciProfilDto | null> {
-    if (!auth.currentUser) return null;
+    const kullanici = auth.currentUser;
+    if (!kullanici) return null;
     try {
-      const headers = await yetkiliBasliklar();
-      const res = await fetch(`${API_BASE}/auth/oturum`, {
-        method: 'POST',
-        headers,
-      });
-      if (!res.ok) return null;
-      return (await res.json()) as KullaniciProfilDto;
+      return await oturumuDogrula(kullanici);
     } catch {
       return null;
     }
@@ -121,16 +108,12 @@ export const AuthService = {
 export const ParselService = {
   async listele(): Promise<ParselDto[]> {
     try {
-      const res = await fetch(`${API_BASE}/parseller`);
+      const headers = await yetkiliBasliklar(false);
+      const res = await fetch(`${API_BASE}/parseller`, { headers });
       if (!res.ok) throw new Error('Sunucu hatası');
-      const data = (await res.json()) as ParselDto[];
-      if (Array.isArray(data) && data.length > 0) {
-        yereleYaz(data);
-        return data;
-      }
-      return yereldenOku();
+      return await res.json();
     } catch {
-      return yereldenOku();
+      return [...ORNEK_LAPSEKI_PARSELLERI];
     }
   },
 
@@ -143,41 +126,20 @@ export const ParselService = {
       kayitTarihi: new Date().toISOString().slice(0, 10),
     };
 
-    try {
-      const headers = await yetkiliBasliklar();
-      const res = await fetch(`${API_BASE}/parseller`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(hazirParsel),
-      });
-      if (!res.ok) throw new Error('Kayıt hatası');
-      const kaydedilen = (await res.json()) as ParselDto;
-      const mevcut = yereldenOku();
-      yereleYaz([kaydedilen, ...mevcut.filter((p) => p.id !== kaydedilen.id)]);
-      return kaydedilen;
-    } catch {
-      const mevcut = yereldenOku();
-      const yeniId =
-        hazirParsel.id ??
-        mevcut.reduce((max, item) => Math.max(max, item.id ?? 0), 0) + 1;
-      const yerelKayit: ParselDto = { ...hazirParsel, id: yeniId, ornekMi: false };
-      yereleYaz([yerelKayit, ...mevcut.filter((p) => p.id !== yeniId)]);
-      return yerelKayit;
-    }
+    const headers = await yetkiliBasliklar();
+    const res = await fetch(`${API_BASE}/parseller`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(hazirParsel),
+    });
+    if (!res.ok) throw new Error(await hataMesajiCoz(res, 'Tarla kaydedilemedi.'));
+    return await res.json();
   },
 
   async sil(id: number): Promise<void> {
-    try {
-      const headers = await yetkiliBasliklar(false);
-      await fetch(`${API_BASE}/parseller/${id}`, {
-        method: 'DELETE',
-        headers,
-      });
-    } catch {
-      // Yerel listeden silmeye devam et
-    }
-    const mevcut = yereldenOku().filter((p) => p.id !== id);
-    yereleYaz(mevcut);
+    const headers = await yetkiliBasliklar(false);
+    const res = await fetch(`${API_BASE}/parseller/${id}`, { method: 'DELETE', headers });
+    if (!res.ok) throw new Error(await hataMesajiCoz(res, 'Tarla silinemedi.'));
   },
 };
 

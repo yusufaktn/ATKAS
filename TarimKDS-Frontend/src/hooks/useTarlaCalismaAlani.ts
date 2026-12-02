@@ -93,14 +93,11 @@ export function useTarlaCalismaAlani() {
     );
   }, [baslangicParsel.merkezEnlem, baslangicParsel.merkezBoylam, bolgeIkliminiGuncelle]);
 
-  const yetkiliParselleriYenile = useCallback(() => {
-    ZiraatService.parselleriGetir()
-      .then((liste) => {
-        if (liste.length > 0) setKayitliParseller(liste);
-      })
-      .catch(() => {
-        // Yetki veya ağ hatasında mevcut listeyle devam et
-      });
+  const yetkiliParselleriYenile = useCallback(async (rol?: string) => {
+    const liste = rol === 'admin' || rol === 'ziraat_muhendisi'
+      ? await ZiraatService.parselleriGetir().catch(() => ParselService.listele())
+      : await ParselService.listele();
+    setKayitliParseller(liste);
   }, []);
 
   const analizCalistir = useCallback(
@@ -214,6 +211,7 @@ export function useTarlaCalismaAlani() {
   const tarlaKaydet = useCallback(async () => {
     const kaydedilecek: ParselDto = {
       ...aktifParsel,
+      id: aktifParsel.ornekMi ? undefined : aktifParsel.id,
       parselAdi:
         aktifParsel.parselAdi.trim() ||
         `${aktifParsel.koyMahalle || 'Lapseki'} Tarlam`,
@@ -221,7 +219,13 @@ export function useTarlaCalismaAlani() {
       ornekMi: false,
     };
 
-    const kayit = await ParselService.kaydet(kaydedilecek);
+    let kayit: ParselDto;
+    try {
+      kayit = await ParselService.kaydet(kaydedilecek);
+    } catch (error) {
+      setKaydedildiMesaji(error instanceof Error ? error.message : 'Tarla kaydedilemedi.');
+      return;
+    }
     setAktifParsel(kayit);
     setKayitliParseller((prev) => [
       kayit,
@@ -233,7 +237,12 @@ export function useTarlaCalismaAlani() {
   }, [aktifParsel, aktifToprak]);
 
   const parselSil = useCallback(async (id: number) => {
-    await ParselService.sil(id);
+    try {
+      await ParselService.sil(id);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Tarla silinemedi.');
+      return;
+    }
     setKayitliParseller((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
