@@ -9,9 +9,6 @@ namespace Business.Concrete;
 
 public sealed class ZiraatManager(IParselRepository parselRepository, IKullaniciRepository kullaniciRepository) : IZiraatService
 {
-    public async Task<IEnumerable<ParselDto>> Listele() =>
-        (await parselRepository.TumunuListele()).Select(ParselEsleme.Olustur);
-
     public async Task<ParselDto> Incele(IncelemeIstegi istek, string eposta, string? adSoyad)
     {
         if (istek.Durum is not ("Beklemede" or "Onaylandi" or "TahlilTekrari"))

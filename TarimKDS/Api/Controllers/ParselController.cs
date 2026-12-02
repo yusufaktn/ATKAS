@@ -16,6 +16,10 @@ public class ParselController(IParselService servis) : ControllerBase
     public Task<IEnumerable<ParselDto>> Liste() =>
         servis.Listele(User.HasClaim("atkas_active", "true") ? Eposta : null);
 
+    [Authorize(Roles = "admin")]
+    [HttpGet("admin/parseller")]
+    public Task<IEnumerable<ParselDto>> YonetimListesi() => servis.TumunuListele();
+
     [Authorize(Policy = "Aktif")]
     [HttpPost("parseller")]
     public async Task<IActionResult> Kaydet(ParselDto istek) =>

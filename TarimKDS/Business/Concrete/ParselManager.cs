@@ -12,6 +12,9 @@ public sealed class ParselManager(IParselRepository parselRepository, Func<doubl
     public async Task<IEnumerable<ParselDto>> Listele(string? eposta) =>
         (await parselRepository.GorunurListe(eposta)).Select(ParselEsleme.Olustur);
 
+    public async Task<IEnumerable<ParselDto>> TumunuListele() =>
+        (await parselRepository.TumunuListele()).Select(ParselEsleme.Olustur);
+
     public async Task<ParselDto> Kaydet(ParselDto istek, string eposta, bool adminMi)
     {
         var hata = TarimDogrulama.Parsel(istek);

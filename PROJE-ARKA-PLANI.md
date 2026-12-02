@@ -15,7 +15,7 @@ ATKAS, Çanakkale’nin Lapseki ilçesindeki tarlalar için ürün uygunluğunu 
 | Haftalık iklim grafiği | Backend, **Open-Meteo Forecast API**’den son altı gün ve bugünün günlük sıcaklık ve yağış değerlerini ister. Tarihsel veri ya da grafik verisi alınamadığında ilgili bölüm için kodda tanımlı Lapseki referans değerleri kullanılır. [İklim servisi](TarimKDS/Business/IklimServisi.cs) |
 | Örnek parseller ve ürün kriterleri | Başlangıç JSON dosyası 6 örnek parsel, 5 bölge noktası ve şeftali, kiraz, üzüm, domates, biber ve fasulye için kriterler içerir. `seed` komutu parselleri ve kriterleri PostgreSQL’e ekler. Analiz sırasında kriterler veritabanından okunur. Yönetici bu değerleri güncelleyebilir. Bilimsel kaynakça başlangıç JSON’unda belirtilmediğinden bu eşikler proje kriterleri olarak değerlendirilmelidir. [Başlangıç verisi](TarimKDS/Api/ornek-veri.json), [Veri yükleme](TarimKDS/Api/BaslangicVerisi.cs) |
 | Kullanıcı kimliği ve yetkiler | Google girişi **Firebase Authentication** üzerinden yapılır. Backend Firebase ID token’ını doğrular. ATKAS profili, rolü ve hesap durumu PostgreSQL’den yönetilir. İlk yönetici e-postası `Auth:AdminEmail` ayarından belirlenir. [Firebase doğrulaması](TarimKDS/Api/Configuration/FirebaseKimlikDogrulama.cs) |
-| Mühendis görüşü | Ziraat mühendisi veya yönetici inceleme durumunu, görüş notunu ve varsa öncelikli ürünü girer. Görüş ilgili parsele bağlı kaydedilir. [Ziraat servisi](TarimKDS/Business/Concrete/ZiraatManager.cs) |
+| Mühendis görüşü | Ziraat mühendisi inceleme durumunu, görüş notunu ve varsa öncelikli ürünü girer. Görüş ilgili parsele bağlı kaydedilir. Yönetici kendi panelinden inceleme özetlerini görebilir. [Ziraat servisi](TarimKDS/Business/Concrete/ZiraatManager.cs) |
 
 ## Kullanılan teknolojiler
 

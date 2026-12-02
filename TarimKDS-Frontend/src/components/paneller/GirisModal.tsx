@@ -140,31 +140,21 @@ export function GirisModal({
               </div>
 
               {(kullanici.rol === 'ziraat_muhendisi' || kullanici.rol === 'admin') && (
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="grid gap-2">
                   <button
                     type="button"
                     onClick={() => {
-                      onPanelAc('ziraat');
+                      onPanelAc(kullanici.rol === 'admin' ? 'admin' : 'ziraat');
                       onKapat();
                     }}
                     className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1E4620] bg-[#FFFFFF] px-3 text-xs font-semibold text-[#1E4620] transition-colors hover:bg-[#ECF6EC]"
                   >
-                    <Sprout className="h-4 w-4 text-[#C2591A]" aria-hidden="true" />
-                    Mühendis Paneli
+                    {kullanici.rol === 'admin' ? (
+                      <><ShieldCheck className="h-4 w-4 text-[#C2591A]" aria-hidden="true" /> Admin Paneli</>
+                    ) : (
+                      <><Sprout className="h-4 w-4 text-[#C2591A]" aria-hidden="true" /> Mühendis Paneli</>
+                    )}
                   </button>
-                  {kullanici.rol === 'admin' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onPanelAc('admin');
-                        onKapat();
-                      }}
-                      className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1E4620] px-3 text-xs font-semibold text-[#FFFFFF] transition-colors hover:bg-[#153317]"
-                    >
-                      <ShieldCheck className="h-4 w-4 text-[#F3D792]" aria-hidden="true" />
-                      Admin Paneli
-                    </button>
-                  )}
                 </div>
               )}
 

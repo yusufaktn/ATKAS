@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   LAPSEKI_BOLGELERI,
   LAPSEKI_URUN_KRITERLERI,
@@ -9,7 +9,6 @@ import {
   AnalizService,
   IklimService,
   ParselService,
-  ZiraatService,
 } from '../services/apiServices.ts';
 import type {
   DegerlendirmeYanitiDto,
@@ -29,7 +28,7 @@ export interface HaritaCizimSonucu {
   koyMahalle: string;
 }
 
-export function useTarlaCalismaAlani() {
+export function useTarlaCalismaAlani(haritaAktif: boolean) {
   const baslangicParsel = ORNEK_LAPSEKI_PARSELLERI[0];
 
   const [kayitliParseller, setKayitliParseller] = useState<ParselDto[]>(
@@ -65,40 +64,44 @@ export function useTarlaCalismaAlani() {
   const [sonuc, setSonuc] = useState<DegerlendirmeYanitiDto | null>(null);
   const [yukleniyor, setYukleniyor] = useState(false);
   const [kaydedildiMesaji, setKaydedildiMesaji] = useState<string | null>(null);
+  const iklimIstegi = useRef(0);
 
   const bolgeIkliminiGuncelle = useCallback(
     async (enlem: number, boylam: number) => {
+      const istek = ++iklimIstegi.current;
       setIklimYukleniyor(true);
       try {
         const yeniIklim = await IklimService.getir(enlem, boylam);
-        setAktifIklim(yeniIklim);
+        if (istek === iklimIstegi.current) setAktifIklim(yeniIklim);
         return yeniIklim;
       } finally {
-        setIklimYukleniyor(false);
+        if (istek === iklimIstegi.current) setIklimYukleniyor(false);
       }
     },
     []
   );
 
+  const parselListeIstegi = useRef(0);
+  const parselleriYenile = useCallback(async (oturumlu: boolean) => {
+    const istek = ++parselListeIstegi.current;
+    setKayitliParseller(ORNEK_LAPSEKI_PARSELLERI);
+    const liste = await ParselService.listele(oturumlu);
+    if (istek === parselListeIstegi.current) setKayitliParseller(liste);
+  }, []);
+
   useEffect(() => {
-    ParselService.listele().then((liste) => {
-      if (liste.length > 0) setKayitliParseller(liste);
-    });
     AnalizService.urunKriterleriniGetir().then((liste) => {
       if (liste.length > 0) setUrunKriterleri(liste);
     });
+  }, []);
+
+  useEffect(() => {
+    if (!haritaAktif || iklimIstegi.current > 0) return;
     void bolgeIkliminiGuncelle(
       baslangicParsel.merkezEnlem,
       baslangicParsel.merkezBoylam
     );
-  }, [baslangicParsel.merkezEnlem, baslangicParsel.merkezBoylam, bolgeIkliminiGuncelle]);
-
-  const yetkiliParselleriYenile = useCallback(async (rol?: string) => {
-    const liste = rol === 'admin' || rol === 'ziraat_muhendisi'
-      ? await ZiraatService.parselleriGetir().catch(() => ParselService.listele())
-      : await ParselService.listele();
-    setKayitliParseller(liste);
-  }, []);
+  }, [haritaAktif, baslangicParsel.merkezEnlem, baslangicParsel.merkezBoylam, bolgeIkliminiGuncelle]);
 
   const analizCalistir = useCallback(
     async (parsel: ParselDto, toprak: ToprakAnaliziDto) => {
@@ -273,7 +276,7 @@ export function useTarlaCalismaAlani() {
     setSonuc,
     yukleniyor,
     kaydedildiMesaji,
-    yetkiliParselleriYenile,
+    parselleriYenile,
     analizCalistir,
     bolgeSec,
     cizimTamamlandi,

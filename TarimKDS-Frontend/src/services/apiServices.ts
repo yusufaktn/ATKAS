@@ -106,9 +106,9 @@ export const AuthService = {
 };
 
 export const ParselService = {
-  async listele(): Promise<ParselDto[]> {
+  async listele(oturumlu: boolean): Promise<ParselDto[]> {
     try {
-      const headers = await yetkiliBasliklar(false);
+      const headers = oturumlu ? await yetkiliBasliklar(false) : {};
       const res = await fetch(`${API_BASE}/parseller`, { headers });
       if (!res.ok) throw new Error('Sunucu hatası');
       return await res.json();
@@ -223,6 +223,13 @@ export const ZiraatService = {
 };
 
 export const AdminService = {
+  async parselleriGetir(): Promise<ParselDto[]> {
+    const headers = await yetkiliBasliklar(false);
+    const res = await fetch(`${API_BASE}/admin/parseller`, { headers });
+    if (!res.ok) throw new Error(await hataMesajiCoz(res, 'Parseller yüklenemedi.'));
+    return (await res.json()) as ParselDto[];
+  },
+
   async kullanicilariGetir(): Promise<KullaniciProfilDto[]> {
     const headers = await yetkiliBasliklar(false);
     const res = await fetch(`${API_BASE}/admin/kullanicilar`, { headers });

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Claims;
 using Data.Abstract;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -6,18 +7,29 @@ namespace Api.Configuration;
 
 internal static class FirebaseKimlikDogrulama
 {
-    public static void FirebaseKimlikDogrulamayiEkle(this IServiceCollection services, IConfiguration configuration)
+    public static void FirebaseKimlikDogrulamayiEkle(this IServiceCollection services, IConfiguration configuration, bool emulator)
     {
         var firebase = configuration["Firebase:ProjectId"] ?? throw new InvalidOperationException("Firebase:ProjectId gerekli.");
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
         {
-            o.Authority = $"https://securetoken.google.com/{firebase}";
+            var issuer = $"https://securetoken.google.com/{firebase}";
+            o.Authority = emulator ? null : issuer;
             o.Audience = firebase;
             o.MapInboundClaims = false;
             o.TokenValidationParameters.ClockSkew = TimeSpan.Zero;
-            o.TokenValidationParameters.ValidAlgorithms = ["RS256"];
+            o.TokenValidationParameters.ValidAlgorithms = emulator ? ["none"] : ["RS256"];
+            o.TokenValidationParameters.RequireSignedTokens = !emulator;
+            o.TokenValidationParameters.ValidIssuer = issuer;
             o.Events = new JwtBearerEvents
             {
+                OnMessageReceived = ctx =>
+                {
+                    var adres = ctx.HttpContext.Connection.RemoteIpAddress;
+                    if (adres?.IsIPv4MappedToIPv6 == true) adres = adres.MapToIPv4();
+                    if (emulator && (adres is null || !IPAddress.IsLoopback(adres)))
+                        ctx.Fail("Test oturumu yalnızca yerel bağlantıda kullanılabilir.");
+                    return Task.CompletedTask;
+                },
                 OnTokenValidated = async ctx =>
                 {
                     var principal = ctx.Principal!;

@@ -36,6 +36,44 @@ Yerelde `http://localhost:5080` veya Vite kullanıyorsanız Firebase Authenticat
 dotnet user-secrets set --project TarimKDS/Api "Auth:AdminEmail" "<yönetici Google e-postası>"
 ```
 
+## Yerel test hesapları
+
+`AtkasTest` profili API’yi `127.0.0.1:5081` üzerinde çalıştırır. Firebase Authentication
+emülatörü `demo-atkas` projesini, API ise ayrı bir PostgreSQL test veritabanını kullanır.
+
+1. Ayrı bir PostgreSQL test veritabanı oluşturun ve bağlantısını tanımlayın. Depo kökünde
+   migration çalıştırırken aynı test bağlantısını geçici ortam değişkeni olarak verin.
+
+   ```powershell
+   dotnet user-secrets set --project TarimKDS/Api "ConnectionStrings:AtkasTest" "<test PostgreSQL bağlantısı>"
+   $env:ConnectionStrings__Atkas = "<test PostgreSQL bağlantısı>"
+   dotnet tool run dotnet-ef database update --project TarimKDS/Data --startup-project TarimKDS/Api
+   Remove-Item Env:ConnectionStrings__Atkas
+   dotnet run --project TarimKDS/Api --launch-profile AtkasTest -- seed
+   dotnet run --project TarimKDS/Api --launch-profile AtkasTest
+   ```
+
+2. Depo kökünde başka bir terminalde Firebase emülatörünü başlatın.
+
+   ```powershell
+   npx firebase-tools emulators:start --only auth --project demo-atkas --config firebase.test.json --import .firebase-test-data --export-on-exit .firebase-test-data
+   ```
+
+3. Depo kökünde `node scripts/test-hesaplari.mjs` çalıştırın. Ardından
+   `TarimKDS-Frontend` klasöründe test arayüzünü başlatın.
+
+   ```powershell
+   $env:ATKAS_API_PROXY = "http://127.0.0.1:5081"
+   $env:VITE_FIREBASE_AUTH_EMULATOR = "true"
+   bun run dev --host 127.0.0.1 --port 5174 --strictPort --bypass-lock
+   ```
+
+4. `http://127.0.0.1:5174` adresinde **Google ile Giriş Yap** düğmesine basın ve
+   emülatör penceresinde `ciftci@atkas.invalid`, `muhendis@atkas.invalid` veya
+   `admin@atkas.invalid` hesabını seçin. Bu test hesapları şifresizdir.
+
+## Üretim
+
 Üretim için önce frontend’de `bun run build`, sonra depo kökünde
 `dotnet publish TarimKDS/Api -c Release` çalıştırın. Yayın çıktısı React’i ve API’yi aynı adresten sunar.
 Sunucuda `ConnectionStrings__Atkas` ve `Auth__AdminEmail` ortam değişkenlerini ayarlayın.
