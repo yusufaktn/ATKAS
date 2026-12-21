@@ -1,3 +1,6 @@
+// ATKAS_GUVENILIR_PILOT_V2
+// ATKAS_CBS_ONIZLEME_V1
+// ATKAS_CBS_V1
 import L from 'leaflet';
 import 'leaflet-draw';
 import {
@@ -9,7 +12,6 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { enYakinBolgeyiBul } from '../../data/lapsekiVerileri.ts';
 import type { HaritaCizimSonucu } from '../../hooks/useTarlaCalismaAlani.ts';
 import type {
   DegerlendirmeYanitiDto,
@@ -17,7 +19,7 @@ import type {
   ParselDto,
   ToprakAnaliziDto,
 } from '../../types/tarim.ts';
-import { alanMetrekareHesapla, merkezHesapla } from '../../utils/haritaGeometri.ts';
+import { alanMetrekareHesapla } from '../../utils/haritaGeometri.ts';
 import { BesinDongusuGrafigi } from '../ortak/BesinDongusuGrafigi.tsx';
 import { HaftalikIklimGrafigi } from './HaftalikIklimGrafigi.tsx';
 
@@ -108,8 +110,26 @@ export function TarlaHaritasi({
     kayitliKatmanRef.current = kayitliKatman;
     aktifKatmanRef.current = aktifKatman;
 
+    let cizimSira = 0;
+    let kapandi = false;
+    const sinirKatmani = L.layerGroup().addTo(map);
+    let yerler: Array<{ad:string;enlem:number;boylam:number}> = [];
+    const durum = map.attributionControl;
+    const araziOrtusu = L.tileLayer.wms('https://titiler.terrascope.be/wms',{layers:'WORLDCOVER_2021_MAP',format:'image/png',transparent:true,version:'1.1.1',opacity:0.55,attribution:'© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium'});
+    L.control.layers({}, {'Arazi örtüsü · 2021 (ön inceleme)':araziOrtusu},{position:'bottomleft',collapsed:true}).addTo(map);
+    durum.addAttribution('Lapseki pilotu · sınır verisi yükleniyor');
+    fetch('/api/atkas-cbs').then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{
+      if(kapandi)return;
+      durum.removeAttribution('Lapseki pilotu · sınır verisi yükleniyor');
+      yerler=Array.isArray(d.yerler)?d.yerler:[];
+      if(d.sinir){const katman=L.geoJSON(d.sinir,{interactive:false,style:{color:'#DC2626',weight:3,fill:false,opacity:1}}).addTo(sinirKatmani);if(map.getZoom()===13)map.fitBounds(katman.getBounds(),{padding:[30,30]});durum.addAttribution('İlçe sınırı: © OpenStreetMap katkıcıları / Topografya (ODbL; yaklaşık)');}
+      else durum.addAttribution('Lapseki sınırı yüklenmedi');
+      durum.addAttribution(d.tarimHazir?'Tarım katmanı yüklü · çizimler denetleniyor':'Tarım niteliği doğrulanmadı · Taslak kayıt açık');
+    }).catch(()=>{if(!kapandi)durum.addAttribution('CBS bağlantısı kurulamadı · kayıt kapalı');});
+    map.on(L.Draw.Event.DRAWSTART,()=>{cizimSira++;});
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    map.on(L.Draw.Event.CREATED, (event: any) => {
+    map.on(L.Draw.Event.CREATED, async (event: any) => {
+      const sira=++cizimSira;
       const layer = event.layer as L.Polygon;
       const latLngsRaw = layer.getLatLngs();
       const ring = (Array.isArray(latLngsRaw[0]) ? latLngsRaw[0] : latLngsRaw) as L.LatLng[];
@@ -118,10 +138,17 @@ export function TarlaHaritasi({
         Number(pt.lng.toFixed(6)),
       ]);
 
-      const alanM2 = alanMetrekareHesapla(noktalar);
-      const alanDekar = Number(Math.max(0.1, alanM2 / 1000).toFixed(1));
-      const [merkezEnlem, merkezBoylam] = merkezHesapla(noktalar);
-      const koyMahalle = enYakinBolgeyiBul(merkezEnlem, merkezBoylam);
+      let kontrol;
+      try { const cevap=await fetch('/api/atkas-cbs/dogrula',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({poligonKoordinatJson:JSON.stringify(noktalar)})});kontrol=await cevap.json();if(!cevap.ok||!kontrol.ok)throw Error(kontrol.hata||'Tarla doğrulanamadı.'); }
+      catch(e){if(!kapandi&&sira===cizimSira){setCizimModu(false);setNoktaSayisi(0);cizimAraciRef.current=null;window.alert(e instanceof Error?e.message:'Arazi doğrulanamadı.');}return;}
+      if(kapandi||sira!==cizimSira)return;
+      if (kontrol.onizleme && !window.confirm('Bu alanın tarım niteliği doğrulanmadı. Kendi listenize yalnızca TASLAK olarak kaydedebilirsiniz. Devam edilsin mi?')) {
+        setCizimModu(false);setNoktaSayisi(0);cizimAraciRef.current=null;return;
+      }
+      const alanDekar=Number(kontrol.alanDekar);
+      const merkezEnlem=Number(kontrol.enlem),merkezBoylam=Number(kontrol.boylam);
+      const yakin=[...yerler].sort((a,b)=>Math.hypot(a.enlem-merkezEnlem,(a.boylam-merkezBoylam)*0.76)-Math.hypot(b.enlem-merkezEnlem,(b.boylam-merkezBoylam)*0.76))[0];
+      const koyMahalle=yakin?.ad||'Lapseki';
 
       setCizimModu(false);
       setNoktaSayisi(0);
@@ -153,6 +180,7 @@ export function TarlaHaritasi({
           // yoksay
         }
       }
+      kapandi=true;
       map.remove();
       mapRef.current = null;
     };
@@ -345,13 +373,13 @@ export function TarlaHaritasi({
           iklim={iklim}
           yukleniyor={iklimYukleniyor}
         />
-        <BesinDongusuGrafigi toprak={toprak} sonuc={sonuc} haritaYuzenMod />
+        <BesinDongusuGrafigi alanDekar={aktifAlanDekar} toprak={toprak} sonuc={sonuc} haritaYuzenMod />
       </div>
 
       {/* MOBİL: Harita Sekmesi Aktifken Açılır/Kapanır Besin Döngüsü ve İklim Grafikleri */}
       {mobildeHaritaAktif && !cizimModu && (
         <div className="pointer-events-none fixed right-3 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] left-3 z-[905] flex flex-col gap-1.5 md:hidden">
-          <BesinDongusuGrafigi toprak={toprak} sonuc={sonuc} haritaYuzenMod />
+          <BesinDongusuGrafigi alanDekar={aktifAlanDekar} toprak={toprak} sonuc={sonuc} haritaYuzenMod />
           <HaftalikIklimGrafigi
             bolgeAdi={bolgeAdi}
             iklim={iklim}

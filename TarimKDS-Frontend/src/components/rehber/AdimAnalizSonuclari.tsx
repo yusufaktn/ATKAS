@@ -1,3 +1,4 @@
+// ATKAS_GUVENILIR_PILOT_V2
 import {
   AlertTriangle,
   Award,
@@ -19,7 +20,8 @@ import type {
   TasfiyeDurumu,
   ToprakAnaliziDto,
 } from '../../types/tarim.ts';
-import { tarlaRaporuPdfIndir } from '../../utils/pdfRaporOlustur.ts';
+import { tarlaRaporuPdfIndir } from '../../utils/atkasTarlaYazdir.ts';
+import { TarlaKaniti } from './AtkasTarlaKosullari.tsx';
 import { BesinDongusuGrafigi } from '../ortak/BesinDongusuGrafigi.tsx';
 
 interface AdimAnalizSonuclariProps {
@@ -86,7 +88,7 @@ export function AdimAnalizSonuclari({
     setPdfBilgiMesaji(null);
     try {
       await tarlaRaporuPdfIndir({ parsel, toprak, sonuc });
-      setPdfBilgiMesaji('Tarla analiz raporunuz PDF olarak indirildi.');
+      setPdfBilgiMesaji('Rapor penceresi açıldı. Yazdır menüsünden PDF olarak kaydedebilirsiniz.');
     } catch {
       setPdfBilgiMesaji('PDF raporu hazırlanırken bir sorun oluştu.');
     } finally {
@@ -101,6 +103,7 @@ export function AdimAnalizSonuclari({
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
+      <TarlaKaniti parsel={parsel} sonuc={sonuc} />
       {/* Başlık ve Düzenleme Aksiyonları */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -204,7 +207,7 @@ export function AdimAnalizSonuclari({
             <div className="p-3">
               <p className="text-[11px] font-medium text-[#58635A]">Don Riski</p>
               <p className="font-display mt-0.5 text-base font-bold text-[#1C261D]">
-                {sonuc.iklim.donRiski || 'Düşük'}
+                {sonuc.iklim.donRiski || 'Bilinmiyor'}
               </p>
             </div>
           </div>
@@ -245,7 +248,7 @@ export function AdimAnalizSonuclari({
             >
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <div className="space-y-1 text-xs leading-relaxed">
-                <p className="font-bold">Kesin Ürün Önerisi Verilemedi</p>
+                <p className="font-bold">Ön değerlendirme – kesin öneri değildir</p>
                 <p>{sonuc.genelUyari || EKSIK_TOPRAK_UYARISI}</p>
               </div>
             </div>
@@ -254,7 +257,7 @@ export function AdimAnalizSonuclari({
           {/* Tüm Ürün Karşılaştırmaları */}
           <div className="space-y-2.5">
             <h3 className="font-display text-sm font-bold text-[#1C261D]">
-              Ürün Uygunluk Sıralaması
+              Öncelikli İncelenecek Ürünler
             </h3>
             {sonuc.sonuclar.map((urun) => {
               const rozet = durumRozetiBilgisi(urun.tasfiyeDurumu);
@@ -274,10 +277,10 @@ export function AdimAnalizSonuclari({
                     </div>
 
                     <span
-                      className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold whitespace-nowrap ${rozet.sinif}`}
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold ${rozet.sinif}`}
                     >
                       <RozetIkon className="h-3.5 w-3.5" aria-hidden="true" />
-                      {rozet.etiket}
+                      {urun.eksikVeriUyarisi || rozet.etiket}
                     </span>
                   </div>
 
@@ -346,7 +349,7 @@ export function AdimAnalizSonuclari({
               ) : (
                 <>
                   <FileDown className="h-4 w-4" aria-hidden="true" />
-                  <span>Raporu İndir (PDF)</span>
+                  <span>Raporu Aç / PDF Kaydet</span>
                 </>
               )}
             </button>
@@ -362,11 +365,11 @@ export function AdimAnalizSonuclari({
 
             <button
               type="button"
-              onClick={onTarlaKaydet}
+              onClick={()=>{if(parsel.araziDurumu==='onayli'||window.confirm('Tarım niteliği doğrulanmadıysa bu tarla TASLAK olarak kaydedilecektir. Devam edilsin mi?'))onTarlaKaydet();}}
               className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1E4620] bg-[#FFFFFF] px-4 text-sm font-semibold text-[#1E4620] transition-colors hover:bg-[#ECF6EC]"
             >
               <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
-              <span>Bu Tarlayı Kayıtlı Tarlalarıma Ekle</span>
+              <span>Tarlayı Kaydet (doğrulanmadıysa taslak)</span>
             </button>
 
             {kaydedildiMesaji && (

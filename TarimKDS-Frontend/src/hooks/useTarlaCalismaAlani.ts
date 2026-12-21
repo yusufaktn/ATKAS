@@ -1,8 +1,10 @@
+// ATKAS_TOPRAK_V8
+// ATKAS_GUVENILIR_PILOT_V2
+// ATKAS_CBS_V1
 import { useCallback, useEffect, useState } from 'react';
 import {
   LAPSEKI_BOLGELERI,
   LAPSEKI_URUN_KRITERLERI,
-  ORNEK_LAPSEKI_PARSELLERI,
 } from '../data/lapsekiVerileri.ts';
 import { VARSAYILAN_LAPSEKI_IKLIMI } from '../engine/uygunlukMotoru.ts';
 import {
@@ -30,27 +32,18 @@ export interface HaritaCizimSonucu {
 }
 
 export function useTarlaCalismaAlani() {
-  const baslangicParsel = ORNEK_LAPSEKI_PARSELLERI[0];
-
-  const [kayitliParseller, setKayitliParseller] = useState<ParselDto[]>(
-    ORNEK_LAPSEKI_PARSELLERI
-  );
+  const baslangicParsel: ParselDto = { parselAdi:'', koyMahalle:'Lapseki Merkez', merkezEnlem:40.3442, merkezBoylam:26.6856, poligonKoordinatJson:'[]' };
+  const [kayitliParseller, setKayitliParseller] = useState<ParselDto[]>([]);
+  const [yetkiliParseller, setYetkiliParseller] = useState<ParselDto[]>([]);
   const [urunKriterleri, setUrunKriterleri] = useState<UrunKriteriDto[]>(
     LAPSEKI_URUN_KRITERLERI
   );
-  const [seciliBolge, setSeciliBolge] = useState<string>('Umurbey');
+  const [seciliBolge, setSeciliBolge] = useState<string>('Lapseki Merkez');
   const [aktifParsel, setAktifParsel] = useState<ParselDto>(baslangicParsel);
   const [aktifToprak, setAktifToprak] = useState<ToprakAnaliziDto>(
-    baslangicParsel.toprak ?? {
-      phDegeri: 6.6,
-      organikMaddeYuzdesi: 2.7,
-      toprakTeksturu: 'Tınlı',
-      tahlilYok: false,
-    }
+    { phDegeri:null, organikMaddeYuzdesi:null, toprakTeksturu:null, tahlilYok:true }
   );
-  const [aktifPoligon, setAktifPoligon] = useState<Array<[number, number]> | null>(
-    () => parselPoligonuCoz(baslangicParsel.poligonKoordinatJson)
-  );
+  const [aktifPoligon, setAktifPoligon] = useState<Array<[number, number]> | null>(null);
   const [aktifIklim, setAktifIklim] = useState<IklimOzetiDto>(
     VARSAYILAN_LAPSEKI_IKLIMI
   );
@@ -81,9 +74,6 @@ export function useTarlaCalismaAlani() {
   );
 
   useEffect(() => {
-    ParselService.listele().then((liste) => {
-      if (liste.length > 0) setKayitliParseller(liste);
-    });
     AnalizService.urunKriterleriniGetir().then((liste) => {
       if (liste.length > 0) setUrunKriterleri(liste);
     });
@@ -96,13 +86,22 @@ export function useTarlaCalismaAlani() {
   const yetkiliParselleriYenile = useCallback(() => {
     ZiraatService.parselleriGetir()
       .then((liste) => {
-        if (liste.length > 0) setKayitliParseller(liste);
+        setYetkiliParseller(liste.filter(p=>!p.ornekMi));
       })
       .catch(() => {
         // Yetki veya ağ hatasında mevcut listeyle devam et
       });
   }, []);
 
+  const kayitlariYenile = useCallback((eposta: string | null) => {
+    let aktif=true;
+    setKayitliParseller([]); setYetkiliParseller([]);
+    setAktifParsel({parselAdi:'',koyMahalle:'Lapseki Merkez',merkezEnlem:40.3442,merkezBoylam:26.6856,poligonKoordinatJson:'[]'});
+    setAktifPoligon(null); setSonuc(null); setKaydedildiMesaji(null);
+    setAktifToprak({phDegeri:null,organikMaddeYuzdesi:null,toprakTeksturu:null,tahlilYok:true});
+    if(eposta) ParselService.listele().then(l=>{if(aktif)setKayitliParseller(l.filter(p=>p.sahipEposta?.toLowerCase()===eposta.toLowerCase()));}).catch(()=>{if(aktif)setKayitliParseller([]);});
+    return ()=>{aktif=false;};
+  },[]);
   const analizCalistir = useCallback(
     async (parsel: ParselDto, toprak: ToprakAnaliziDto) => {
       setYukleniyor(true);
@@ -144,13 +143,15 @@ export function useTarlaCalismaAlani() {
     (cizim: HaritaCizimSonucu) => {
       const noktalar = parselPoligonuCoz(cizim.poligonKoordinatJson);
       setAktifPoligon(noktalar);
+      setAktifToprak({phDegeri:null,organikMaddeYuzdesi:null,toprakTeksturu:null,tahlilYok:true});
       setSeciliBolge(cizim.koyMahalle);
       setSonuc(null);
       setKaydedildiMesaji(null);
 
       setAktifParsel((prev) => ({
         ...prev,
-        id: undefined,
+        id: undefined, kullanim8:undefined,
+        araziDurumu: undefined, sulamaDurumu: undefined, ekiliUrun: undefined, ekiliYil: undefined, gecmisUrun: undefined, toprak: undefined,
         ornekMi: false,
         muhendisIncelemesi: null,
         parselAdi:
@@ -228,16 +229,28 @@ export function useTarlaCalismaAlani() {
       ...prev.filter((item) => item.id !== kayit.id),
     ]);
     setKaydedildiMesaji(
-      'Tarlanız "Kayıtlı Tarlalarım" listesine başarıyla eklendi.'
+      'Tarlanız "Kayıtlı Tarlalarım" listesine eklendi. Taslak ibaresi, arazi niteliğinin doğrulanmadığını belirtir.'
     );
   }, [aktifParsel, aktifToprak]);
 
+  const kosulKaydet8 = async(p:ParselDto,t:ToprakAnaliziDto,save:boolean)=>{
+    let g:ParselDto={...p,toprak:t};
+    if(save){
+      if(typeof p.id!=='number'||p.id!==aktifParsel.id)throw Error('Önce kayıtlı tarlayı seçin.');
+      g=await ParselService.kaydet(g);
+      if(g.id!==p.id||g.toprak?.ecDegeri!== (t.ecDegeri??null)||g.toprak?.phDegeri!=t.phDegeri||g.sulamaDurumu!==(p.sulamaDurumu||'bilinmiyor')||(g.ekiliUrun||'')!==(p.ekiliUrun||'').trim())throw Error('Kaydı doğrulayamadım. Tarlayı tekrar açıp kontrol edin.');
+      setKayitliParseller(l=>[g,...l.filter(x=>x.id!==g.id)]);
+    }
+    setAktifParsel(g);setAktifToprak(g.toprak??t);setSonuc(null);
+    try{await analizCalistir(g,g.toprak??t)}catch{throw Error((save?'Tarla kaydedildi. ':'')+'Güncel analiz alınamadı. Yerel ön inceleme gösteriliyor.')}
+  };
   const parselSil = useCallback(async (id: number) => {
-    await ParselService.sil(id);
+    try { await ParselService.sil(id); } catch(e) { window.alert(e instanceof Error ? e.message : 'Tarla silinemedi.'); return; }
     setKayitliParseller((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
   const parselIncelemeGuncelle = useCallback((guncelParsel: ParselDto) => {
+    setYetkiliParseller(prev=>prev.map(p=>p.id===guncelParsel.id?guncelParsel:p));
     setKayitliParseller((prev) =>
       prev.map((p) => (p.id === guncelParsel.id ? guncelParsel : p))
     );
@@ -265,12 +278,15 @@ export function useTarlaCalismaAlani() {
     yukleniyor,
     kaydedildiMesaji,
     yetkiliParselleriYenile,
+    yetkiliParseller,
+    kayitlariYenile,
     analizCalistir,
     bolgeSec,
     cizimTamamlandi,
     cizimTemizlendi,
     parselSec,
     tarlaKaydet,
+    kosulKaydet8,
     parselSil,
     parselIncelemeGuncelle,
   };

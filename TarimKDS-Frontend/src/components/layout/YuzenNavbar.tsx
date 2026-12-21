@@ -1,3 +1,4 @@
+// ATKAS_CBS_V1
 import {
   BookmarkCheck,
   LogIn,
@@ -8,7 +9,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useState } from 'react';
-import { LAPSEKI_BOLGELERI } from '../../data/lapsekiVerileri.ts';
+import { LapsekiYerSecici } from './LapsekiYerSecici.tsx';
 import type { KullaniciProfilDto, LapsekiBolge } from '../../types/tarim.ts';
 
 export type AktifGorunum = 'harita' | 'ziraat' | 'admin';
@@ -84,9 +85,7 @@ export function YuzenNavbar({
                 <Sprout className="h-5 w-5 text-[#1E4620]" aria-hidden="true" />
               )}
             </span>
-            <span className="font-display text-xs font-extrabold tracking-tight text-[#1C261D]">
-              ATKAS
-            </span>
+            <span className="font-display text-xs font-extrabold tracking-tight text-[#1C261D]"><span data-atkas-menu="v71" style={{display:"block",width:"60px",maxWidth:"100%",minWidth:0,aspectRatio:"5.2 / 1",position:"relative",overflow:"hidden",margin:"2px auto",lineHeight:0}}><img alt="ATKAS" src="/ak7/logo.webp" style={{display:"block",position:"absolute",width:"145%",maxWidth:"none",height:"auto",left:"-22.5%",top:0,transform:"translateY(-66.6%)"}} /></span></span>
           </button>
 
           <div className="h-px w-10 bg-[#E6EAE1]" />
@@ -207,25 +206,9 @@ export function YuzenNavbar({
       {aktifGorunum === 'harita' && (
         <nav
           aria-label="Lapseki köyleri hızlı yakınlaştırma"
-          className="gis-panel no-scrollbar fixed top-4 left-[498px] z-[905] hidden max-w-[calc(100vw-860px)] items-center gap-1 overflow-x-auto rounded-2xl p-1.5 backdrop-blur-md lg:flex"
+          className="gis-panel no-scrollbar fixed top-4 left-[498px] z-[905] hidden w-[340px] max-w-[calc(100vw-510px)] items-center gap-1 overflow-x-auto rounded-2xl p-1.5 backdrop-blur-md lg:flex"
         >
-          {LAPSEKI_BOLGELERI.map((bolge) => {
-            const aktif = seciliBolge === bolge.ad;
-            return (
-              <button
-                key={bolge.ad}
-                type="button"
-                onClick={() => onBolgeSec(bolge)}
-                className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-                  aktif
-                    ? 'bg-[#1E4620] text-[#FFFFFF]'
-                    : 'text-[#58635A] hover:bg-[#F5F6F3] hover:text-[#1C261D]'
-                }`}
-              >
-                {bolge.ad}
-              </button>
-            );
-          })}
+          <LapsekiYerSecici onBolgeSec={onBolgeSec} seciliBolge={seciliBolge} />
         </nav>
       )}
 
@@ -250,9 +233,7 @@ export function YuzenNavbar({
                 <Sprout className="h-4 w-4 text-[#1E4620]" aria-hidden="true" />
               )}
             </span>
-            <span className="font-display text-base font-extrabold tracking-tight text-[#1C261D]">
-              ATKAS
-            </span>
+            <span className="font-display text-base font-extrabold tracking-tight text-[#1C261D]"><span data-atkas-menu="v71" style={{display:"block",width:"60px",maxWidth:"100%",minWidth:0,aspectRatio:"5.2 / 1",position:"relative",overflow:"hidden",margin:"2px auto",lineHeight:0}}><img alt="ATKAS" src="/ak7/logo.webp" style={{display:"block",position:"absolute",width:"145%",maxWidth:"none",height:"auto",left:"-22.5%",top:0,transform:"translateY(-66.6%)"}} /></span></span>
           </button>
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -344,23 +325,7 @@ export function YuzenNavbar({
             aria-label="Lapseki köyleri hızlı yakınlaştırma"
             className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-[#E8EBE4] bg-[#FFFFFF] px-3 py-1.5"
           >
-            {LAPSEKI_BOLGELERI.map((bolge) => {
-              const aktif = seciliBolge === bolge.ad;
-              return (
-                <button
-                  key={bolge.ad}
-                  type="button"
-                  onClick={() => onBolgeSec(bolge)}
-                  className={`min-h-[34px] shrink-0 cursor-pointer rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
-                    aktif
-                      ? 'bg-[#1E4620] text-[#FFFFFF]'
-                      : 'bg-[#F5F6F3] text-[#58635A] hover:text-[#1C261D]'
-                  }`}
-                >
-                  {bolge.ad}
-                </button>
-              );
-            })}
+            <LapsekiYerSecici onBolgeSec={onBolgeSec} seciliBolge={seciliBolge} />
           </nav>
         )}
       </header>

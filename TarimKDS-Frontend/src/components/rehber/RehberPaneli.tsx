@@ -1,4 +1,6 @@
+// ATKAS_GUVENILIR_PILOT_V2
 import type { FocusEvent } from 'react';
+import { TarlaKosullari } from './AtkasTarlaKosullari.tsx';
 import type {
   DegerlendirmeYanitiDto,
   ParselDto,
@@ -126,13 +128,13 @@ export function RehberPaneli({
         )}
 
         {adim2Gorunur && mobilSekme !== 'sonuclar' && (
-          <AdimToprakTahlili
+          <><TarlaKosullari parsel={parsel} onChange={onParselGuncelle} /><AdimToprakTahlili
             toprak={toprak}
             onToprakGuncelle={onToprakGuncelle}
             onGeri={() => onAdimDegistir(1)}
             onAnalizBaslat={onAnalizBaslat}
             onInputFocus={odakKaydir}
-          />
+          /></>
         )}
 
         {adim3Gorunur && mobilSekme !== 'giris' && (

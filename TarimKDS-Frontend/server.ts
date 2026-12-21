@@ -1,11 +1,24 @@
+// ATKAS_PRO_9
+// ATKAS_TOPRAK_V8
+// ATKAS_UYDU_V5
+// ATKAS_BITKI_SAGLIGI_V4
+// ATKAS_EKONOMI_V3
+// ATKAS_GUVENILIR_PILOT_V2
+// ATKAS_CBS_ONIZLEME_V1
+// ATKAS_CBS_V1
 import fs from 'fs';
+import { araziDogrula, cbsBilgi } from './src/AtkasCbsServer.ts';
+import { uyduUrunAra } from './src/AtkasUyduUrun.ts';
+import { defterOku, defterYaz } from './src/AtkasDefterServer.ts';
+import {gozlemOku,gozlemEkle,gozlemSil,fotoIncele} from './src/AtkasSaglikServer.ts';
+import {uyduAnaliz} from './src/AtkasUyduServer.ts';
+import {snapshot9,topic9} from './src/Pro9Server.ts';
 import path from 'path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import firebaseConfig from './firebase-applet-config.json' with { type: 'json' };
 import {
   LAPSEKI_URUN_KRITERLERI,
-  ORNEK_LAPSEKI_PARSELLERI,
   enYakinBolgeyiBul,
 } from './src/data/lapsekiVerileri.ts';
 import {
@@ -122,8 +135,8 @@ function jsonYaz<T>(dosya: string, veri: T[]): void {
   }
 }
 
-const parselleriOku = () => jsonOku<ParselDto>(PARSELLER_FILE, ORNEK_LAPSEKI_PARSELLERI);
-const parselleriYaz = (liste: ParselDto[]) => jsonYaz(PARSELLER_FILE, liste);
+const parselleriOku = () => jsonOku<ParselDto>(PARSELLER_FILE, []).filter(p => !p.ornekMi);
+const parselleriYaz = (liste: ParselDto[]) => { veriDiziniHazirla(); const temp=PARSELLER_FILE+'.tmp'; fs.writeFileSync(temp,JSON.stringify(liste,null,2),'utf8'); fs.renameSync(temp,PARSELLER_FILE); };
 
 const kullanicilariOku = () =>
   jsonOku<KullaniciProfilDto>(KULLANICILAR_FILE, ORNEK_KULLANICILAR);
@@ -459,12 +472,62 @@ async function startServer() {
   });
 
   // --- PARSELLER & DEĞERLENDİRME ---
-  app.get('/api/parseller', (_req, res) => {
-    res.json(parselleriOku());
+  app.get('/api/atkas-cbs', (_req, res) => { res.json(cbsBilgi()); });
+  app.post('/api/atkas-cbs/dogrula', (req, res) => { const sonuc = araziDogrula(req.body?.poligonKoordinatJson, true); res.status(sonuc.ok ? 200 : 422).json(sonuc); });
+  async function saglikYetki(req:YetkiliIstek){const k=await opsiyonelKullaniciCoz(req);const id=Number(req.params.id);if(!k?.profil.aktif||!Number.isSafeInteger(id)||!parselleriOku().some(p=>p.id===id&&p.sahipEposta?.toLowerCase()===k.eposta.toLowerCase()))return null;return {owner:k.eposta,id};}
+  app.post('/api/atkas-merkez/:id/:year',async(req:YetkiliIstek,res)=>{
+   try{
+    const k=await opsiyonelKullaniciCoz(req);if(!k?.profil.aktif){res.status(401).json({hata:'Giriş yapın.'});return}
+    const id=Number(req.params.id),y=Number(req.params.year);
+    const fields=parselleriOku().filter(p=>!p.ornekMi&&p.sahipEposta?.toLowerCase()===k.eposta.toLowerCase());
+    if(!Number.isSafeInteger(id)||!fields.some(f=>f.id===id)){res.status(403).json({hata:'Bu tarla için erişim yok.'});return}
+    if(!Number.isInteger(y)||y<2004||y>new Date().getFullYear()+1){res.status(400).json({hata:'Üretim yılını kontrol edin.'});return}
+    res.set('Cache-Control','no-store');
+    if(req.body?.ai===true){
+      try{res.json({topic:await topic9(k.eposta,req.body.question)})}catch{res.status(503).json({hata:'Gemini bağlantısı kurulamadı. Model, anahtar veya kullanım kotasını kontrol edin.'})}return
+    }
+    res.json(snapshot9(k.eposta,id,y,fields));
+   }catch{res.status(500).json({hata:'Defterler okunamadı. Yeniden deneyin.'})}
+  });
+  app.post('/api/atkas-uydu/analiz',async(req:YetkiliIstek,res)=>{
+    try{const k=await opsiyonelKullaniciCoz(req);if(!k?.profil.aktif){res.status(401).json({hata:'Giriş yapın.'});return;}
+      let poly:string;const id=req.body?.id;
+      if(id!==null&&id!==undefined){if(typeof id!=='number'||!Number.isSafeInteger(id)){res.status(400).json({hata:'Tarla kimliği geçersiz.'});return;}
+        const p=parselleriOku().find(p=>p.id===id&&p.sahipEposta?.toLowerCase()===k.eposta.toLowerCase());if(!p){res.status(403).json({hata:'Bu tarla size ait değil.'});return;}poly=p.poligonKoordinatJson;
+      }else{poly=req.body?.poligonKoordinatJson;if(typeof poly!=='string'||poly.length>150000){res.status(400).json({hata:'Tarla sınırı gerekli.'});return;}
+        const check=araziDogrula(poly,true);if(!check.ok){res.status(422).json({hata:check.hata});return;}}
+      res.set('Cache-Control','no-store');res.json(await uyduAnaliz(k.eposta,poly,req.body));
+    }catch(e){res.status(400).json({hata:e instanceof Error?e.message:'Uydu analizi tamamlanamadı.'});}
+  });
+  app.get('/api/atkas-saglik/:id',async(req:YetkiliIstek,res)=>{try{const k=await saglikYetki(req);if(!k){res.status(403).json({hata:'Bu tarla size ait değil veya giriş gerekli.'});return;}res.set('Cache-Control','no-store');res.json(gozlemOku(k.owner,k.id));}catch{res.status(500).json({hata:'Gözlemler okunamadı.'});}});
+  app.post('/api/atkas-saglik/:id',async(req:YetkiliIstek,res)=>{try{const k=await saglikYetki(req);if(!k){res.status(403).json({hata:'Bu tarla size ait değil veya giriş gerekli.'});return;}res.json(gozlemEkle(k.owner,k.id,req.body));}catch(e){res.status(400).json({hata:e instanceof Error?e.message:'Gözlem kaydedilemedi.'});}});
+  app.delete('/api/atkas-saglik/:id/:obs',async(req:YetkiliIstek,res)=>{try{const k=await saglikYetki(req);if(!k){res.status(403).json({hata:'Bu tarla size ait değil veya giriş gerekli.'});return;}gozlemSil(k.owner,k.id,String(req.params.obs));res.json({ok:true});}catch{res.status(500).json({hata:'Gözlem silinemedi.'});}});
+  app.post('/api/atkas-saglik/:id/:obs/incele',async(req:YetkiliIstek,res)=>{try{const k=await saglikYetki(req);if(!k){res.status(403).json({hata:'Bu tarla size ait değil veya giriş gerekli.'});return;}if(req.body?.onay!==true){res.status(400).json({hata:'Dış analiz servisine gönderim için onay gerekli.'});return;}const g=gozlemOku(k.owner,k.id).find(x=>x.id===req.params.obs);if(!g){res.status(404).json({hata:'Gözlem bulunamadı.'});return;}res.json(await fotoIncele(g));}catch(e){res.status(400).json({hata:e instanceof Error?e.message:'Analiz yapılamadı.'});}});
+  app.get('/api/atkas-defter/:id/:yil', async (req: YetkiliIstek,res) => {
+    try { const k=await opsiyonelKullaniciCoz(req); if(!k?.profil.aktif){res.status(401).json({hata:'Giriş yapın.'});return;}
+      const id=Number(req.params.id), yil=Number(req.params.yil);
+      if(!Number.isSafeInteger(id)||!Number.isInteger(yil)||yil<2000||yil>new Date().getFullYear()+1){res.status(400).json({hata:'Tarla veya yıl geçersiz.'});return;}
+      if(!parselleriOku().some(p=>p.id===id&&p.sahipEposta?.toLowerCase()===k.eposta.toLowerCase())){res.status(403).json({hata:'Bu tarla size ait değil.'});return;}
+      res.json(defterOku(k.eposta,id,yil));
+    }catch(e){res.status(500).json({hata:'Defter okunamadı.'});}
+  });
+  app.put('/api/atkas-defter/:id/:yil', async (req: YetkiliIstek,res) => {
+    try { const k=await opsiyonelKullaniciCoz(req); if(!k?.profil.aktif){res.status(401).json({hata:'Giriş yapın.'});return;}
+      const id=Number(req.params.id), yil=Number(req.params.yil);
+      if(!Number.isSafeInteger(id)||!Number.isInteger(yil)||yil<2000||yil>new Date().getFullYear()+1){res.status(400).json({hata:'Tarla veya yıl geçersiz.'});return;}
+      if(!parselleriOku().some(p=>p.id===id&&p.sahipEposta?.toLowerCase()===k.eposta.toLowerCase())){res.status(403).json({hata:'Bu tarla size ait değil.'});return;}
+      res.json(defterYaz(k.eposta,id,yil,req.body));
+    }catch(e){res.status(400).json({hata:e instanceof Error?e.message:'Defter kaydedilemedi.'});}
+  });
+  app.get('/api/parseller', async (req: YetkiliIstek, res) => {
+    const k = await opsiyonelKullaniciCoz(req);
+    if (!k?.profil.aktif) { res.json([]); return; }
+    res.json(parselleriOku().filter(p => p.sahipEposta?.toLowerCase() === k.eposta.toLowerCase()));
   });
 
   app.post('/api/parseller', async (req: YetkiliIstek, res: Response) => {
     const kullanici = await opsiyonelKullaniciCoz(req);
+    if (!kullanici?.profil.aktif) { res.status(401).json({ hata: 'Tarla kaydı için giriş yapın.' }); return; }
     const body = req.body as Partial<ParselDto>;
     if (
       !body ||
@@ -478,11 +541,14 @@ async function startServer() {
       return;
     }
 
+    const kontrol = araziDogrula(body.poligonKoordinatJson, true);
+    if (kontrol.ok === false) { res.status(422).json({ hata: kontrol.hata }); return; }
     const mevcutlar = parselleriOku();
+    if (typeof body.id === 'number' && !mevcutlar.some(p => p.id === body.id && p.sahipEposta?.toLowerCase() === kullanici.eposta.toLowerCase())) { res.status(403).json({ hata: 'Bu tarla size ait değil.' }); return; }
     const yeniId =
       typeof body.id === 'number'
         ? body.id
-        : mevcutlar.reduce((max, item) => Math.max(max, item.id ?? 0), 0) + 1;
+        : Math.max(Date.now(),mevcutlar.reduce((max, item) => Math.max(max, item.id ?? 0), 0) + 1);
 
     const koyMahalle =
       body.koyMahalle && body.koyMahalle.trim().length > 0
@@ -493,13 +559,19 @@ async function startServer() {
 
     const yeniParsel: ParselDto = {
       id: yeniId,
-      parselAdi: body.parselAdi.trim(),
+      parselAdi: (kontrol.onizleme ? '[Taslak] ' : '') + body.parselAdi.trim().replace(/^\[Taslak\]\s*/,'').slice(0,110),
+      araziDurumu: kontrol.onizleme ? 'taslak' : 'onayli',
+      kullanim8: ['tarla','bahce','nadas','diger'].includes(body.kullanim8||'')?body.kullanim8:'',
+      sulamaDurumu: body.sulamaDurumu==='var'||body.sulamaDurumu==='yok'?body.sulamaDurumu:'bilinmiyor',
+      ekiliUrun: typeof body.ekiliUrun==='string'?body.ekiliUrun.trim().slice(0,120):undefined,
+      ekiliYil: typeof body.ekiliYil==='number'&&Number.isInteger(body.ekiliYil)&&body.ekiliYil>=2000&&body.ekiliYil<=new Date().getFullYear()+1?body.ekiliYil:undefined,
+      gecmisUrun: typeof body.gecmisUrun==='string'?body.gecmisUrun.trim().slice(0,240):undefined,
       koyMahalle,
-      merkezEnlem: body.merkezEnlem,
-      merkezBoylam: body.merkezBoylam,
+      merkezEnlem: kontrol.enlem,
+      merkezBoylam: kontrol.boylam,
       poligonKoordinatJson: body.poligonKoordinatJson || '[]',
-      alanDekar: body.alanDekar,
-      toprak: body.toprak,
+      alanDekar: kontrol.alanDekar,
+      toprak: body.toprak?{...body.toprak,ecDegeri:!body.toprak.tahlilYok&&typeof body.toprak.ecDegeri==='number'&&Number.isFinite(body.toprak.ecDegeri)&&body.toprak.ecDegeri>=0?body.toprak.ecDegeri:null,ecYontemi:!body.toprak.tahlilYok&&['ece','25','5'].includes(body.toprak.ecYontemi||'')?body.toprak.ecYontemi:'yok'}:undefined,
       ornekMi: false,
       kayitTarihi: new Date().toISOString().slice(0, 10),
       sahipEposta: kullanici?.eposta ?? onceki?.sahipEposta ?? null,
@@ -511,7 +583,9 @@ async function startServer() {
     res.status(201).json(yeniParsel);
   });
 
-  app.delete('/api/parseller/:id', (req, res) => {
+  app.delete('/api/parseller/:id', async (req: YetkiliIstek, res) => {
+    const k = await opsiyonelKullaniciCoz(req);
+    if (!k?.profil.aktif) { res.status(401).json({ hata: 'Giriş yapın.' }); return; }
     const id = Number(req.params.id);
     if (Number.isNaN(id)) {
       res.status(400).json({ hata: 'Geçersiz tarla numarası.' });
@@ -523,6 +597,7 @@ async function startServer() {
       res.status(404).json({ hata: 'Tarla bulunamadı.' });
       return;
     }
+    if (hedef.sahipEposta?.toLowerCase() !== k.eposta.toLowerCase()) { res.status(403).json({ hata: 'Bu tarla size ait değil.' }); return; }
     parselleriYaz(mevcutlar.filter((p) => p.id !== id));
     res.json({ silinenId: id });
   });
@@ -558,7 +633,7 @@ async function startServer() {
 
     const kriterler = kriterleriOku();
     const yanit = urunUygunluguHesapla(istek.parsel, istek.toprak, iklim, kriterler);
-    res.json(yanit);
+    res.json({ ...yanit, uyduUrun: uyduUrunAra(istek.parsel) });
   });
 
   // --- ZİRAAT MÜHENDİSİ PANELİ ROTLARI ---

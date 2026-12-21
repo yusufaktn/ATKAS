@@ -1,4 +1,6 @@
+// ATKAS_TOPRAK_V8
 import { ArrowLeft, ArrowRight, Check, Info, Minus, Plus } from 'lucide-react';
+import { Ec8 } from '../../Panel8.tsx';
 import type { FocusEvent } from 'react';
 import { TOPRAK_CINSLERI } from '../../data/lapsekiVerileri.ts';
 import { EKSIK_TOPRAK_UYARISI } from '../../engine/uygunlukMotoru.ts';
@@ -32,7 +34,7 @@ export function AdimToprakTahlili({
   onAnalizBaslat,
   onInputFocus,
 }: AdimToprakTahliliProps) {
-  const tumToprakBos =
+  const tumToprakBos = toprak.ecDegeri==null &&
     (toprak.phDegeri === null || toprak.phDegeri === undefined) &&
     (toprak.organikMaddeYuzdesi === null || toprak.organikMaddeYuzdesi === undefined) &&
     (!toprak.toprakTeksturu || toprak.toprakTeksturu.trim() === '');
@@ -75,7 +77,7 @@ export function AdimToprakTahlili({
               tahlilYok: isaretli,
               ...(isaretli
                 ? {
-                    phDegeri: null,
+                    phDegeri: null, ecDegeri:null, ecYontemi:"yok",
                     organikMaddeYuzdesi: null,
                     toprakTeksturu: null,
                   }
@@ -85,7 +87,7 @@ export function AdimToprakTahlili({
           className="h-5 w-5 shrink-0 cursor-pointer accent-[#1E4620]"
         />
         <span className="text-[13.5px] font-semibold text-[#1C261D]">
-          Elimde toprak analiz raporu yok
+          Elimde toprak analiz raporu yok (pH ve EC girmek için işareti kaldırın)
         </span>
       </label>
 
@@ -181,6 +183,7 @@ export function AdimToprakTahlili({
           </div>
         </div>
 
+        <Ec8 t={toprak} set={onToprakGuncelle}/>
         {/* Organik Madde Kartı */}
         <div className="rounded-xl border border-[#E0E4DA] bg-[#FFFFFF] p-4">
           <div className="flex items-baseline justify-between gap-2">

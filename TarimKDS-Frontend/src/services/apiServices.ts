@@ -1,9 +1,12 @@
+// ATKAS_PRO_9
+// ATKAS_UYDU_V5
+// ATKAS_BITKI_SAGLIGI_V4
+// ATKAS_EKONOMI_V3
+// ATKAS_CBS_V1
 import { signInWithPopup, signOut } from 'firebase/auth';
 import { environment } from '../config/environment.ts';
 import {
   LAPSEKI_URUN_KRITERLERI,
-  ORNEK_LAPSEKI_PARSELLERI,
-  enYakinBolgeyiBul,
 } from '../data/lapsekiVerileri.ts';
 import {
   VARSAYILAN_LAPSEKI_IKLIMI,
@@ -21,7 +24,6 @@ import type {
   UrunKriteriDto,
 } from '../types/tarim.ts';
 
-const YEREL_DEPOLAMA_ANAHTARI = 'atkas_lapseki_parseller_v1';
 const API_BASE = environment.apiUrl.replace(/\/$/, '');
 
 async function yetkiliBasliklar(jsonIcerik = true): Promise<HeadersInit> {
@@ -49,33 +51,6 @@ async function hataMesajiCoz(res: Response, varsayilanMesaj: string): Promise<st
     return body.hata || body.message || varsayilanMesaj;
   } catch {
     return varsayilanMesaj;
-  }
-}
-
-function yereldenOku(): ParselDto[] {
-  try {
-    const raw = window.localStorage.getItem(YEREL_DEPOLAMA_ANAHTARI);
-    if (!raw) {
-      window.localStorage.setItem(
-        YEREL_DEPOLAMA_ANAHTARI,
-        JSON.stringify(ORNEK_LAPSEKI_PARSELLERI)
-      );
-      return [...ORNEK_LAPSEKI_PARSELLERI];
-    }
-    const parsed = JSON.parse(raw) as ParselDto[];
-    return Array.isArray(parsed) && parsed.length > 0
-      ? parsed
-      : [...ORNEK_LAPSEKI_PARSELLERI];
-  } catch {
-    return [...ORNEK_LAPSEKI_PARSELLERI];
-  }
-}
-
-function yereleYaz(parseller: ParselDto[]): void {
-  try {
-    window.localStorage.setItem(YEREL_DEPOLAMA_ANAHTARI, JSON.stringify(parseller));
-  } catch {
-    // Tarayıcı depolaması kısıtlıysa sessizce devam et
   }
 }
 
@@ -118,69 +93,41 @@ export const AuthService = {
   },
 };
 
+export async function merkez9(id:number,year:number,question?:string){
+ const r=await fetch(API_BASE+'/atkas-merkez/'+id+'/'+year,{method:'POST',headers:await yetkiliBasliklar(),body:JSON.stringify(question?{ai:true,question}:{}),cache:'no-store'});
+ if(!r.ok)throw Error(await hataMesajiCoz(r,'Panel verilerine erişilemedi.'));
+ return r.json()
+}
+export const AtkasUyduService = {
+ async analiz(d:unknown){const res=await fetch(API_BASE+'/atkas-uydu/analiz',{method:'POST',headers:await yetkiliBasliklar(),body:JSON.stringify(d),cache:'no-store'});if(!res.ok)throw Error(await hataMesajiCoz(res,'Uydu verisi alınamadı.'));return await res.json();}
+};
+export const AtkasSaglikService = {
+ async oku(id:number){const res=await fetch(API_BASE+'/atkas-saglik/'+id,{headers:await yetkiliBasliklar(false),cache:'no-store'});if(!res.ok)throw Error(await hataMesajiCoz(res,'Gözlemler okunamadı.'));return await res.json();},
+ async ekle(id:number,d:unknown){const res=await fetch(API_BASE+'/atkas-saglik/'+id,{method:'POST',headers:await yetkiliBasliklar(),body:JSON.stringify(d)});if(!res.ok)throw Error(await hataMesajiCoz(res,'Gözlem kaydedilemedi.'));return await res.json();},
+ async sil(id:number,obs:string){const res=await fetch(API_BASE+'/atkas-saglik/'+id+'/'+encodeURIComponent(obs),{method:'DELETE',headers:await yetkiliBasliklar(false)});if(!res.ok)throw Error(await hataMesajiCoz(res,'Gözlem silinemedi.'));},
+ async incele(id:number,obs:string){const res=await fetch(API_BASE+'/atkas-saglik/'+id+'/'+encodeURIComponent(obs)+'/incele',{method:'POST',headers:await yetkiliBasliklar(),body:JSON.stringify({onay:true})});if(!res.ok)throw Error(await hataMesajiCoz(res,'Görsel analizi yapılamadı.'));return await res.json();}
+};
+export const AtkasDefterService = {
+ async oku(id:number,yil:number){const res=await fetch(API_BASE+'/atkas-defter/'+id+'/'+yil,{headers:await yetkiliBasliklar(false),cache:'no-store'});if(!res.ok)throw Error(await hataMesajiCoz(res,'Defter alınamadı.'));return await res.json();},
+ async yaz(id:number,yil:number,d:unknown){const res=await fetch(API_BASE+'/atkas-defter/'+id+'/'+yil,{method:'PUT',headers:await yetkiliBasliklar(),body:JSON.stringify(d)});if(!res.ok)throw Error(await hataMesajiCoz(res,'Defter kaydedilemedi.'));return await res.json();}
+};
 export const ParselService = {
   async listele(): Promise<ParselDto[]> {
-    try {
-      const res = await fetch(`${API_BASE}/parseller`);
-      if (!res.ok) throw new Error('Sunucu hatası');
-      const data = (await res.json()) as ParselDto[];
-      if (Array.isArray(data) && data.length > 0) {
-        yereleYaz(data);
-        return data;
-      }
-      return yereldenOku();
-    } catch {
-      return yereldenOku();
-    }
+    const res = await fetch(`${API_BASE}/parseller`, {headers:await yetkiliBasliklar(false)});
+    if (!res.ok) throw new Error(await hataMesajiCoz(res,'Tarlalar alınamadı.'));
+    const data = await res.json();
+    return Array.isArray(data) ? data.filter((p:ParselDto)=>!p.ornekMi) : [];
   },
-
   async kaydet(parsel: ParselDto): Promise<ParselDto> {
-    const hazirParsel: ParselDto = {
-      ...parsel,
-      koyMahalle:
-        parsel.koyMahalle?.trim() ||
-        enYakinBolgeyiBul(parsel.merkezEnlem, parsel.merkezBoylam),
-      kayitTarihi: new Date().toISOString().slice(0, 10),
-    };
-
-    try {
-      const headers = await yetkiliBasliklar();
-      const res = await fetch(`${API_BASE}/parseller`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(hazirParsel),
-      });
-      if (!res.ok) throw new Error('Kayıt hatası');
-      const kaydedilen = (await res.json()) as ParselDto;
-      const mevcut = yereldenOku();
-      yereleYaz([kaydedilen, ...mevcut.filter((p) => p.id !== kaydedilen.id)]);
-      return kaydedilen;
-    } catch {
-      const mevcut = yereldenOku();
-      const yeniId =
-        hazirParsel.id ??
-        mevcut.reduce((max, item) => Math.max(max, item.id ?? 0), 0) + 1;
-      const yerelKayit: ParselDto = { ...hazirParsel, id: yeniId, ornekMi: false };
-      yereleYaz([yerelKayit, ...mevcut.filter((p) => p.id !== yeniId)]);
-      return yerelKayit;
-    }
+    const res=await fetch(`${API_BASE}/parseller`,{method:'POST',headers:await yetkiliBasliklar(),body:JSON.stringify(parsel)});
+    if(!res.ok) throw new Error(await hataMesajiCoz(res,'Tarla kaydedilemedi.'));
+    return await res.json();
   },
-
-  async sil(id: number): Promise<void> {
-    try {
-      const headers = await yetkiliBasliklar(false);
-      await fetch(`${API_BASE}/parseller/${id}`, {
-        method: 'DELETE',
-        headers,
-      });
-    } catch {
-      // Yerel listeden silmeye devam et
-    }
-    const mevcut = yereldenOku().filter((p) => p.id !== id);
-    yereleYaz(mevcut);
+  async sil(id:number): Promise<void> {
+    const res=await fetch(`${API_BASE}/parseller/${id}`,{method:'DELETE',headers:await yetkiliBasliklar(false)});
+    if(!res.ok) throw new Error(await hataMesajiCoz(res,'Tarla silinemedi.'));
   },
 };
-
 export const IklimService = {
   async getir(enlem: number, boylam: number): Promise<IklimOzetiDto> {
     try {
