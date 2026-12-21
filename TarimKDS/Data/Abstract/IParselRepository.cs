@@ -9,6 +9,7 @@ public interface IParselRepository
     Task<Parsel?> DetayBul(int id);
     ValueTask<Parsel?> Bul(int id);
     void Ekle(Parsel parsel);
+    Task<bool> DefterKaydiVar(int parselId);
     void Sil(Parsel parsel);
     Task Kaydet();
 }

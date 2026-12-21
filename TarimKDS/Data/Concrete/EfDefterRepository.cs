@@ -19,8 +19,6 @@ public sealed class EfDefterRepository(TarimDb db) : IDefterRepository
         await db.SaveChangesAsync();
     }
 
-    public Task<bool> KayitVar(int parselId) => db.DefterKayitlari.AnyAsync(k => k.ParselId == parselId);
-
     public async Task<bool> Sil(int parselId, int yil, int id) =>
         await Sezon(parselId, yil).Where(k => k.Id == id).ExecuteDeleteAsync() == 1;
 }

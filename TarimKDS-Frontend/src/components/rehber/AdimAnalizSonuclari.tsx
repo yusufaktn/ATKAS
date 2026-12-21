@@ -1,4 +1,3 @@
-import { TarlaDefteri } from './TarlaDefteri.tsx';
 import { alanMetni } from '../../utils/haritaGeometri.ts';
 import {
   AlertTriangle,
@@ -15,6 +14,7 @@ import {
 import { useState } from 'react';
 import { gubrelemeOnerileriOlustur } from '../../engine/gubrelemeMotoru.ts';
 import { EKSIK_TOPRAK_UYARISI } from '../../engine/uygunlukMotoru.ts';
+import { TarlaDefteri } from './TarlaDefteri.tsx';
 import type {
   DegerlendirmeYanitiDto,
   ParselDto,

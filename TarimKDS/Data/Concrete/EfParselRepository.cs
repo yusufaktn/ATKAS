@@ -21,6 +21,7 @@ public sealed class EfParselRepository(TarimDb db) : IParselRepository
     public Task<Parsel?> DetayBul(int id) => Detaylar.SingleOrDefaultAsync(p => p.Id == id);
     public ValueTask<Parsel?> Bul(int id) => db.Parseller.FindAsync(id);
     public void Ekle(Parsel parsel) => db.Parseller.Add(parsel);
+    public Task<bool> DefterKaydiVar(int parselId) => db.DefterKayitlari.AnyAsync(k => k.ParselId == parselId);
     public void Sil(Parsel parsel) => db.Parseller.Remove(parsel);
     public Task Kaydet() => db.SaveChangesAsync();
 }

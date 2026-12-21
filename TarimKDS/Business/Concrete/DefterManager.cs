@@ -29,10 +29,15 @@ public sealed class DefterManager(IParselRepository parseller, IDefterRepository
             veri.Miktar is <= 0 or > 100000000 || decimal.Round(veri.Miktar, 3) != veri.Miktar ||
             veri.Birim is not ("kg" or "litre" or "adet" or "dönüm" or "saat" or "toplam"))
             throw new IsKuraliException(IsKuraliHatasi.GecersizIstek, "Tarih, kategori, ölçü ve miktarı kontrol edin.");
-        if (veri.Tur == "hasat" ? veri.Birim != "kg" || veri.BirimFiyati != null :
-            veri.BirimFiyati is not decimal fiyat || fiyat is <= 0 or > 100000000 ||
+        if (veri.Tur == "hasat")
+        {
+            if (veri.Birim != "kg" || veri.BirimFiyati != null)
+                throw new IsKuraliException(IsKuraliHatasi.GecersizIstek, "Hasat kg olarak ve fiyatsız girilmelidir.");
+            return;
+        }
+        if (veri.BirimFiyati is not decimal fiyat || fiyat is <= 0 or > 100000000 ||
             decimal.Round(fiyat, 2) != fiyat || fiyat * veri.Miktar > 10000000000m)
-            throw new IsKuraliException(IsKuraliHatasi.GecersizIstek, "Hasat kg olarak, gelir ve gider fiyatla girilmelidir.");
+            throw new IsKuraliException(IsKuraliHatasi.GecersizIstek, "Birim fiyatını ve toplam tutarı kontrol edin.");
     }
 
     public static DefterSatiri Esleme(DefterKaydi k) =>
