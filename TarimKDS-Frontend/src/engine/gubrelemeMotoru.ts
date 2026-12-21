@@ -1,3 +1,4 @@
+import { ilkHesaplanan, puanVar } from './onInceleme.ts';
 import type { DegerlendirmeYanitiDto, ToprakAnaliziDto } from '../types/tarim.ts';
 
 export interface GubrelemeTavsiyesi {
@@ -28,6 +29,7 @@ export function besinDongusuVerisiOlustur(
   sonuc?: DegerlendirmeYanitiDto | null
 ): BesinDongusuOzeti {
   const tahlilEksik =
+    Boolean(sonuc && !ilkHesaplanan(sonuc)) ||
     Boolean(toprak.tahlilYok) ||
     ((toprak.phDegeri === null || toprak.phDegeri === undefined) &&
       (toprak.organikMaddeYuzdesi === null ||
@@ -35,7 +37,7 @@ export function besinDongusuVerisiOlustur(
       (!toprak.toprakTeksturu || toprak.toprakTeksturu.trim() === ''));
 
   const hedefUrun = sonuc?.sonuclar.find(
-    (urun) => urun.tasfiyeDurumu === 'Yuksek' || urun.tasfiyeDurumu === 'Orta'
+    (urun) => puanVar(sonuc, urun) && (urun.tasfiyeDurumu === 'Yuksek' || urun.tasfiyeDurumu === 'Orta')
   )?.urunAdi;
 
   // Baz dönemsel ihtiyaç profili (0-100 ölçeği)
@@ -185,7 +187,7 @@ export function gubrelemeOnerileriOlustur(
   toprak: ToprakAnaliziDto,
   sonuc: DegerlendirmeYanitiDto
 ): GubrelemeTavsiyesi[] {
-  if (sonuc.eksikToprakVerisi) {
+  if (!ilkHesaplanan(sonuc)) {
     return [
       {
         baslik: 'Toprak Tahlili Önceliği',
@@ -277,7 +279,7 @@ export function gubrelemeOnerileriOlustur(
     });
   }
 
-  const enUygunUrun = sonuc.sonuclar.find((u) => u.tasfiyeDurumu !== 'EksikVeri');
+  const enUygunUrun = ilkHesaplanan(sonuc);
   if (enUygunUrun) {
     oneriler.push(urunOzelGubrelemeNotu(enUygunUrun.urunAdi));
   }

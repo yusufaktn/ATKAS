@@ -22,6 +22,13 @@ namespace Entity
 
         // İleride eklenebilecek opsiyonel rapor verileri
         public double? KirecYuzdesi { get; set; }
+        public double? EcDegeri { get; set; }
+        public string? EcYontemi { get; set; }
+        public string? EkiliUrun { get; set; }
+        public int? EkiliYil { get; set; }
+        public bool? Sulanabilir { get; set; }
+        [MaxLength(100)]
+        public string? OncekiUrun { get; set; }
         public double? Tuzluluk { get; set; }
 
         [MaxLength(500)]

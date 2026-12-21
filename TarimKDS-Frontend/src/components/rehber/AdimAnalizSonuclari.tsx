@@ -1,3 +1,4 @@
+import { ilkHesaplanan, onInceleme, puanVar } from '../../engine/onInceleme.ts';
 import { alanMetni } from '../../utils/haritaGeometri.ts';
 import {
   AlertTriangle,
@@ -99,10 +100,7 @@ export function AdimAnalizSonuclari({
     }
   }
 
-  const enUygunUrun =
-    sonuc && !sonuc.eksikToprakVerisi && sonuc.sonuclar.length > 0
-      ? sonuc.sonuclar[0]
-      : null;
+  const enUygunUrun = sonuc ? ilkHesaplanan(sonuc) : null;
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
@@ -178,6 +176,10 @@ export function AdimAnalizSonuclari({
 
       {sonuc && !yukleniyor && (
         <div className="space-y-4">
+          <p className="rounded-xl bg-stone-100 p-3 text-sm">
+            {sonuc.hesapKaynak && <strong>{sonuc.hesapKaynak} hesaplama · </strong>}
+            {onInceleme(toprak)}
+          </p>
           {/* Odak Öneri Kartı (En Uygun Ürün) */}
           {enUygunUrun && (
             <div className="rounded-xl border border-[#B8DFB9] bg-[#ECF6EC] p-4">
@@ -302,7 +304,7 @@ export function AdimAnalizSonuclari({
                     </span>
                   </div>
 
-                  {!sonuc.eksikToprakVerisi && (
+                  {puanVar(sonuc, urun) && (
                     <div className="mt-2.5 flex items-center gap-2.5">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#ECEFE9]">
                         <div
