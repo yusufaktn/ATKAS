@@ -18,6 +18,8 @@ import {
 } from '../engine/uygunlukMotoru.ts';
 import { auth, googleProvider } from '../firebase.ts';
 import type {
+  DefterIstegi,
+  DefterOzeti,
   DegerlendirmeYanitiDto,
   IklimOzetiDto,
   KullaniciProfilDto,
@@ -383,3 +385,22 @@ export const AdminService = {
     return (await res.json()) as UrunKriteriDto;
   },
 };
+
+export function tarlaDefteri(parselId: number, yil: number) {
+  const yol = '/parseller/' + parselId + '/defter/' + yil;
+  return {
+    async listele(signal: AbortSignal): Promise<DefterOzeti> {
+      const res = await yetkiliIstek(yol, { signal, cache: 'no-store' });
+      if (!res.ok) throw new Error(await hataMesajiCoz(res, 'Defter okunamadı.'));
+      return res.json();
+    },
+    async ekle(kayit: DefterIstegi) {
+      const res = await yetkiliIstek(yol, { method: 'POST', body: JSON.stringify(kayit) });
+      if (!res.ok) throw new Error(await hataMesajiCoz(res, 'Defter kaydı eklenemedi.'));
+    },
+    async sil(id: number) {
+      const res = await yetkiliIstek(yol + '/' + id, { method: 'DELETE' });
+      if (!res.ok) throw new Error(await hataMesajiCoz(res, 'Defter kaydı silinemedi.'));
+    },
+  };
+}

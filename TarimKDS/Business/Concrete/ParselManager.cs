@@ -47,6 +47,8 @@ public sealed class ParselManager(IParselRepository parselRepository, Func<doubl
         var p = await parselRepository.Bul(id);
         if (p is null) throw new IsKuraliException(IsKuraliHatasi.Bulunamadi);
         if (!Degistirebilir(p, eposta, adminMi)) throw new IsKuraliException(IsKuraliHatasi.Yetkisiz);
+        if (await parselRepository.DefterKaydiVar(id))
+            throw new IsKuraliException(IsKuraliHatasi.Cakisma, "Defter kayıtları bulunan parsel silinemez.");
         parselRepository.Sil(p);
         await parselRepository.Kaydet();
     }

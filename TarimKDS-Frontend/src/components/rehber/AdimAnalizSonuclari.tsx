@@ -15,6 +15,7 @@ import {
 import { useState } from 'react';
 import { gubrelemeOnerileriOlustur } from '../../engine/gubrelemeMotoru.ts';
 import { EKSIK_TOPRAK_UYARISI } from '../../engine/uygunlukMotoru.ts';
+import { TarlaDefteri } from './TarlaDefteri.tsx';
 import type {
   DegerlendirmeYanitiDto,
   ParselDto,
@@ -146,6 +147,10 @@ export function AdimAnalizSonuclari({
             Kendi Tarlama Geç
           </button>
         </div>
+      )}
+
+      {parsel.id != null && !parsel.ornekMi && (
+        <TarlaDefteri key={parsel.id} parselId={parsel.id} />
       )}
 
       {analizHatasi && (

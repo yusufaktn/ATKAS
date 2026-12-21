@@ -22,6 +22,29 @@ namespace Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Entity.DefterKaydi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Birim").IsRequired().HasColumnType("text");
+                    b.Property<decimal?>("BirimFiyati").HasPrecision(11, 2).HasColumnType("numeric(11,2)");
+                    b.Property<DateTime>("CreatedDate").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Kategori").IsRequired().HasColumnType("text");
+                    b.Property<decimal>("Miktar").HasPrecision(12, 3).HasColumnType("numeric(12,3)");
+                    b.Property<string>("Not").HasColumnType("text");
+                    b.Property<int>("ParselId").HasColumnType("integer");
+                    b.Property<DateOnly>("Tarih").HasColumnType("date");
+                    b.Property<string>("Tur").IsRequired().HasColumnType("text");
+                    b.Property<DateTime>("UpdateDate").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("ParselId", "Tarih");
+                    b.ToTable("DefterKayitlari");
+                });
+
             modelBuilder.Entity("Entity.IklimKaydi", b =>
                 {
                     b.Property<int>("Id")
@@ -387,6 +410,15 @@ namespace Data.Migrations
                     b.HasIndex("UrunKriteriId");
 
                     b.ToTable("UygunlukDegerlendirmesi");
+                });
+
+            modelBuilder.Entity("Entity.DefterKaydi", b =>
+                {
+                    b.HasOne("Entity.Parsel", null)
+                        .WithMany()
+                        .HasForeignKey("ParselId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Entity.IklimKaydi", b =>

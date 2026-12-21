@@ -136,3 +136,20 @@ export interface UrunKriteriDto {
     iklimOzeti: string;
   };
 }
+
+export interface DefterIstegi {
+  tarih: string;
+  tur: 'gelir' | 'gider' | 'hasat';
+  kategori: string;
+  miktar: number;
+  birim: string;
+  birimFiyati: number | null;
+  not: string;
+}
+
+export interface DefterOzeti {
+  kayitlar: (DefterIstegi & { id: number; tutar: number | null })[];
+  gelir: number;
+  gider: number;
+  hasatKg: number;
+}
