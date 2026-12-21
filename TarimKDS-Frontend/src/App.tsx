@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { KayitliTarlalarCekmecesi } from './components/harita/KayitliTarlalarCekmecesi.tsx';
 import { TarlaHaritasi } from './components/harita/TarlaHaritasi.tsx';
 import {
@@ -20,7 +20,12 @@ import { useTarlaCalismaAlani } from './hooks/useTarlaCalismaAlani.ts';
 import { AdminService, ZiraatService } from './services/apiServices.ts';
 import type { KullaniciRolu, ParselDto } from './types/tarim.ts';
 
+import { baslangicGorunumu } from './utils/baslangicGorunumu.ts';
+
+const AnaSayfa = lazy(() => import('./components/anaSayfa/AnaSayfa.tsx'));
+
 export default function App() {
+  const [misafirHaritada, setMisafirHaritada] = useState(false);
   const [haritaSecili, setHaritaSecili] = useState(false);
   const [aktifAdim, setAktifAdim] = useState<1 | 2 | 3>(1);
   const [mobilSekme, setMobilSekme] = useState<MobilSekme>('harita');
@@ -38,8 +43,7 @@ export default function App() {
     cikisYap,
   } = useOturum();
 
-  const rolGorunumu = kullanici?.rol === 'admin' ? 'admin'
-    : kullanici?.rol === 'ziraat_muhendisi' ? 'ziraat' : 'harita';
+  const rolGorunumu = baslangicGorunumu(kullanici?.rol, misafirHaritada);
   const aktifGorunum = haritaSecili ? 'harita' : rolGorunumu;
   const oturumHazir = oturum.durum === 'acik' || oturum.durum === 'misafir';
   const haritaGorunumAktif = oturumHazir && aktifGorunum === 'harita';
@@ -56,6 +60,7 @@ export default function App() {
       (onceki.rol === 'admin' || onceki.rol === 'ziraat_muhendisi');
     if (onceki.uid === null || (ayniHesap && !yetkiliPanelDegisti)) return;
 
+    setMisafirHaritada(false);
     cizimTemizlendi();
     parselListesiniTemizle();
     setAktifToprak({ tahlilYok: true });
@@ -134,6 +139,33 @@ export default function App() {
     );
   }
 
+  const girisPenceresi = (
+    <GirisModal
+      acik={girisModalAcik}
+      kullanici={kullanici}
+      oturumMesaji={oturum.durum === 'misafir' ? oturum.mesaj : undefined}
+      onKapat={() => setGirisModalAcik(false)}
+      onGirisBasarili={() => {
+        setHaritaSecili(false);
+        setCekmeceAcik(false);
+        alan.setCizimIstegiTetik(0);
+      }}
+      onCikisYap={cikisYap}
+      onPanelAc={handleGorunumDegistir}
+    />
+  );
+
+  if (aktifGorunum === 'ana') {
+    return (
+      <>
+        <Suspense fallback={<p role="status">Ana sayfa yükleniyor…</p>}>
+          <AnaSayfa onGiris={() => setGirisModalAcik(true)} onHarita={() => setMisafirHaritada(true)} />
+        </Suspense>
+        {girisPenceresi}
+      </>
+    );
+  }
+
   return (
     <main className="relative h-[100dvh] w-screen overflow-hidden bg-[#F5F6F3]">
       <YuzenNavbar
@@ -142,6 +174,7 @@ export default function App() {
         mobildeBolgeGoster={haritaGorunumAktif && mobilSekme === 'harita'}
         aktifGorunum={aktifGorunum}
         kullanici={kullanici}
+        onAnaSayfa={() => setMisafirHaritada(false)}
         onBolgeSec={alan.bolgeSec}
         onCekmeceAc={() => setCekmeceAcik(true)}
         onGorunumDegistir={handleGorunumDegistir}
@@ -260,19 +293,7 @@ export default function App() {
         onParselSil={(id) => void alan.parselSil(id)}
       />
 
-      <GirisModal
-        acik={girisModalAcik}
-        kullanici={kullanici}
-        oturumMesaji={oturum.durum === 'misafir' ? oturum.mesaj : undefined}
-        onKapat={() => setGirisModalAcik(false)}
-        onGirisBasarili={() => {
-          setHaritaSecili(false);
-          setCekmeceAcik(false);
-          alan.setCizimIstegiTetik(0);
-        }}
-        onCikisYap={cikisYap}
-        onPanelAc={handleGorunumDegistir}
-      />
+      {girisPenceresi}
       {oturum.durum === 'acik' && oturum.mesaj && (
         <p role="status" className="pointer-events-none fixed right-4 bottom-20 z-[975] rounded-lg border border-[#B8DFB9] bg-[#ECF6EC] px-4 py-2 text-sm font-semibold text-[#1E4620] md:bottom-16">
           {oturum.mesaj}

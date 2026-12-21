@@ -22,6 +22,7 @@ interface YuzenNavbarProps {
   onBolgeSec: (bolge: LapsekiBolge) => void;
   onCekmeceAc: () => void;
   onGorunumDegistir: (gorunum: AktifGorunum) => void;
+  onAnaSayfa: () => void;
   onGirisAc: () => void;
   onCikisYap: () => void;
 }
@@ -47,6 +48,7 @@ export function YuzenNavbar({
   onBolgeSec,
   onCekmeceAc,
   onGorunumDegistir,
+  onAnaSayfa,
   onGirisAc,
   onCikisYap,
 }: YuzenNavbarProps) {
@@ -66,14 +68,14 @@ export function YuzenNavbar({
         <div className="flex w-full flex-col items-center gap-3 px-2">
           <button
             type="button"
-            onClick={() => onGorunumDegistir('harita')}
+            onClick={kullanici ? () => onGorunumDegistir('harita') : onAnaSayfa}
             className="flex w-full cursor-pointer flex-col items-center gap-1 rounded-xl py-1 transition-colors hover:bg-[#F5F6F3]"
-            title="ATKAS — Harita Görünümüne Dön"
+            title={kullanici ? "Haritaya dön" : "Ana sayfaya dön"}
           >
             <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-[#E0E4DA] bg-[#FFFFFF]">
               {!logoHata ? (
                 <img
-                  src="/assets/aistudio/WhatsApp_Image_2026-11-29_at_21.11.21_247e7942.jpeg"
+                  src="/ana-sayfa/logo.webp"
                   alt="ATKAS Logosu"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoHata(true)}
@@ -233,13 +235,13 @@ export function YuzenNavbar({
         <div className="flex min-h-[calc(3.25rem+env(safe-area-inset-top))] items-center justify-between gap-2 px-3 pt-[env(safe-area-inset-top)]">
           <button
             type="button"
-            onClick={() => onGorunumDegistir('harita')}
+            onClick={kullanici ? () => onGorunumDegistir('harita') : onAnaSayfa}
             className="flex min-w-0 shrink-0 cursor-pointer items-center gap-2 text-left"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E0E4DA] bg-[#FFFFFF]">
               {!logoHata ? (
                 <img
-                  src="/assets/aistudio/WhatsApp_Image_2026-11-29_at_21.11.21_247e7942.jpeg"
+                  src="/ana-sayfa/logo.webp"
                   alt="ATKAS Logosu"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoHata(true)}
