@@ -22,6 +22,7 @@ import type {
   TasfiyeDurumu,
   ToprakAnaliziDto,
 } from '../../types/tarim.ts';
+import { HavaUyarilari } from './HavaUyarilari.tsx';
 import { BesinTakvimi } from '../ortak/BesinTakvimi.tsx';
 
 interface AdimAnalizSonuclariProps {
@@ -332,6 +333,9 @@ export function AdimAnalizSonuclari({
               );
             })}
           </div>
+
+          <HavaUyarilari key={[parsel.merkezEnlem, parsel.merkezBoylam].join(',')}
+            lat={parsel.merkezEnlem} lng={parsel.merkezBoylam} />
 
           {/* Önerilen Gübreleme Programı */}
           <div className="space-y-2.5 pt-1">

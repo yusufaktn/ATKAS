@@ -14,6 +14,21 @@ public class IklimServisi(HttpClient http)
          new("Çar", "26 Kas", 11.8, 6.4), new("Per", "27 Kas", 10.6, 11.2),
          new("Cum", "28 Kas", 11.9, 2), new("Cmt", "29 Kas", 13.5, 0), new("Paz", "30 Kas", 14.2, 0.4)]);
 
+    public async Task<TahminSonucu> Tahmin(double lat, double lng, CancellationToken iptal)
+    {
+        var konum = FormattableString.Invariant($"latitude={lat:F4}&longitude={lng:F4}&timezone=Europe/Istanbul");
+        const string alanlar = "&forecast_days=7&hourly=relative_humidity_2m,weather_code" +
+            "&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,wind_gusts_10m_max,et0_fao_evapotranspiration,weather_code";
+        try
+        {
+            var veri = await http.GetStringAsync("https://api.open-meteo.com/v1/forecast?" + konum + alanlar, iptal);
+            var zaman = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Europe/Istanbul");
+            return HavaTahmini.Coz(veri, DateOnly.FromDateTime(zaman));
+        }
+        catch (HttpRequestException) { return new("Ulasilamiyor", []); }
+        catch (OperationCanceledException) when (!iptal.IsCancellationRequested) { return new("Ulasilamiyor", []); }
+    }
+
     public async Task<Iklim> Getir(double lat, double lng)
     {
         var konum = FormattableString.Invariant($"latitude={lat:F4}&longitude={lng:F4}&timezone=Europe/Istanbul");
