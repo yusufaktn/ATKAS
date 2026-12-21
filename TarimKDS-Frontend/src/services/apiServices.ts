@@ -24,6 +24,7 @@ import type {
   KullaniciRolu,
   MuhendisIncelemeDurumu,
   ParselDto,
+  SinirDurumu,
   ToprakAnaliziDto,
   UrunKriteriDto,
 } from '../types/tarim.ts';
@@ -177,6 +178,19 @@ export const AuthService = {
 
   async cikisYap(): Promise<void> {
     await signOut(auth);
+  },
+};
+
+export const SinirService = {
+  async dogrula(poligonKoordinatJson: string, signal: AbortSignal): Promise<SinirDurumu> {
+    const res = await fetch(API_BASE + '/cbs/dogrula', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ poligonKoordinatJson }),
+      signal,
+    });
+    if (!res.ok) throw new Error('Sınır doğrulanamadı.');
+    return (await res.json()).durum;
   },
 };
 

@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Entity/Entity.csproj" /></ItemGroup>
   <ItemGroup>
+    <PackageReference Include="NetTopologySuite" Version="2.6.0" />
     <ProjectReference Include="../Dto/Dto.csproj" />
     <ProjectReference Include="../Data/Data.csproj" />
   </ItemGroup>

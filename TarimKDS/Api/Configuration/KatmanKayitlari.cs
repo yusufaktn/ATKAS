@@ -16,6 +16,20 @@ internal static class KatmanKayitlari
         services.AddScoped<IUrunKriteriRepository, EfUrunKriteriRepository>();
 
         services.AddSingleton<Func<double, double, string>>(BaslangicVerisi.EnYakinBolge);
+        services.AddSingleton<ISinirServisi>(sp =>
+        {
+            var yol = config["Cbs:SinirDosyasi"];
+            string? veri = null;
+            if (!string.IsNullOrWhiteSpace(yol))
+            {
+                try { veri = File.ReadAllText(yol); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+                {
+                    sp.GetRequiredService<ILogger<SinirServisi>>().LogWarning("CBS katmanı okunamadı.");
+                }
+            }
+            return new SinirServisi(veri);
+        });
         services.AddScoped<IParselService, ParselManager>();
         services.AddScoped<IZiraatService, ZiraatManager>();
         services.AddScoped<IAnalizService, AnalizManager>();
