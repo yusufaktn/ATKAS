@@ -1,8 +1,11 @@
+import { lazy, Suspense, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Info, Minus, Plus } from 'lucide-react';
 import type { FocusEvent } from 'react';
 import { TOPRAK_CINSLERI } from '../../data/lapsekiVerileri.ts';
 import { EKSIK_TOPRAK_UYARISI } from '../../engine/uygunlukMotoru.ts';
 import type { ToprakAnaliziDto } from '../../types/tarim.ts';
+
+const BilgiBankasi = lazy(() => import('./BilgiBankasi.tsx'));
 
 interface AdimToprakTahliliProps {
   toprak: ToprakAnaliziDto;
@@ -32,6 +35,7 @@ export function AdimToprakTahlili({
   onAnalizBaslat,
   onInputFocus,
 }: AdimToprakTahliliProps) {
+  const [acik, setAcik] = useState(false);
   const tumToprakBos =
     (toprak.phDegeri === null || toprak.phDegeri === undefined) &&
     (toprak.organikMaddeYuzdesi === null || toprak.organikMaddeYuzdesi === undefined) &&
@@ -335,6 +339,14 @@ export function AdimToprakTahlili({
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
+      <details onToggle={e => setAcik(e.currentTarget.open)}>
+        <summary className="cursor-pointer py-3 font-bold text-green-900">Tarım bilgi bankası</summary>
+        {acik && (
+          <Suspense fallback={<p role="status">Yükleniyor…</p>}>
+            <BilgiBankasi />
+          </Suspense>
+        )}
+      </details>
     </div>
   );
 }
