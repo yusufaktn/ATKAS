@@ -30,6 +30,12 @@ internal sealed class ApiHataMiddleware(RequestDelegate sonraki, ILogger<ApiHata
                 case IsKuraliHatasi.Yetkisiz:
                     http.Response.StatusCode = 403;
                     break;
+                case IsKuraliHatasi.Cakisma:
+                    await Yanitla(http, 409, e.Message);
+                    break;
+                case IsKuraliHatasi.HizmetKullanilamiyor:
+                    await Yanitla(http, 503, e.Message);
+                    break;
             }
         }
         catch (KullaniciKayitCakismasiException e) when (!http.Response.HasStarted)

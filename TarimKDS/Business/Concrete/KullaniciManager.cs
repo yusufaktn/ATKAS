@@ -3,10 +3,15 @@ using Data.Abstract;
 using Entity;
 using Business.Abstract;
 using Dto;
+using Microsoft.Extensions.Logging;
 
 namespace Business.Concrete;
 
-public sealed class KullaniciManager(IKullaniciRepository kullaniciRepository, string? adminEposta) : IKullaniciService
+public sealed class KullaniciManager(
+    IKullaniciRepository kullaniciRepository,
+    IFirebaseHesapService firebaseHesapServisi,
+    ILogger<KullaniciManager> logger,
+    string? adminEposta) : IKullaniciService
 {
     public async Task<KullaniciDto> Oturum(string uid, string eposta, string? adSoyad, string? fotoUrl)
     {
@@ -39,12 +44,33 @@ public sealed class KullaniciManager(IKullaniciRepository kullaniciRepository, s
     {
         if (!GecerliRol(istek.Rol) || istek.AdSoyad.Trim().Length < 2)
             throw new IsKuraliException(IsKuraliHatasi.GecersizIstek, "Geçerli ad soyad ve rol seçiniz.");
-        var k = new Kullanici { AdSoyad = istek.AdSoyad.Trim(),
-            Eposta = istek.Eposta.Trim().ToLowerInvariant(), Rol = istek.Rol };
+        var eposta = istek.Eposta.Trim().ToLowerInvariant();
+        var eskiProfil = await kullaniciRepository.BaglanmamisHesabiBul(eposta);
+        if (eskiProfil is { Aktif: false })
+            throw new IsKuraliException(IsKuraliHatasi.Cakisma, "Şifreli hesap açmak için önce kullanıcıyı etkinleştirin.");
+        if (eskiProfil is null && await kullaniciRepository.EpostaIleOku(eposta) is not null)
+            throw new IsKuraliException(IsKuraliHatasi.Cakisma, "Bu e-posta ATKAS’ta zaten kayıtlı.");
+
+        var hesap = await firebaseHesapServisi.Olustur(eposta, istek.Sifre);
+        var k = eskiProfil ?? new Kullanici
+        {
+            AdSoyad = istek.AdSoyad.Trim(),
+            Eposta = eposta,
+            Rol = istek.Rol
+        };
+        k.FirebaseUid = hesap.Uid;
         if (AnaYonetici(k.Eposta)) k.Rol = "admin";
-        kullaniciRepository.Ekle(k);
-        await kullaniciRepository.Kaydet();
-        return Olustur(k);
+        if (eskiProfil is null) kullaniciRepository.Ekle(k);
+        try
+        {
+            await kullaniciRepository.Kaydet();
+            return Olustur(k);
+        }
+        catch
+        {
+            await FirebaseKaydiniGeriAl(eposta, hesap.Uid, hesap.IdToken);
+            throw;
+        }
     }
 
     public async Task<KullaniciDto> Rol(string id, RolIstegi istek)
@@ -71,6 +97,19 @@ public sealed class KullaniciManager(IKullaniciRepository kullaniciRepository, s
 
     public async Task<IEnumerable<KullaniciDto>> Listele() =>
         (await kullaniciRepository.Listele()).Select(Olustur);
+
+    private async Task FirebaseKaydiniGeriAl(string eposta, string uid, string idToken)
+    {
+        try
+        {
+            var profil = await kullaniciRepository.EpostaIleOku(eposta);
+            if (profil?.FirebaseUid != uid) await firebaseHesapServisi.Sil(idToken);
+        }
+        catch
+        {
+            logger.LogWarning("Başarısız ATKAS kaydından sonra Firebase hesabı geri alınamadı.");
+        }
+    }
 
     private bool AnaYonetici(string eposta) => string.Equals(eposta, adminEposta, StringComparison.OrdinalIgnoreCase);
     private static bool GecerliRol(string rol) => rol is "ciftci" or "ziraat_muhendisi" or "admin";

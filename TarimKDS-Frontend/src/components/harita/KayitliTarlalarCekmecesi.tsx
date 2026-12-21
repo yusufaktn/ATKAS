@@ -1,3 +1,4 @@
+import { alanMetni } from '../../utils/haritaGeometri.ts';
 import { ArrowUpRight, Trash2, X } from 'lucide-react';
 import type { ParselDto } from '../../types/tarim.ts';
 
@@ -91,7 +92,7 @@ export function KayitliTarlalarCekmecesi({
                       <p className="mt-0.5 text-xs font-medium text-[#58635A]">
                         {parsel.koyMahalle || 'Lapseki'}
                         {typeof parsel.alanDekar === 'number'
-                          ? ` · ${parsel.alanDekar.toFixed(1)} Dönüm`
+                          ? ` · ${alanMetni(parsel.alanDekar)}`
                           : ''}
                         {parsel.ornekMi ? ' · Örnek Tarla' : ''}
                       </p>

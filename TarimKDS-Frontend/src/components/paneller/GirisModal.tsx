@@ -8,15 +8,16 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AuthService } from '../../services/apiServices.ts';
 import type { KullaniciProfilDto, KullaniciRolu } from '../../types/tarim.ts';
 
 interface GirisModalProps {
   acik: boolean;
   kullanici: KullaniciProfilDto | null;
+  oturumMesaji?: string;
   onKapat: () => void;
-  onGirisBasarili: (profil: KullaniciProfilDto) => void;
+  onGirisBasarili: () => void;
   onCikisYap: () => Promise<void>;
   onPanelAc: (gorunum: 'harita' | 'ziraat' | 'admin') => void;
 }
@@ -33,9 +34,39 @@ export function rolEtiketiGetir(rol: KullaniciRolu): string {
   }
 }
 
+function girisHatasiniAcikla(error: unknown): string {
+  switch ((error as { code?: string })?.code) {
+    case 'auth/invalid-credential':
+    case 'auth/invalid-login-credentials':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'E-posta veya şifre hatalı.';
+    case 'auth/invalid-email':
+      return 'Geçerli bir e-posta adresi girin.';
+    case 'auth/user-disabled':
+      return 'Bu hesap etkin değil.';
+    case 'auth/popup-closed-by-user':
+      return 'Giriş penceresi kapatıldı. Tekrar deneyin.';
+    case 'auth/popup-blocked':
+      return 'Tarayıcı giriş penceresini engelledi. Açılır pencerelere izin verin.';
+    case 'auth/unauthorized-domain':
+      return 'Bu adres Firebase Authentication’da yetkili değil.';
+    case 'auth/operation-not-allowed':
+    case 'auth/password-login-disabled':
+      return 'Bu giriş yöntemi Firebase Authentication’da etkin değil.';
+    case 'auth/network-request-failed':
+      return 'Ağ bağlantısı kurulamadı.';
+    case 'auth/too-many-requests':
+      return 'Çok fazla deneme yapıldı. Bir süre sonra tekrar deneyin.';
+    default:
+      return error instanceof Error ? error.message : 'İşlem tamamlanamadı.';
+  }
+}
+
 export function GirisModal({
   acik,
   kullanici,
+  oturumMesaji,
   onKapat,
   onGirisBasarili,
   onCikisYap,
@@ -43,31 +74,51 @@ export function GirisModal({
 }: GirisModalProps) {
   const [yukleniyor, setYukleniyor] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
+  const [bilgi, setBilgi] = useState<string | null>(null);
+  const [eposta, setEposta] = useState('');
+  const [sifre, setSifre] = useState('');
+  const epostaAlani = useRef<HTMLInputElement>(null);
 
   if (!acik) return null;
 
-  async function handleGoogleGiris() {
+  function kapat() {
+    setSifre('');
+    setHata(null);
+    setBilgi(null);
+    onKapat();
+  }
+
+  async function handleGiris(girisYap: () => Promise<KullaniciProfilDto | null>) {
+    if (yukleniyor) return;
     setYukleniyor(true);
     setHata(null);
+    setBilgi(null);
     try {
-      const profil = await AuthService.googleIleGirisYap();
-      onGirisBasarili(profil);
-      onKapat();
-    } catch (err) {
-      const kodVeyaMesaj = err instanceof Error ? err.message : String(err);
-      if (kodVeyaMesaj.includes('auth/popup-closed-by-user')) {
-        setHata('Giriş penceresi kapatıldı. Devam etmek için tekrar deneyin.');
-      } else if (kodVeyaMesaj.includes('auth/popup-blocked')) {
-        setHata('Tarayıcı açılır pencereyi engelledi. Lütfen açılır pencerelere izin verin.');
-      } else if (kodVeyaMesaj.includes('auth/unauthorized-domain')) {
-        setHata('Bu adres Firebase’de yetkili değil. Firebase Authentication ayarlarında alan adını ekleyin.');
-      } else if (kodVeyaMesaj.includes('auth/operation-not-allowed')) {
-        setHata('Google girişi Firebase Authentication ayarlarında etkin değil.');
-      } else if (kodVeyaMesaj.includes('auth/network-request-failed')) {
-        setHata('Ağ bağlantısı kurulamadı. İnternet bağlantınızı kontrol edin.');
+      const profil = await girisYap();
+      setSifre('');
+      if (profil) {
+        onGirisBasarili();
+        kapat();
       } else {
-        setHata(kodVeyaMesaj || 'Giriş sırasında bir sorun oluştu.');
+        setBilgi('Doğrulama bağlantısı e-postanıza gönderildi. Bağlantıyı açıp tekrar giriş yapın.');
       }
+    } catch (error) {
+      setHata(girisHatasiniAcikla(error));
+    } finally {
+      setYukleniyor(false);
+    }
+  }
+
+  async function handleSifreSifirla() {
+    if (yukleniyor || !epostaAlani.current?.reportValidity()) return;
+    setYukleniyor(true);
+    setHata(null);
+    setBilgi(null);
+    try {
+      await AuthService.sifreSifirlamaGonder(eposta);
+      setBilgi('Bu adrese bağlı bir hesap varsa şifre sıfırlama bağlantısı gönderildi.');
+    } catch (error) {
+      setHata(girisHatasiniAcikla(error));
     } finally {
       setYukleniyor(false);
     }
@@ -78,12 +129,12 @@ export function GirisModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="giris-modal-baslik"
-      onClick={onKapat}
+      onClick={() => { if (!yukleniyor) kapat(); }}
       className="fixed inset-0 z-[1200] flex items-center justify-center bg-[#1C261D]/40 p-4 backdrop-blur-[2px]"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md overflow-hidden rounded-xl border border-[#E0E4DA] bg-[#FFFFFF] shadow-xl"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-xl border border-[#E0E4DA] bg-[#FFFFFF] shadow-xl"
       >
         <div className="flex items-center justify-between border-b border-[#E0E4DA] bg-[#F5F6F3] px-5 py-4">
           <div className="flex items-center gap-2.5">
@@ -104,7 +155,8 @@ export function GirisModal({
           </div>
           <button
             type="button"
-            onClick={onKapat}
+            disabled={yukleniyor}
+            onClick={kapat}
             aria-label="Pencereyi kapat"
             className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#E0E4DA] bg-[#FFFFFF] text-[#1C261D] transition-colors hover:bg-[#ECEFE9]"
           >
@@ -172,51 +224,74 @@ export function GirisModal({
             </div>
           ) : (
             <>
-              <p className="text-sm leading-relaxed text-[#58635A]">
-                Tarlalarınızı hesabınıza bağlamak veya yetkili{' '}
-                <strong className="text-[#1C261D]">Ziraat Mühendisi</strong> ve{' '}
-                <strong className="text-[#1C261D]">Admin</strong> panellerine erişmek
-                için Google hesabınızla oturum açın.
-              </p>
-
-              <div className="divide-y divide-[#ECEFE9] rounded-xl border border-[#E0E4DA] bg-[#F5F6F3] text-xs">
-                <div className="flex items-baseline gap-2 px-3.5 py-2.5">
-                  <span className="shrink-0 font-semibold text-[#175923]">Çiftçi:</span>
-                  <span className="text-[#58635A]">
-                    Tarla sınırlarını kaydedebilir ve mühendis görüşünü görebilir.
-                  </span>
-                </div>
-                <div className="flex items-baseline gap-2 px-3.5 py-2.5">
-                  <span className="shrink-0 font-semibold text-[#C2591A]">
-                    Ziraat Mühendisi:
-                  </span>
-                  <span className="text-[#58635A]">
-                    Parselleri inceleyip saha görüşü ve ürün tavsiyesi ekler.
-                  </span>
-                </div>
-                <div className="flex items-baseline gap-2 px-3.5 py-2.5">
-                  <span className="shrink-0 font-semibold text-[#1C261D]">Admin:</span>
-                  <span className="text-[#58635A]">
-                    Kullanıcı yetkilerini ve ürün ekolojik eşiklerini yönetir.
-                  </span>
-                </div>
-              </div>
-
-              {hata && (
+              {(hata || oturumMesaji) && (
                 <div
                   role="alert"
                   className="flex items-start gap-2.5 rounded-lg border border-[#F2C4BE] bg-[#FDF0EE] p-3 text-xs font-medium text-[#9E2A1F]"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{hata}</span>
+                  <span>{hata || oturumMesaji}</span>
                 </div>
               )}
+
+              {bilgi && (
+                <p role="status" className="rounded-lg border border-[#B8DFB9] bg-[#ECF6EC] p-3 text-sm text-[#175923]">
+                  {bilgi}
+                </p>
+              )}
+
+              <form
+                className="space-y-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handleGiris(() => AuthService.epostaIleGirisYap(eposta, sifre));
+                }}
+              >
+                <label className="block space-y-1 text-sm font-semibold text-[#1C261D]">
+                  <span>E-posta</span>
+                  <input
+                    ref={epostaAlani}
+                    type="email"
+                    autoComplete="username"
+                    required
+                    value={eposta}
+                    onChange={(e) => setEposta(e.target.value)}
+                    className="h-11 w-full rounded-lg border border-[#D4D9CE] px-3 font-normal focus:border-[#1E4620] focus:outline-none"
+                  />
+                </label>
+                <label className="block space-y-1 text-sm font-semibold text-[#1C261D]">
+                  <span>Şifre</span>
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={sifre}
+                    onChange={(e) => setSifre(e.target.value)}
+                    className="h-11 w-full rounded-lg border border-[#D4D9CE] px-3 font-normal focus:border-[#1E4620] focus:outline-none"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  disabled={yukleniyor}
+                  className="min-h-[44px] w-full rounded-lg bg-[#1E4620] px-4 text-sm font-semibold text-white hover:bg-[#153317] disabled:opacity-75"
+                >
+                  E-posta ve Şifreyle Giriş Yap
+                </button>
+                <button
+                  type="button"
+                  disabled={yukleniyor}
+                  onClick={() => void handleSifreSifirla()}
+                  className="min-h-[36px] px-1 text-sm font-semibold text-[#175923] underline"
+                >
+                  Şifremi Unuttum
+                </button>
+              </form>
 
               <button
                 type="button"
                 disabled={yukleniyor}
-                onClick={() => void handleGoogleGiris()}
-                className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg bg-[#1E4620] px-5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#153317] disabled:cursor-wait disabled:opacity-75"
+                onClick={() => void handleGiris(AuthService.googleIleGirisYap)}
+                className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#D4D9CE] px-4 text-sm font-semibold text-[#1E4620] hover:bg-[#ECF6EC] disabled:opacity-75"
               >
                 {yukleniyor ? (
                   <>
@@ -225,7 +300,7 @@ export function GirisModal({
                   </>
                 ) : (
                   <>
-                    <LogIn className="h-4 w-4 text-[#F3D792]" aria-hidden="true" />
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
                     <span>Google ile Giriş Yap</span>
                   </>
                 )}

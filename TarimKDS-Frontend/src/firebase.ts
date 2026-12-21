@@ -9,5 +9,6 @@ const app = initializeApp(emulator
 
 export const auth = getAuth(app);
 if (emulator) connectAuthEmulator(auth, 'http://127.0.0.1:9099');
+auth.languageCode = 'tr';
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });

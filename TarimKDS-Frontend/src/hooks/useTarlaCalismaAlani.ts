@@ -62,9 +62,18 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
   } | null>(null);
   const [cizimIstegiTetik, setCizimIstegiTetik] = useState(0);
   const [sonuc, setSonuc] = useState<DegerlendirmeYanitiDto | null>(null);
+  const [analizHatasi, setAnalizHatasi] = useState<string | null>(null);
   const [yukleniyor, setYukleniyor] = useState(false);
   const [kaydedildiMesaji, setKaydedildiMesaji] = useState<string | null>(null);
   const iklimIstegi = useRef(0);
+  const analizIstegi = useRef(0);
+
+  const analiziTemizle = useCallback(() => {
+    analizIstegi.current += 1;
+    setSonuc(null);
+    setAnalizHatasi(null);
+    setYukleniyor(false);
+  }, []);
 
   const bolgeIkliminiGuncelle = useCallback(
     async (enlem: number, boylam: number) => {
@@ -82,6 +91,10 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
   );
 
   const parselListeIstegi = useRef(0);
+  const parselListesiniTemizle = useCallback(() => {
+    parselListeIstegi.current += 1;
+    setKayitliParseller(ORNEK_LAPSEKI_PARSELLERI);
+  }, []);
   const parselleriYenile = useCallback(async (oturumlu: boolean) => {
     const istek = ++parselListeIstegi.current;
     setKayitliParseller(ORNEK_LAPSEKI_PARSELLERI);
@@ -105,6 +118,9 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
 
   const analizCalistir = useCallback(
     async (parsel: ParselDto, toprak: ToprakAnaliziDto) => {
+      const istek = ++analizIstegi.current;
+      setSonuc(null);
+      setAnalizHatasi(null);
       setYukleniyor(true);
       setKaydedildiMesaji(null);
       try {
@@ -112,15 +128,20 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
           parsel.merkezEnlem,
           parsel.merkezBoylam
         );
+        if (istek !== analizIstegi.current) return;
         const degerlendirme = await AnalizService.degerlendir(
           parsel,
           toprak,
           iklim,
           urunKriterleri
         );
-        setSonuc(degerlendirme);
+        if (istek === analizIstegi.current) setSonuc(degerlendirme);
+      } catch (error) {
+        if (istek === analizIstegi.current) {
+          setAnalizHatasi(error instanceof Error ? error.message : 'Analiz tamamlanamadı.');
+        }
       } finally {
-        setYukleniyor(false);
+        if (istek === analizIstegi.current) setYukleniyor(false);
       }
     },
     [bolgeIkliminiGuncelle, urunKriterleri]
@@ -140,21 +161,40 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
     [bolgeIkliminiGuncelle]
   );
 
+  const parselGuncelle = useCallback((guncelleme: Partial<ParselDto>) => {
+    const koyMahalle = guncelleme.koyMahalle;
+    if (koyMahalle && !aktifPoligon) {
+      const bolge = LAPSEKI_BOLGELERI.find((yer) => yer.ad === koyMahalle) ?? LAPSEKI_BOLGELERI[0];
+      setAktifParsel((prev) => ({
+        ...prev,
+        ...guncelleme,
+        merkezEnlem: bolge.enlem,
+        merkezBoylam: bolge.boylam,
+      }));
+      bolgeSec({ ...bolge, ad: koyMahalle });
+    } else {
+      setAktifParsel((prev) => ({ ...prev, ...guncelleme }));
+      if (koyMahalle) setSeciliBolge(koyMahalle);
+    }
+    analiziTemizle();
+    setKaydedildiMesaji(null);
+  }, [aktifPoligon, analiziTemizle, bolgeSec]);
+
+  const kayitliParselAcik = aktifParsel.id != null || aktifParsel.ornekMi === true;
+
   const cizimTamamlandi = useCallback(
     (cizim: HaritaCizimSonucu) => {
       const noktalar = parselPoligonuCoz(cizim.poligonKoordinatJson);
       setAktifPoligon(noktalar);
       setSeciliBolge(cizim.koyMahalle);
-      setSonuc(null);
+      analiziTemizle();
       setKaydedildiMesaji(null);
+      if (kayitliParselAcik) setAktifToprak({ tahlilYok: true });
 
       setAktifParsel((prev) => ({
-        ...prev,
-        id: undefined,
-        ornekMi: false,
-        muhendisIncelemesi: null,
+        ...(kayitliParselAcik ? {} : prev),
         parselAdi:
-          prev.parselAdi && !prev.ornekMi
+          prev.parselAdi && !kayitliParselAcik
             ? prev.parselAdi
             : `${cizim.koyMahalle} Tarlam`,
         koyMahalle: cizim.koyMahalle,
@@ -166,13 +206,14 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
 
       void bolgeIkliminiGuncelle(cizim.merkezEnlem, cizim.merkezBoylam);
     },
-    [bolgeIkliminiGuncelle]
+    [analiziTemizle, bolgeIkliminiGuncelle, kayitliParselAcik]
   );
 
   const cizimTemizlendi = useCallback(() => {
     setAktifPoligon(null);
-    setSonuc(null);
+    analiziTemizle();
     setKaydedildiMesaji(null);
+    if (kayitliParselAcik) setAktifToprak({ tahlilYok: true });
     const merkezBolge =
       LAPSEKI_BOLGELERI.find((b) => b.ad === seciliBolge) ?? LAPSEKI_BOLGELERI[0];
     setAktifParsel({
@@ -183,7 +224,8 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
       poligonKoordinatJson: '[]',
       alanDekar: undefined,
     });
-  }, [seciliBolge]);
+    bolgeSec(merkezBolge);
+  }, [analiziTemizle, bolgeSec, kayitliParselAcik, seciliBolge]);
 
   const parselSec = useCallback(
     (parsel: ParselDto) => {
@@ -212,12 +254,9 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
   );
 
   const tarlaKaydet = useCallback(async () => {
+    if (aktifParsel.ornekMi) return;
     const kaydedilecek: ParselDto = {
       ...aktifParsel,
-      id: aktifParsel.ornekMi ? undefined : aktifParsel.id,
-      parselAdi:
-        aktifParsel.parselAdi.trim() ||
-        `${aktifParsel.koyMahalle || 'Lapseki'} Tarlam`,
       toprak: aktifToprak,
       ornekMi: false,
     };
@@ -261,9 +300,9 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
     urunKriterleri,
     setUrunKriterleri,
     seciliBolge,
-    setSeciliBolge,
     aktifParsel,
-    setAktifParsel,
+    kayitliParselAcik,
+    parselGuncelle,
     aktifToprak,
     setAktifToprak,
     aktifPoligon,
@@ -273,9 +312,11 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
     cizimIstegiTetik,
     setCizimIstegiTetik,
     sonuc,
-    setSonuc,
+    analizHatasi,
+    analiziTemizle,
     yukleniyor,
     kaydedildiMesaji,
+    parselListesiniTemizle,
     parselleriYenile,
     analizCalistir,
     bolgeSec,

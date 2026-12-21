@@ -29,12 +29,23 @@ Frontend `VITE_API_URL` ile farklı bir adresteki API’ye doğrudan bağlanıyo
 API’de `Frontend__Origin` değerini frontend’in adresine ayarlayın.
 Firebase Google girişinde kullanılan adresi Firebase projesinin yetkili alan adları listesine ekleyin.
 Yerelde `http://localhost:5080` veya Vite kullanıyorsanız Firebase Authentication ayarlarına
-`localhost` alan adını ekleyin ve Google sağlayıcısını etkinleştirin.
+`localhost` alan adını ekleyin. Authentication → Sign-in method ekranında Google ve
+E-posta/Şifre sağlayıcılarını etkinleştirin.
 İlk yönetici hesabını yerelde şu komutla tanımlayın.
 
 ```powershell
 dotnet user-secrets set --project TarimKDS/Api "Auth:AdminEmail" "<yönetici Google e-postası>"
+dotnet user-secrets set --project TarimKDS/Api "Firebase:WebApiKey" "<aynı Firebase projesinin Web API anahtarı>"
 ```
+
+## Yönetici panelinden hesap açma
+
+Yönetici **Kullanıcılar → Kullanıcı hesabı oluştur** bölümünde ad, e-posta, başlangıç
+şifresi ve rol girer. API, Firebase hesabını açar ve UID’sini PostgreSQL profiline bağlar.
+Eski bir profilin Firebase hesabı henüz bağlı değilse mevcut rolü korunur.
+Kullanıcı **E-posta ve Şifreyle Giriş Yap** seçeneğini kullanır. İlk girişte
+doğrulama bağlantısı gönderilir. E-posta doğrulandıktan sonra tekrar giriş yapılır.
+Kullanıcı **Şifremi Unuttum** ile kendi şifresini sıfırlayabilir.
 
 ## Yerel test hesapları
 
@@ -76,5 +87,6 @@ emülatörü `demo-atkas` projesini, API ise ayrı bir PostgreSQL test veritaban
 
 Üretim için önce frontend’de `bun run build`, sonra depo kökünde
 `dotnet publish TarimKDS/Api -c Release` çalıştırın. Yayın çıktısı React’i ve API’yi aynı adresten sunar.
-Sunucuda `ConnectionStrings__Atkas` ve `Auth__AdminEmail` ortam değişkenlerini ayarlayın.
+Sunucuda `ConnectionStrings__Atkas`, `Auth__AdminEmail` ve `Firebase__WebApiKey`
+ortam değişkenlerini ayarlayın.
 Veritabanı migration’ını uygulayın ve yayın alan adını Firebase Authentication’a ekleyin.

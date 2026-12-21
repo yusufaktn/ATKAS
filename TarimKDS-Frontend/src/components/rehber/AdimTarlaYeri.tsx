@@ -1,3 +1,4 @@
+import { alanMetni } from '../../utils/haritaGeometri.ts';
 import { ArrowRight, Check, MapPin, Pencil } from 'lucide-react';
 import type { FocusEvent } from 'react';
 import { LAPSEKI_BOLGELERI } from '../../data/lapsekiVerileri.ts';
@@ -7,6 +8,7 @@ interface AdimTarlaYeriProps {
   parsel: ParselDto;
   cizimVarMi: boolean;
   onParselGuncelle: (guncelleme: Partial<ParselDto>) => void;
+  onKendiTarlamaGec: () => void;
   onCizimeBasla: () => void;
   onDevamEt: () => void;
   onInputFocus: (e: FocusEvent<HTMLInputElement>) => void;
@@ -16,6 +18,7 @@ export function AdimTarlaYeri({
   parsel,
   cizimVarMi,
   onParselGuncelle,
+  onKendiTarlamaGec,
   onCizimeBasla,
   onDevamEt,
   onInputFocus,
@@ -32,6 +35,19 @@ export function AdimTarlaYeri({
         </p>
       </div>
 
+      {parsel.ornekMi && (
+        <div className="space-y-2.5 rounded-xl border border-[#B8DFB9] bg-[#ECF6EC] p-3.5">
+          <p className="font-display text-sm font-bold text-[#1E4620]">Örnek tarla açık</p>
+          <p className="text-[13px] leading-relaxed text-[#434E45]">
+            Bu tarlanın bilgileri uygulamayı denemek için hazırlandı. Kendi tarlanıza geçince toprak bilgileri boş başlar.
+          </p>
+          <button type="button" onClick={onKendiTarlamaGec}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1E4620] px-4 text-sm font-semibold text-white hover:bg-[#153317]">
+            Kendi Tarlama Geç <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {/* 1. Tarla Sınırı Durum Kartı */}
       <div className="rounded-xl border border-[#E0E4DA] bg-[#FFFFFF] p-4">
         {cizimVarMi ? (
@@ -42,7 +58,7 @@ export function AdimTarlaYeri({
               </div>
               <div className="min-w-0">
                 <p className="font-metric text-lg font-bold leading-tight text-[#1C261D]">
-                  {(parsel.alanDekar ?? 0).toFixed(1)} Dönüm
+                  {parsel.alanDekar ? alanMetni(parsel.alanDekar) : 'Alan belirtilmedi'}
                 </p>
                 <p className="truncate text-xs text-[#58635A]">
                   {parsel.koyMahalle || 'Lapseki'} · Sınır işaretlendi
@@ -55,7 +71,7 @@ export function AdimTarlaYeri({
               className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E0E4DA] bg-[#F5F6F3] px-3 text-xs font-semibold text-[#1C261D] transition-colors hover:bg-[#ECEFE9]"
             >
               <Pencil className="h-3.5 w-3.5 text-[#C2591A]" aria-hidden="true" />
-              Yeniden Çiz
+              {parsel.id != null || parsel.ornekMi ? 'Yeni Tarla Çiz' : 'Sınırı Düzenle'}
             </button>
           </div>
         ) : (
@@ -98,12 +114,12 @@ export function AdimTarlaYeri({
         </div>
 
         <div className="border-t border-[#ECEFE9] pt-4">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-sm font-semibold text-[#1C261D]">
-              Köy veya Mevki
-            </span>
-            <span className="text-xs text-[#58635A]">İklim verisi için seçilir</span>
-          </div>
+          <p className="font-display text-sm font-semibold text-[#1C261D]">Köy veya Mevki</p>
+          <p className="mt-1 text-xs leading-snug text-[#58635A]">
+            {cizimVarMi
+              ? 'İklim bilgisi, çizdiğiniz sınırın konumuna göre alınır.'
+              : 'Sınır çizmeden devam ederseniz seçili köyün iklim bilgisi kullanılır.'}
+          </p>
 
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             {LAPSEKI_BOLGELERI.map((b) => {
@@ -112,6 +128,7 @@ export function AdimTarlaYeri({
                 <button
                   key={b.ad}
                   type="button"
+                  aria-pressed={secili}
                   onClick={() => onParselGuncelle({ koyMahalle: b.ad })}
                   className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors ${
                     secili
@@ -137,6 +154,7 @@ export function AdimTarlaYeri({
 
             <button
               type="button"
+              aria-pressed={parsel.koyMahalle === 'Diğer Lapseki Köyü'}
               onClick={() => onParselGuncelle({ koyMahalle: 'Diğer Lapseki Köyü' })}
               className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors ${
                 parsel.koyMahalle === 'Diğer Lapseki Köyü'
@@ -146,7 +164,7 @@ export function AdimTarlaYeri({
             >
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-semibold">Diğer Köy</p>
-                <p className="truncate text-[11px] text-[#58635A]">Lapseki geneli</p>
+                <p className="truncate text-[11px] text-[#58635A]">Lapseki Merkez referansı</p>
               </div>
               {parsel.koyMahalle === 'Diğer Lapseki Köyü' && (
                 <Check

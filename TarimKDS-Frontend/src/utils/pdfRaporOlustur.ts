@@ -1,3 +1,4 @@
+import { alanMetni } from './haritaGeometri.ts';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
@@ -63,7 +64,8 @@ function organikMaddeYorumuGetir(om?: number | null): string {
 
 function dosyaAdiGuvenli(ad: string): string {
   const temiz = ad
-    .toLowerCase()
+    .normalize('NFC')
+    .toLocaleLowerCase('tr-TR')
     .replace(/ğ/g, 'g')
     .replace(/ü/g, 'u')
     .replace(/ş/g, 's')
@@ -117,9 +119,9 @@ export async function tarlaRaporuPdfIndir(params: {
   const gubrelemeListesi = gubrelemeOnerileriOlustur(toprak, sonuc);
   const tarlaBasligi = parsel.parselAdi?.trim() || 'Seçili Lapseki Tarlası';
   const koyAdi = parsel.koyMahalle?.trim() || 'Lapseki';
-  const alanMetni =
+  const raporAlani =
     typeof parsel.alanDekar === 'number'
-      ? `${parsel.alanDekar.toFixed(1)} Dönüm (Dekar)`
+      ? alanMetni(parsel.alanDekar)
       : 'Ölçülmedi';
 
   const ustBaslikIcerigi: Content = {
@@ -146,7 +148,7 @@ export async function tarlaRaporuPdfIndir(params: {
             margin: [0, 2, 0, 2],
           },
           {
-            text: `${koyAdi} · ${alanMetni} · Rapor Tarihi: ${bugun}`,
+            text: `${koyAdi} · ${raporAlani} · Rapor Tarihi: ${bugun}`,
             style: 'subtitle',
           },
         ],
