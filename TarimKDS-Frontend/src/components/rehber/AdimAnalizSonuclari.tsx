@@ -1,4 +1,3 @@
-import { HavaUyarilari } from './HavaUyarilari.tsx';
 import { alanMetni } from '../../utils/haritaGeometri.ts';
 import {
   AlertTriangle,
@@ -21,6 +20,7 @@ import type {
   TasfiyeDurumu,
   ToprakAnaliziDto,
 } from '../../types/tarim.ts';
+import { HavaUyarilari } from './HavaUyarilari.tsx';
 import { BesinTakvimi } from '../ortak/BesinTakvimi.tsx';
 
 interface AdimAnalizSonuclariProps {
