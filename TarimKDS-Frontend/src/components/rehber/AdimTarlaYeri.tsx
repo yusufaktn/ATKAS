@@ -1,8 +1,8 @@
-import { SinirBilgisi } from './SinirBilgisi.tsx';
 import { alanMetni } from '../../utils/haritaGeometri.ts';
 import { ArrowRight, Check, MapPin, Pencil } from 'lucide-react';
 import type { FocusEvent } from 'react';
 import { LAPSEKI_BOLGELERI } from '../../data/lapsekiVerileri.ts';
+import { SinirBilgisi } from './SinirBilgisi.tsx';
 import type { ParselDto } from '../../types/tarim.ts';
 
 interface AdimTarlaYeriProps {

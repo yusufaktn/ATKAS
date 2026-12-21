@@ -18,13 +18,13 @@ import {
 } from '../engine/uygunlukMotoru.ts';
 import { auth, googleProvider } from '../firebase.ts';
 import type {
-  SinirDurumu,
   DegerlendirmeYanitiDto,
   IklimOzetiDto,
   KullaniciProfilDto,
   KullaniciRolu,
   MuhendisIncelemeDurumu,
   ParselDto,
+  SinirDurumu,
   ToprakAnaliziDto,
   UrunKriteriDto,
 } from '../types/tarim.ts';
@@ -178,6 +178,19 @@ export const AuthService = {
 
   async cikisYap(): Promise<void> {
     await signOut(auth);
+  },
+};
+
+export const SinirService = {
+  async dogrula(poligonKoordinatJson: string, signal: AbortSignal): Promise<SinirDurumu> {
+    const res = await fetch(API_BASE + '/cbs/dogrula', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ poligonKoordinatJson }),
+      signal,
+    });
+    if (!res.ok) throw new Error('Sınır doğrulanamadı.');
+    return (await res.json()).durum;
   },
 };
 
@@ -368,18 +381,5 @@ export const AdminService = {
       throw new Error(await hataMesajiCoz(res, 'Ürün kriteri güncellenemedi.'));
     }
     return (await res.json()) as UrunKriteriDto;
-  },
-};
-
-export const SinirService = {
-  async dogrula(poligonKoordinatJson: string, signal: AbortSignal): Promise<SinirDurumu> {
-    const res = await fetch(API_BASE + '/cbs/dogrula', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ poligonKoordinatJson }),
-      signal,
-    });
-    if (!res.ok) throw new Error('Sınır doğrulanamadı.');
-    return (await res.json()).durum;
   },
 };

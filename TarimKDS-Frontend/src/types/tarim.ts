@@ -42,6 +42,8 @@ export interface ToprakAnaliziDto {
   tahlilYok?: boolean;
 }
 
+export type SinirDurumu = 'CizimYok' | 'Iceride' | 'Disarida' | 'Gecersiz' | 'KatmanYok';
+
 export interface ParselDto {
   id?: number;
   parselAdi: string;
@@ -127,5 +129,3 @@ export interface UrunKriteriDto {
     iklimOzeti: string;
   };
 }
-
-export type SinirDurumu = 'CizimYok' | 'Iceride' | 'Disarida' | 'Gecersiz' | 'KatmanYok';
