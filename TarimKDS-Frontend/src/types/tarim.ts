@@ -1,3 +1,5 @@
+// ATKAS_TOPRAK_V8
+// ATKAS_GUVENILIR_PILOT_V2
 export type ToprakCinsi =
   | 'Tınlı'
   | 'Kumlu-Tınlı'
@@ -36,13 +38,22 @@ export interface MuhendisIncelemeDto {
 }
 
 export interface ToprakAnaliziDto {
+  ecDegeri?:number|null;
+  ecYontemi?:'ece'|'25'|'5'|'yok';
   phDegeri?: number | null;
   organikMaddeYuzdesi?: number | null;
   toprakTeksturu?: string | null;
   tahlilYok?: boolean;
 }
 
+export interface UyduUrunDto { urun:string; yil:number; kaynak:string; tarih:string; }
 export interface ParselDto {
+  kullanim8?:'tarla'|'bahce'|'nadas'|'diger'|'';
+  araziDurumu?: 'taslak' | 'onayli';
+  sulamaDurumu?: 'var' | 'yok' | 'bilinmiyor';
+  ekiliUrun?: string;
+  ekiliYil?: number;
+  gecmisUrun?: string;
   id?: number;
   parselAdi: string;
   koyMahalle?: string;
@@ -90,6 +101,7 @@ export interface DegerlendirmeIstegiDto {
 }
 
 export interface DegerlendirmeYanitiDto {
+  uyduUrun?: UyduUrunDto;
   iklim: IklimOzetiDto;
   sonuclar: UrunUygunlukSonucDto[];
   eksikToprakVerisi: boolean;

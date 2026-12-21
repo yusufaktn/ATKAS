@@ -1,0 +1,188 @@
+{
+  "kayitlar": [
+    {
+      "kategori": "ilac",
+      "ad": "SEDNA 250 SC",
+      "bitkiler": [
+        "Buğday",
+        "Şeker pancarı"
+      ],
+      "kaynak": "AgroPlanet",
+      "kaynakUrl": "https://agroplanett.com/mobil/index.php?hid=759&id=zilac_urun_ac",
+      "firma": "Ferbis",
+      "etkenMadde": "250 g/L Flutriafol",
+      "ruhsatNo": "12395",
+      "bkuUrl": "https://bku.tarimorman.gov.tr/BKURuhsat/Details/9568",
+      "gorselUrl": "https://agroplanett.com/zilacresim/20240320201446.jpg",
+      "not": "Fungisit. Firma etiketi ve indekslenmiş BKÜ ruhsat bilgisi karşılaştırıldı; canlı ruhsat ve tam kullanım kaydı yeniden kontrol edilmeli.",
+      "eslesmeler": [
+        {
+          "bitki": "Buğday",
+          "hedef": "Sarı pas",
+          "etiketUrl": "https://ferbis.com.tr/product/sedna-250-sc"
+        },
+        {
+          "bitki": "Buğday",
+          "hedef": "Kahverengi pas",
+          "etiketUrl": "https://ferbis.com.tr/product/sedna-250-sc"
+        },
+        {
+          "bitki": "Buğday",
+          "hedef": "Kara pas",
+          "etiketUrl": "https://ferbis.com.tr/product/sedna-250-sc"
+        }
+      ]
+    },
+    {
+      "kategori": "ilac",
+      "ad": "TEZFAM",
+      "bitkiler": [
+        "Şeftali",
+        "Zeytin",
+        "Domates",
+        "Biber",
+        "Patlıcan",
+        "Pamuk"
+      ],
+      "kaynak": "AgroPlanet",
+      "kaynakUrl": "https://www.agroplanett.com/mobil/index.php?hid=2193&id=zilac_urun_ac",
+      "firma": "Agrotez",
+      "etkenMadde": "100 g/L Pyriproxyfen",
+      "bkuUrl": "https://bku.tarimorman.gov.tr/BKURuhsat/Details/4100",
+      "not": "İnsektisit. Şeftali–dut kabuklubiti eşleşmesi Bakanlık kullanım kaydında bulundu. Diğer bitkilerin hedefleri ve sera/tarla ayrımı ayrıca doğrulanmalı. Kaynaktaki görsel ambalaj olmadığı için eklenmedi.",
+      "eslesmeler": [
+        {
+          "bitki": "Şeftali",
+          "hedef": "Dut kabuklubiti",
+          "bkuUrl": "https://bku.tarimorman.gov.tr/Kullanim/Details/9617"
+        }
+      ]
+    },
+    {
+      "kategori": "ilac",
+      "ad": "HEKPLAN 20 SP",
+      "bitkiler": [
+        "Şeftali",
+        "Kiraz",
+        "Elma",
+        "Armut",
+        "Domates",
+        "Biber",
+        "Karpuz",
+        "Patates"
+      ],
+      "kaynak": "AgroPlanet",
+      "kaynakUrl": "https://agroplanett.com/mobil/index.php?hid=375&id=zilac_urun_ac",
+      "firma": "Hektaş",
+      "etkenMadde": "%20 Acetamiprid",
+      "ruhsatNo": "3959",
+      "bkuUrl": "https://bku.tarimorman.gov.tr/BKURuhsat/Details/5023",
+      "gorselUrl": "https://agroplanett.com/zilacresim/20240222102157.jpg",
+      "not": "İnsektisit. Görsel katalog marka kartıdır; ambalaj fotoğrafı değildir. Canlı ruhsat ve bitki-hedef kaydı uzman tarafından yeniden doğrulanmalı.",
+      "eslesmeler": [
+        {
+          "bitki": "Şeftali",
+          "hedef": "Şeftali yaprakbiti",
+          "etiketUrl": "https://hektas.com.tr/urunlerimiz/hekplan-20-sp/"
+        },
+        {
+          "bitki": "Kiraz",
+          "hedef": "Kiraz siyah yaprakbiti",
+          "etiketUrl": "https://hektas.com.tr/urunlerimiz/hekplan-20-sp/"
+        }
+      ]
+    },
+    {
+      "kategori": "tohum",
+      "ad": "Harman",
+      "bitkiler": [
+        "Arpa"
+      ],
+      "kaynak": "Trakya Tarımsal Araştırma Enstitüsü",
+      "kaynakUrl": "https://arastirma.tarimorman.gov.tr/ttae/Sayfalar/Detay.aspx?SayfaId=35",
+      "not": "Kışlık arpa çeşidi; enstitünün çeşit sayfasında 17–19 kg/da tohumluk referansı verilir. Parsel ve tohum niteliğine göre değerlendirilir."
+    },
+    {
+      "kategori": "tohum",
+      "ad": "Kırklar",
+      "bitkiler": [
+        "Yulaf"
+      ],
+      "kaynak": "Trakya Tarımsal Araştırma Enstitüsü",
+      "kaynakUrl": "https://arastirma.tarimorman.gov.tr/ttae/Sayfalar/Detay.aspx?SayfaId=164",
+      "not": "Trakya–Marmara koşullarında değerlendirilebilen yulaf çeşidi."
+    },
+    {
+      "kategori": "tohum",
+      "ad": "Samibey",
+      "bitkiler": [
+        "Kanola"
+      ],
+      "kaynak": "Trakya Tarımsal Araştırma Enstitüsü",
+      "kaynakUrl": "https://arastirma.tarimorman.gov.tr/ttae/Sayfalar/Detay.aspx?SayfaId=190",
+      "not": "2017 yılında tescil edilen açık tozlanan kanola çeşidi."
+    },
+    {
+      "kategori": "gubre",
+      "ad": "Üre 46-0-0",
+      "bitkiler": [],
+      "kaynak": "Tarım ve Orman Bakanlığı / Bitkisel Üretim",
+      "kaynakUrl": "https://arastirma.tarimorman.gov.tr/koyunculuk/Menu/79/Bitkisel-Uretim",
+      "not": "Azot kaynağı; tipik bileşim %46 N. Genel gübre türü; marka, stok veya tarla için doz tavsiyesi değildir. Toprak/yaprak tahlili ve uzman planı gerekir."
+    },
+    {
+      "kategori": "gubre",
+      "ad": "DAP 18-46-0",
+      "bitkiler": [],
+      "kaynak": "Tarım ve Orman Bakanlığı / Bitkisel Üretim",
+      "kaynakUrl": "https://arastirma.tarimorman.gov.tr/koyunculuk/Menu/79/Bitkisel-Uretim",
+      "not": "Azot ve fosfor kaynağı; %18 N, %46 P₂O₅. Genel gübre türü; marka, stok veya tarla için doz tavsiyesi değildir. Toprak/yaprak tahlili ve uzman planı gerekir."
+    },
+    {
+      "kategori": "gubre",
+      "ad": "Amonyum sülfat",
+      "bitkiler": [],
+      "kaynak": "Tarım ve Orman Bakanlığı / Bitkisel Üretim",
+      "kaynakUrl": "https://arastirma.tarimorman.gov.tr/koyunculuk/Menu/79/Bitkisel-Uretim",
+      "not": "Tipik azot içeriği %21 N. Genel gübre türü; marka, stok veya tarla için doz tavsiyesi değildir. Toprak/yaprak tahlili ve uzman planı gerekir."
+    },
+    {
+      "kategori": "hastalik",
+      "ad": "Sarı pas",
+      "bitkiler": [
+        "Buğday"
+      ],
+      "kaynak": "Ankara İl Tarım ve Orman Müdürlüğü",
+      "kaynakUrl": "https://ankara.tarimorman.gov.tr/Sayfalar/Detay.aspx?TermId=fd61253a-00be-4a54-85a9-37ff0c5641b1&TermSetId=cde6c18c-6e20-4a62-9653-91e437002859&TermStoreId=368e785b-af33-487d-a98d-c11d5495130b&UrlSuffix=546",
+      "not": "Yapraklarda sıra halinde sarı tozlu kabarcıklar görülebilir. Kesin tanı için uzman incelemesi gerekir."
+    },
+    {
+      "kategori": "hastalik",
+      "ad": "Septoria yaprak lekesi",
+      "bitkiler": [
+        "Buğday"
+      ],
+      "kaynak": "Ankara İl Tarım ve Orman Müdürlüğü",
+      "kaynakUrl": "https://ankara.tarimorman.gov.tr/Sayfalar/Detay.aspx?TermId=fd61253a-00be-4a54-85a9-37ff0c5641b1&TermSetId=cde6c18c-6e20-4a62-9653-91e437002859&TermStoreId=368e785b-af33-487d-a98d-c11d5495130b&UrlSuffix=546",
+      "not": "Alt yapraklarda kahverengi leke ve küçük koyu noktalar görülebilir. Kesin tanı için uzman incelemesi gerekir."
+    },
+    {
+      "kategori": "zararli",
+      "ad": "Dut kabuklubiti",
+      "bitkiler": [
+        "Şeftali"
+      ],
+      "kaynak": "Bakanlık BKÜ kullanım kaydı",
+      "kaynakUrl": "https://bku.tarimorman.gov.tr/Kullanim/Details/9617",
+      "not": "Şeftalide kayıtlı hedef organizmadır. Saha tanısı ve mücadele gerekliliği uzman tarafından belirlenmeli."
+    },
+    {
+      "kategori": "bitki_besleme",
+      "ad": "Toprak ve yaprak analizi",
+      "bitkiler": [],
+      "kaynak": "Tarım ve Orman Bakanlığı",
+      "kaynakUrl": "https://www.tarimorman.gov.tr/Konular/Bitkisel-Uretim/Bitki-Besleme-ve-Tarimsal-Teknolojiler",
+      "not": "Besin eksikliğini ve gübre ihtiyacını belirlerken analiz sonuçları ile bitki ve gelişim dönemi birlikte değerlendirilmelidir."
+    }
+  ]
+}
