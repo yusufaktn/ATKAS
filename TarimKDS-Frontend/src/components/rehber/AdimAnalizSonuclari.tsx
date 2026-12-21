@@ -1,3 +1,4 @@
+import { TarlaDefteri } from './TarlaDefteri.tsx';
 import { alanMetni } from '../../utils/haritaGeometri.ts';
 import {
   AlertTriangle,
@@ -148,6 +149,10 @@ export function AdimAnalizSonuclari({
             Kendi Tarlama Geç
           </button>
         </div>
+      )}
+
+      {parsel.id != null && !parsel.ornekMi && (
+        <TarlaDefteri key={parsel.id} parselId={parsel.id} />
       )}
 
       {analizHatasi && (

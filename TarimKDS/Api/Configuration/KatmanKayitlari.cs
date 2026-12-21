@@ -11,6 +11,8 @@ internal static class KatmanKayitlari
 {
     public static IServiceCollection TarimServisleriniEkle(this IServiceCollection services, IConfiguration config)
     {
+        services.AddScoped<IDefterRepository, EfDefterRepository>();
+        services.AddScoped<IDefterService, DefterManager>();
         services.AddScoped<IParselRepository, EfParselRepository>();
         services.AddScoped<IKullaniciRepository, EfKullaniciRepository>();
         services.AddScoped<IUrunKriteriRepository, EfUrunKriteriRepository>();
