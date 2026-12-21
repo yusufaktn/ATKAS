@@ -40,6 +40,9 @@ export interface ToprakAnaliziDto {
   organikMaddeYuzdesi?: number | null;
   toprakTeksturu?: string | null;
   tahlilYok?: boolean;
+  eceDsM?: number | null;
+  sulanabilir?: boolean | null;
+  oncekiUrun?: string | null;
 }
 
 export interface ParselDto {
@@ -93,6 +96,7 @@ export interface DegerlendirmeYanitiDto {
   iklim: IklimOzetiDto;
   sonuclar: UrunUygunlukSonucDto[];
   eksikToprakVerisi: boolean;
+  hesapKaynak?: 'Sunucu' | 'Yerel';
   genelUyari?: string;
 }
 

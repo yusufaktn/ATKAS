@@ -255,14 +255,14 @@ export const AnalizService = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ parsel: analizParseli, toprak, iklim }),
     }).catch(() => null);
-    if (res?.ok) return (await res.json()) as DegerlendirmeYanitiDto;
+    if (res?.ok) return { ...(await res.json() as DegerlendirmeYanitiDto), hesapKaynak: 'Sunucu' };
     if (res && res.status < 500) {
       throw new Error(await hataMesajiCoz(res, 'Analiz isteği reddedildi. Tarla ve toprak bilgilerini kontrol edin.'));
     }
 
     const guncelIklim =
       iklim ?? (await IklimService.getir(parsel.merkezEnlem, parsel.merkezBoylam));
-    return urunUygunluguHesapla(parsel, toprak, guncelIklim, kriterListesi);
+    return { ...urunUygunluguHesapla(parsel, toprak, guncelIklim, kriterListesi), hesapKaynak: 'Yerel' };
   },
 };
 

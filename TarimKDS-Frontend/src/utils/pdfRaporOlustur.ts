@@ -1,3 +1,4 @@
+import { onInceleme, puanVar } from '../engine/onInceleme.ts';
 import { alanMetni } from './haritaGeometri.ts';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -456,7 +457,7 @@ export async function tarlaRaporuPdfIndir(params: {
                   fillColor: rozet.dolgu,
                 },
                 {
-                  text: sonuc.eksikToprakVerisi ? '—' : `${urun.ileSkoru}/100`,
+                  text: !puanVar(sonuc, urun) ? '—' : `${urun.ileSkoru}/100`,
                   bold: true,
                   fontSize: 9,
                   alignment: 'center' as const,
@@ -504,6 +505,7 @@ export async function tarlaRaporuPdfIndir(params: {
         margin: [0, 0, 0, 14],
       },
       bilgiGridi,
+      { text: [sonuc.hesapKaynak, onInceleme(toprak)].filter(Boolean).join(' · '), fontSize: 9 },
       ...eksikVeriKutusu,
       ...muhendisKutusu,
       gubrelemeTablosu,

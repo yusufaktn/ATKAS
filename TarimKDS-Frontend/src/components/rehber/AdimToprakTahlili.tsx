@@ -317,6 +317,33 @@ export function AdimToprakTahlili({
         </div>
       </div>
 
+      <fieldset className="space-y-3 rounded-xl border border-stone-200 p-4">
+        <legend className="font-bold">Tarla koşulları · isteğe bağlı</legend>
+        <label className="block">
+          ECe (dS/m, doygunluk ekstraktı)
+          <input type="number" min="0" step="any" inputMode="decimal" value={toprak.eceDsM ?? ''}
+            className="block w-full rounded-lg border p-2" onFocus={onInputFocus}
+            onChange={e => onToprakGuncelle({
+              eceDsM: e.target.value === '' || !e.target.validity.valid ? null : e.target.valueAsNumber,
+            })} />
+        </label>
+        <label className="block">
+          Sulama olanağı
+          <select className="block w-full rounded-lg border p-2" value={String(toprak.sulanabilir ?? '')}
+            onChange={e => onToprakGuncelle({ sulanabilir: e.target.value ? e.target.value === 'true' : null })}>
+            <option value="">Belirtilmedi</option>
+            <option value="true">Var</option>
+            <option value="false">Yok</option>
+          </select>
+        </label>
+        <label className="block">
+          Önceki ürün
+          <input type="text" maxLength={100} className="block w-full rounded-lg border p-2"
+            value={toprak.oncekiUrun ?? ''} onFocus={onInputFocus}
+            onChange={e => onToprakGuncelle({ oncekiUrun: e.target.value })} />
+        </label>
+      </fieldset>
+
       <div className="flex items-center gap-2.5 pt-1">
         <button
           type="button"

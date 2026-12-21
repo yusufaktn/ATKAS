@@ -216,6 +216,16 @@ namespace Data.Migrations
                     b.Property<double?>("PhDegeri")
                         .HasColumnType("double precision");
 
+                    b.Property<double?>("EceDsM")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("OncekiUrun")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool?>("Sulanabilir")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("TahlilYok")
                         .HasColumnType("boolean");
 
