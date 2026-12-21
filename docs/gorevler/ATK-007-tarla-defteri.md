@@ -1,6 +1,6 @@
 # ATK-007 · Tarla defteri
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/tarla-defteri
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 
@@ -16,11 +16,11 @@ Kaynaklar — AtkasDefterServer, AtkasEkonomiPaneli. Bağımlılıklar — —.
 
 ## PR taslağı
 
-**Tarla defteri** · feat/tarla-defteri · 863cab8 · geçici taban 196fb24
+**Tarla defteri** · main · 863cab8 · ilk taban 196fb24
 
 Parsel ve takvim yılı bazında gelir, gider ve hasat listesini görüntüle, satır ekle ve onayla sil. Tutarlar sunucuda decimal ile hesaplanır. Bağlı kayıt varken parsel silinmez.
 
-Kaynak — PR #2, 25b77a8, AtkasDefterServer, AtkasEkonomiPaneli. Hedef, #1 sonrasında güncel main. [Kontrol sonuçları](../TEST-PLANI.md) ile [teslim düzenini](../GIT-STRATEJISI.md) inceleyin.
+Kaynak — PR #2, 25b77a8, AtkasDefterServer, AtkasEkonomiPaneli. Yerel main’e alındı. [Kontrol sonuçları](../TEST-PLANI.md) ile [teslim düzenini](../GIT-STRATEJISI.md) inceleyin.
 
 | Kontrol | Sonuç |
 |---|---|

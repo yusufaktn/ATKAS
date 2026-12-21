@@ -1,6 +1,6 @@
 # ATK-016 · Uydu ürün katmanı
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/uydu-urun-katmani
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 

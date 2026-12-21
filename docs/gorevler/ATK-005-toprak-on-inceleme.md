@@ -1,6 +1,6 @@
 # ATK-005 · Toprak ön inceleme
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/toprak-on-inceleme
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 
@@ -16,11 +16,11 @@ ECe, sulama ve ekim geçmişini sunucu puanından ayır. Tam ve eksik tahlil iç
 
 ## PR taslağı
 
-**Toprak ön inceleme** · feat/toprak-on-inceleme · 7daf96c · geçici taban 196fb24
+**Toprak ön inceleme** · main · 7daf96c · ilk taban 196fb24
 
 EC yöntemi, sulama, ekili ürün ve yıl, önceki ürün, ön inceleme, kaynak etiketi ve ortak puan denetimi. Mevcut analiz satırlarının tamamını silmek yerine son kayıt güncellenir.
 
-Kaynak — PR #2, 25b77a8, Toprak8, Panel8, atkasOnDegerlendirme. Hedef, #1 sonrasında güncel main. [Kontrol sonuçları](../TEST-PLANI.md) ile [teslim düzenini](../GIT-STRATEJISI.md) inceleyin.
+Kaynak — PR #2, 25b77a8, Toprak8, Panel8, atkasOnDegerlendirme. Yerel main’e alındı. [Kontrol sonuçları](../TEST-PLANI.md) ile [teslim düzenini](../GIT-STRATEJISI.md) inceleyin.
 
 | Kontrol | Sonuç |
 |---|---|

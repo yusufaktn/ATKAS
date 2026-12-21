@@ -1,6 +1,6 @@
 # ATK-015 · Uydu analizi
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/uydu-analizi
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 

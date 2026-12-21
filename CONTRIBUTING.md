@@ -2,12 +2,11 @@
 
 Her geliştirici ve kod ajanı işe [ortak kuralları](AGENTS.md) okuyarak başlar. Kullandığınız araç AGENTS.md dosyasını otomatik okumuyorsa görev başında bu dosyayı belirtin.
 
-## Bir özellik, bir dal, bir PR
+## Yerel çalışma ve teslim
 
-1. `git status --short --branch` ile başlayın. `git fetch origin` sonrasında temiz bir çalışma alanında `git switch --no-track -c feat/ozellik-adi origin/main` kullanın. Hatalar için `fix/...` seçin. Yerel çalışma varsa yeni dalı ayrı bir dizinde `git worktree add --no-track -b feat/ozellik-adi ../ATKAS-ozellik origin/main` ile açabilirsiniz.
-2. Aynı davranışa ait UI, API, migration ve testleri birlikte teslim edin. Bağımsız bir özellik için güncel main'den yeni dal açın. Bağımlı işler için önce temel PR'ı birleştirin.
-3. `git diff --check`, `git diff --cached --check` ve commit sonrasında `git diff --stat origin/main...HEAD` ile kapsamı doğrulayın. Yalnızca ilgili dosyaları gönderin.
-4. [PR şablonunu](.github/pull_request_template.md) doldurun. Diğer geliştirici tek özellik kapsamını, mimari uyumu ve deneyebileceği senaryoları kontrol eder. İnceleme yorumlarını çözün ve güncel onayla birleştirin.
+[Git stratejisini](docs/GIT-STRATEJISI.md) izleyin. Yerel main üzerinde her görevin kodunu, API ve veri değişikliklerini, testlerini ve belgelerini birlikte tutun. [Görev listesini](docs/GOREV-TAKIBI.md) güncelleyin.
+
+Uzak depoya teslimde [PR şablonunu](.github/pull_request_template.md) doldurun. İnceleme ve CI tamamlanınca ekip onayıyla birleştirin.
 
 ## Kod haritası
 
@@ -18,7 +17,7 @@ Her geliştirici ve kod ajanı işe [ortak kuralları](AGENTS.md) okuyarak başl
 | Yetki ve iş kuralları | `TarimKDS/Api/Configuration`, `Business/Concrete` ve `Business/Validation` |
 | Kalıcılık | `TarimKDS/Entity`, `Data/TarimDb.cs`, `Data/Concrete` ve `Data/Migrations` |
 
-.NET geçişi henüz hedef dalda yoksa API ve Business dizinleri eksik olabilir. Bu durumda yeni sunucu özelliklerini geçiş PR'ı ile koordine edin. Eski Express sunucusuna yeni iş mantığı eklemeyin. Geçişle gelen `CODEX.md` daha ayrıntılı kod haritasını içerir.
+Ayrıntılı kod haritası [CODEX.md](CODEX.md) içinde. Tüm yeni sunucu işlemlerini ASP.NET Core katmanlarına ekleyin.
 
 ## Yerel kontroller
 

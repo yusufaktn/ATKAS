@@ -1,6 +1,6 @@
 # ATK-009 · Üretim takvimi
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/uretim-takvimi
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 

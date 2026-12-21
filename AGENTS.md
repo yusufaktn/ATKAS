@@ -4,7 +4,7 @@
 
 - İlk komut `git status --short --branch`. Kullanıcı değişikliklerini koru. Başka işe ait çalışma varsa ayrı bir worktree kullan. İzin almadan reset, clean, stash, zorla gönderim veya dal silme yapma.
 - Kök ve ilgili dizinlerin talimatlarını oku. CODEX.md varsa haritasından ilgili akışı bul. Geçiş öncesi dallarda [katkı rehberindeki](CONTRIBUTING.md) haritayı kullan. Kökte .codegraph varsa önce codegraph_explore çağır. Sorguyu ilgili sembollerle ve 3–5 dosyayla sınırla. MCP yoksa CodeGraph CLI kullan. İndeks yoksa ilgili dizinde ara.
-- Bir özellik için bir `feat/...` dalı ve bir PR aç. Bağımsız hata düzeltmesi için `fix/...` kullan. Yeni dalı güncel `origin/main` üzerinden oluştur. Main'e doğrudan gönderme. Başka bir dal gerekiyorsa bağımlılığı ve hedefi önceden belirt.
+- Yerel geliştirmeyi ana ATKAS çalışma ağacında main üzerinden sürdür. Her görevi ayrı, kapsamı dar commit’lerle izle. Ek dal veya worktree gerektiren paralel çalışmayı önceden ekiple kararlaştır. Paylaşılan main’e doğrudan gönderme. Yayın ve ekip incelemesi için [Git stratejisini](docs/GIT-STRATEJISI.md) uygula.
 - Uygulamadan önce kapsamı, korunacak davranışları, etkilenen katmanları ve kabul testlerini yaz. Diğer geliştiricinin aynı dosyalarda açık PR'ı varsa kesişimi bildir. İlgisiz düzenlemeleri ayrı işe bırak.
 - Yalnızca görevle ilgili dosyaları oku. Büyük logları, kilit dosyalarını ve üretilmiş migration çıktılarını gerektiğinde aç. Küçük işlerde tek ajan yeterli. Kullanıcı delegasyon isterse ilgili uzmanı bir kez çağır ve kısa bulguları al.
 
@@ -22,4 +22,4 @@
 
 - Hata düzeltmesinde önce hatayı tekrarla. Özellikte ana akışı ve ilgili hata durumunu test et. Kullanıcı verisi varsa ikinci bir hesabın yetkisiz erişimini de kontrol et.
 - Etkilenen katmanların derleme, tip ve test komutlarını çalıştır. Komutları ve sonuçları PR'a yaz. Atlanan kontrolleri gerekçesiyle belirt. Yerel fallback ile gerçek API başarısını ayrı raporla.
-- Son farkı hedef dalla karşılaştır. Yalnızca bu özelliğe ait dosyaları dahil et. Diğer geliştiricinin incelemesinden sonra PR yoluyla birleştir.
+- Son farkı hedef dalla karşılaştır. Yalnızca bu özelliğe ait dosyaları dahil et. Paylaşılan depoda diğer geliştiricinin incelemesinden sonra PR yoluyla birleştir.

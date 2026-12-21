@@ -1,6 +1,6 @@
 # ATK-002 · Makine kataloğu
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/makine-katalogu
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 
@@ -16,11 +16,11 @@ Türkçe arama ve kategori birlikte çalışır. Boş sonuç ve fotoğraf kesint
 
 ## PR taslağı
 
-**Makine kataloğu** · feat/makine-katalogu · 9fe6ab3 · geçici taban 196fb24
+**Makine kataloğu** · main · 9fe6ab3 · ilk taban 196fb24
 
 Tarla yeri adımında isteğe bağlı yüklenen 26 makinelik katalog, Türkçe arama, kategori, Wikimedia Commons üzerinde fotoğraf sorgusu ve kaynak bağlantısı.
 
-Kaynak — PR #2, 25b77a8, MakineKatalog, MakineFotograflari. Hedef, #1 sonrasında güncel main. [Kontrol sonuçları](../TEST-PLANI.md) ile [teslim düzenini](../GIT-STRATEJISI.md) inceleyin.
+Kaynak — PR #2, 25b77a8, MakineKatalog, MakineFotograflari. Yerel main’e alındı. [Kontrol sonuçları](../TEST-PLANI.md) ile [teslim düzenini](../GIT-STRATEJISI.md) inceleyin.
 
 | Kontrol | Sonuç |
 |---|---|

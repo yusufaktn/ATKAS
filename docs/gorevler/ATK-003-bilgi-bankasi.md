@@ -1,6 +1,6 @@
 # ATK-003 · Bilgi bankası
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/bilgi-bankasi
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 
@@ -16,11 +16,11 @@ Bitki ve kategori filtreleri birlikte çalışır. Kaynağı ve teyit durumu gö
 
 ## PR taslağı
 
-**Bilgi bankası** · feat/bilgi-bankasi · a7a48c8 · geçici taban 196fb24
+**Bilgi bankası** · main · a7a48c8 · ilk taban 196fb24
 
 Toprak adımında 13 kayıt, altı kategori, bitki ve metin filtreleri. Kaynağı göster, arşivi güncel reçete gibi sunma.
 
-Kaynak — PR #2, 25b77a8, atkas-bilgi-bankasi.json. Hedef, #1 sonrasında güncel main. [Kontrol sonuçları](../TEST-PLANI.md) ile [teslim düzenini](../GIT-STRATEJISI.md) inceleyin.
+Kaynak — PR #2, 25b77a8, atkas-bilgi-bankasi.json. Yerel main’e alındı. [Kontrol sonuçları](../TEST-PLANI.md) ile [teslim düzenini](../GIT-STRATEJISI.md) inceleyin.
 
 | Kontrol | Sonuç |
 |---|---|

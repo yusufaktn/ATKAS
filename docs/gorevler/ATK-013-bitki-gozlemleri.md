@@ -1,6 +1,6 @@
 # ATK-013 · Bitki gözlemleri
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/bitki-gozlemleri
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 

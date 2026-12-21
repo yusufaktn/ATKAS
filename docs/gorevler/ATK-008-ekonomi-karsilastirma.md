@@ -1,6 +1,6 @@
 # ATK-008 · Ekonomi karşılaştırması
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/ekonomi-karsilastirma
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 

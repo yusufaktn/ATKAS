@@ -1,6 +1,6 @@
 # ATK-014 · Görsel ön inceleme
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/gorsel-on-inceleme
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 

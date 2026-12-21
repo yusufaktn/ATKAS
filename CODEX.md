@@ -1,6 +1,8 @@
 # ATKAS Codex çalışma rehberi
 
-[Ortak kurallar](https://github.com/yusufaktn/ATKAS/blob/c232e10/AGENTS.md) · [Görev takibi](docs/GOREV-TAKIBI.md) · [Entegrasyon planı](docs/ENTEGRASYON-PLANI.md)
+[Ortak kurallar](AGENTS.md) · [Görev takibi](docs/GOREV-TAKIBI.md) · [Entegrasyon planı](docs/ENTEGRASYON-PLANI.md)
+
+Yerel çalışma alanı ATKAS, etkin dal main. [Git düzeni](docs/GIT-STRATEJISI.md) yerel çalışma ile GitHub teslimini ayırır.
 
 ## Kod haritası
 

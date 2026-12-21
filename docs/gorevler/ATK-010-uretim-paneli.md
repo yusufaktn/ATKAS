@@ -1,6 +1,6 @@
 # ATK-010 · Üretim paneli
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/uretim-paneli
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 

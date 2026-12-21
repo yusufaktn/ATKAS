@@ -1,6 +1,6 @@
 # ATK-001 · Ana sayfa
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/ana-sayfa
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 
@@ -16,11 +16,11 @@ Giriş ve çıkıştan sonra doğru rol ekranı açılır. Misafir haritaya geç
 
 ## PR taslağı
 
-**Ana sayfa** · feat/ana-sayfa · 8996efc · geçici taban 196fb24
+**Ana sayfa** · main · 8996efc · ilk taban 196fb24
 
 Ana sayfa, haber bağlantıları, iki rehber, misafir haritası, giriş ve mevcut rol yönlendirmesi. Görseller PR #2 içindeki ak7 klasöründen src/assets altına taşındı.
 
-Kaynak — PR #2, 25b77a8, Anasayfa, ak7, YuzenNavbar. Hedef, #1 sonrasında güncel main. [Kontrol sonuçları](../TEST-PLANI.md) ile [teslim düzenini](../GIT-STRATEJISI.md) inceleyin.
+Kaynak — PR #2, 25b77a8, Anasayfa, ak7, YuzenNavbar. Yerel main’e alındı. [Kontrol sonuçları](../TEST-PLANI.md) ile [teslim düzenini](../GIT-STRATEJISI.md) inceleyin.
 
 | Kontrol | Sonuç |
 |---|---|
@@ -30,4 +30,4 @@ Kaynak — PR #2, 25b77a8, Anasayfa, ak7, YuzenNavbar. Hedef, #1 sonrasında gü
 
 Beş görsel yayında ve iki yönlendirme testi geçti. Haberlerin güncelliği ile görsel kullanım hakları teyit edilmedi. Oturum kapatma ve mobil görünüm tarayıcıda denenmeli.
 
-**Geri dönüş** — Arayüz dalını geri al. Şema değişikliği yok.
+**Geri dönüş** — Arayüz değişikliğini geri al. Şema değişikliği yok.

@@ -1,6 +1,6 @@
 # ATK-012 · Sulama planı
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/sulama-plani
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 

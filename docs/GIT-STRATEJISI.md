@@ -1,12 +1,22 @@
-# Geçiş sırasında Git
+# ATKAS Git stratejisi
 
-[Ortak kurallar](https://github.com/yusufaktn/ATKAS/blob/c232e10/AGENTS.md) · [Katkı](https://github.com/yusufaktn/ATKAS/blob/c232e10/CONTRIBUTING.md)
+[Ortak kurallar](../AGENTS.md) · [Katkı](../CONTRIBUTING.md) · [Görevler](GOREV-TAKIBI.md)
 
-21 Aralık 2026 kontrolünde main 78c585f. [#1](https://github.com/yusufaktn/ATKAS/pull/1) 196fb24, [#2](https://github.com/yusufaktn/ATKAS/pull/2) 25b77a8, [#3](https://github.com/yusufaktn/ATKAS/pull/3) 218b499 ve [#4](https://github.com/yusufaktn/ATKAS/pull/4) c232e10 açık.
+## Günlük çalışma
 
-- Önce git status --short --branch ve git fetch origin. Açık PR tabanlarını ve dosya kesişimini kontrol et.
-- #1 açıkken geçici çalışma için `git worktree add --no-track -b feat/ana-sayfa ../ATKAS-001 origin/feat/dotnet-backend` örneğini kullan. Yerel farkı 196fb24 ile karşılaştır.
-- #1 birleşince dal adını korumak için geçici dalı ilgili worktree içinde `git branch -m gecici/ana-sayfa` ile yeniden adlandır. Yeni worktree içinde origin/main üzerinden temiz feat/ana-sayfa oluştur. Sadece bu görevin commit’lerini aktar ve yeniden test et. #2 toplu aktarılmaz.
-- Bağımlı görevler temel PR birleşince başlar. #4 içindeki AGENTS, katkı rehberi ve PR şablonunu çoğaltma. #1 ve #4 sonrasında CODEX bağlantısını kök AGENTS.md dosyasına yönlendir.
-- docs, test, feat, fix ve refactor öneklerini kullan. git diff --check, git diff --cached --check, git diff --stat origin/main...HEAD ve git status --short --branch ile teslimi kontrol et.
-- PR açıklamasına kaynakları, davranışları, bağımlılıkları, gerçek test sonuçlarını ve riskleri yaz. İkinci geliştirici incelemesi ve ekip onayı beklenir.
+- Tek yerel çalışma ağacı ATKAS ve tek yerel dal main. İşe git status --short --branch ile başla. Kullanıcı değişikliklerini koru.
+- Görev numarasını kaydet, kapsamı ve kabul testini yaz. Aynı göreve ait değişiklikleri inceleyip küçük commit’ler oluştur. Örnek commit mesajı `feat: ATK-006 besin miktarını parsel alanıyla hesapla`.
+- git diff --check ve git diff --cached --check ile farkları denetle. [Test planını](TEST-PLANI.md) çalıştır. Her görevin doğrulama durumunu ayrı kaydet.
+- Kalıcı develop dalı ve her görev için yeni çalışma klasörü oluşturma. Ek izolasyon gerekiyorsa ekiple koordine et.
+
+## GitHub ile eşitleme
+
+Yerel birleşim d31be65, uzak main için son doğrulanan taban 78c585f. Yerel birleşim uzak PR’ların durumunu değiştirmez. Ağ bağlantısı geldiğinde önce git fetch origin çalıştır ve git log --left-right --oneline origin/main...main ile iki tarafı karşılaştır. Uzakta yeni commit varsa değişiklikleri koruyarak bütünleştir ve yeniden test et.
+
+[CI #3](https://github.com/yusufaktn/ATKAS/pull/3), [.NET #1](https://github.com/yusufaktn/ATKAS/pull/1) ve [kurallar #4](https://github.com/yusufaktn/ATKAS/pull/4) uzak main’de karşılıkları doğrulanana kadar açık tutulur. #4 açıklamasına göre önce #3 birleştirilir. Sonraki teslimde zaten alınmış işleri tekrar gönderme. [V10 #2](https://github.com/yusufaktn/ATKAS/pull/2) yalnızca kaynak referansıdır. Toplu değişikliği birleştirme veya kaynak dalını silme.
+
+GitHub’a teslim gerektiğinde inceleme için kısa ömürlü bir teslim dalı kullan. Doğrudan main’e gönderme veya geçmişi zorla değiştirme. Teslimin kapsamını ve bağımsız test sonuçlarını PR’da belirt. Birleştiği doğrulanan ve değişiklik içermeyen geçici çalışma ağaçlarını ve dalları kaldır.
+
+## Birleşim kaydı
+
+.NET tabanı 196fb24, kurallar c232e10, CI 218b499, plan 0497632 ve yedi görev commit’i yerel main geçmişindedir. Eski görev belgelerindeki commit kimlikleri geçmişi incelemek içindir. Yeni çalışmaya eski dal uçlarından başlama.

@@ -1,6 +1,6 @@
 # ATK-006 · Besin takvimi
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/besin-takvimi
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 

@@ -12,7 +12,7 @@ Mevcut GET /api/parseller görünür listeyi döndürür. POST /api/parseller ve
 
 Bunlar planlanan davranışlardır. Uygulama PR’ında gerçek HTTP yolu, DTO, boş alan, hata ve servis tüketicisini birlikte kaydet. GET /api/health veritabanı sağlık kontrolüne ayrılmıştır.
 
-## Geçici dallardaki değişiklikler
+## Yerel main içindeki değişiklikler
 
 - ATK-004 POST /api/cbs/dogrula isteği poligonKoordinatJson metni alır. durum alanı Iceride, Disarida, Gecersiz, KatmanYok veya CizimYok olur. Parsel kaydında geçersiz ve dışarıdaki çizim reddedilir. Kullanılamayan katman onay üretmez.
 - ATK-005 toprak nesnesindeki ecDegeri, ecYontemi, ekiliUrun, ekiliYil, sulanabilir ve oncekiUrun boş bırakılabilir. EC birimi dS/m, yöntem ece, 25, 5 veya yok. hesapKaynak istemcide atanır.

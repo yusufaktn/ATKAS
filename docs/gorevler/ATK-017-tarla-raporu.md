@@ -1,6 +1,6 @@
 # ATK-017 · Tarla raporu
 
-[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · feat/tarla-raporu
+[Durum, test sonucu ve PR](../GOREV-TAKIBI.md) · main
 
 ## Kapsam
 
