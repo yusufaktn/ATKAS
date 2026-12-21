@@ -40,7 +40,10 @@ export interface ToprakAnaliziDto {
   organikMaddeYuzdesi?: number | null;
   toprakTeksturu?: string | null;
   tahlilYok?: boolean;
-  eceDsM?: number | null;
+  ecYontemi?: 'ece' | '25' | '5' | 'yok' | null;
+  ekiliUrun?: string | null;
+  ekiliYil?: number | null;
+  ecDegeri?: number | null;
   sulanabilir?: boolean | null;
   oncekiUrun?: string | null;
 }

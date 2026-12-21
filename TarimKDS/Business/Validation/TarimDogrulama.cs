@@ -17,8 +17,12 @@ internal static class TarimDogrulama
     public static string? Toprak(Toprak? toprak)
     {
         if (toprak is null) return null;
-        if (toprak.EceDsM is double ec && (!double.IsFinite(ec) || ec < 0))
-            return "ECe negatif olamaz.";
+        if (toprak.EcDegeri is double ec && (!double.IsFinite(ec) || ec < 0))
+            return "EC negatif olamaz.";
+        if (toprak.EcYontemi is not (null or "ece" or "25" or "5" or "yok"))
+            return "EC ölçüm yöntemi geçersiz.";
+        if (toprak.EkiliUrun?.Length > 100 || toprak.EkiliYil is < 1000 or > 9999)
+            return "Ekili ürün veya yıl geçersiz.";
         if (toprak.OncekiUrun?.Length > 100) return "Önceki ürün en fazla 100 karakter olabilir.";
         if (toprak.PhDegeri is double ph && !(ph >= 0 && ph <= 14))
             return "Toprak pH değeri 0 ile 14 arasında olmalıdır.";

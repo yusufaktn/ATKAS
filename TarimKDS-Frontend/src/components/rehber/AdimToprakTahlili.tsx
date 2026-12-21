@@ -75,6 +75,8 @@ export function AdimToprakTahlili({
               tahlilYok: isaretli,
               ...(isaretli
                 ? {
+                    ecDegeri: null,
+                    ecYontemi: null,
                     phDegeri: null,
                     organikMaddeYuzdesi: null,
                     toprakTeksturu: null,
@@ -320,11 +322,23 @@ export function AdimToprakTahlili({
       <fieldset className="space-y-3 rounded-xl border border-stone-200 p-4">
         <legend className="font-bold">Tarla koşulları · isteğe bağlı</legend>
         <label className="block">
-          ECe (dS/m, doygunluk ekstraktı)
-          <input type="number" min="0" step="any" inputMode="decimal" value={toprak.eceDsM ?? ''}
+          EC ölçüm yöntemi
+          <select disabled={toprak.tahlilYok} className="block w-full rounded-lg border p-2"
+            value={toprak.ecYontemi ?? 'yok'} onChange={e => onToprakGuncelle({
+              ecYontemi: e.target.value as ToprakAnaliziDto['ecYontemi'],
+            })}>
+            <option value="yok">Bilinmiyor</option>
+            <option value="ece">ECe (doygunluk ekstraktı)</option>
+            <option value="25">1:2,5</option>
+            <option value="5">1:5</option>
+          </select>
+        </label>
+        <label className="block">
+          EC (dS/m)
+          <input type="number" min="0" step="any" disabled={toprak.tahlilYok} inputMode="decimal" value={toprak.ecDegeri ?? ''}
             className="block w-full rounded-lg border p-2" onFocus={onInputFocus}
             onChange={e => onToprakGuncelle({
-              eceDsM: e.target.value === '' || !e.target.validity.valid ? null : e.target.valueAsNumber,
+              ecDegeri: e.target.value === '' || !e.target.validity.valid ? null : e.target.valueAsNumber,
             })} />
         </label>
         <label className="block">
@@ -335,6 +349,18 @@ export function AdimToprakTahlili({
             <option value="true">Var</option>
             <option value="false">Yok</option>
           </select>
+        </label>
+        <label className="block">
+          Ekili ürün
+          <input type="text" maxLength={100} className="block w-full rounded-lg border p-2"
+            value={toprak.ekiliUrun ?? ''} onFocus={onInputFocus}
+            onChange={e => onToprakGuncelle({ ekiliUrun: e.target.value })} />
+        </label>
+        <label className="block">
+          Ekim yılı
+          <input type="number" min="1000" max="9999" className="block w-full rounded-lg border p-2"
+            value={toprak.ekiliYil ?? ''} onFocus={onInputFocus}
+            onChange={e => onToprakGuncelle({ ekiliYil: e.target.value ? e.target.valueAsNumber : null })} />
         </label>
         <label className="block">
           Önceki ürün

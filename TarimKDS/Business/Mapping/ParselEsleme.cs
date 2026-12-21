@@ -10,7 +10,7 @@ public static class ParselEsleme
         var t = p.ToprakAnalizleri.OrderByDescending(x => x.Id).FirstOrDefault();
         return new(p.Id, p.ParselAdi, p.KoyMahalle, p.MerkezEnlem, p.MerkezBoylam, p.PoligonKoordidantJson,
             p.AlanDekar, t is null ? null : new(t.PhDegeri, t.OrganikMaddeYuzdesi, t.ToprakTeksturu, t.TahlilYok,
-                t.EceDsM, t.Sulanabilir, t.OncekiUrun),
+                t.EcDegeri, t.Sulanabilir, t.OncekiUrun, t.EcYontemi, t.EkiliUrun, t.EkiliYil),
             p.OrnekMi, DateOnly.FromDateTime(p.CreatedDate), p.SahipEposta, IncelemeDto(p.MuhendisIncelemesi));
     }
 
@@ -22,20 +22,26 @@ public static class ParselEsleme
         parsel.MerkezBoylam = dto.MerkezBoylam;
         parsel.PoligonKoordidantJson = dto.PoligonKoordinatJson ?? "[]";
         parsel.AlanDekar = dto.AlanDekar;
-        parsel.ToprakAnalizleri.Clear();
 
         if (dto.Toprak is { } toprak)
         {
-            parsel.ToprakAnalizleri.Add(new ToprakAnalizi
+            var analiz = parsel.ToprakAnalizleri.OrderByDescending(t => t.Id).FirstOrDefault();
+            if (analiz is null)
             {
-                PhDegeri = toprak.PhDegeri,
-                OrganikMaddeYuzdesi = toprak.OrganikMaddeYuzdesi,
-                ToprakTeksturu = toprak.ToprakTeksturu,
-                EceDsM = toprak.EceDsM,
-                Sulanabilir = toprak.Sulanabilir,
-                OncekiUrun = toprak.OncekiUrun?.Trim(),
-                TahlilYok = toprak.TahlilYok
-            });
+                analiz = new ToprakAnalizi();
+                parsel.ToprakAnalizleri.Add(analiz);
+            }
+            analiz.PhDegeri = toprak.PhDegeri;
+            analiz.OrganikMaddeYuzdesi = toprak.OrganikMaddeYuzdesi;
+            analiz.ToprakTeksturu = toprak.ToprakTeksturu;
+            analiz.EcDegeri = toprak.TahlilYok ? null : toprak.EcDegeri;
+            analiz.EcYontemi = toprak.TahlilYok ? null : toprak.EcYontemi;
+            analiz.EkiliUrun = toprak.EkiliUrun?.Trim();
+            analiz.EkiliYil = toprak.EkiliYil;
+            analiz.Sulanabilir = toprak.Sulanabilir;
+            analiz.OncekiUrun = toprak.OncekiUrun?.Trim();
+            analiz.TahlilYok = toprak.TahlilYok;
+            analiz.Update();
         }
     }
 

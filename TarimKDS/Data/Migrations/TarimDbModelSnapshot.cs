@@ -216,8 +216,12 @@ namespace Data.Migrations
                     b.Property<double?>("PhDegeri")
                         .HasColumnType("double precision");
 
-                    b.Property<double?>("EceDsM")
+                    b.Property<double?>("EcDegeri")
                         .HasColumnType("double precision");
+
+                    b.Property<string>("EcYontemi").HasColumnType("text");
+                    b.Property<string>("EkiliUrun").HasColumnType("text");
+                    b.Property<int?>("EkiliYil").HasColumnType("integer");
 
                     b.Property<string>("OncekiUrun")
                         .HasMaxLength(100)

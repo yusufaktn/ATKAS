@@ -10,12 +10,14 @@ export function ilkHesaplanan(sonuc: DegerlendirmeYanitiDto) {
 }
 
 export function onInceleme(toprak: ToprakAnaliziDto) {
-  const ec = toprak.eceDsM == null ? 'ölçülmedi' : toprak.eceDsM.toLocaleString('tr') + ' dS/m';
+  const yontem = { ece: 'ECe', '25': 'EC (1:2,5)', '5': 'EC (1:5)', yok: 'EC (yöntem bilinmiyor)' };
+  const ec = toprak.tahlilYok || toprak.ecDegeri == null ? 'ölçülmedi' : toprak.ecDegeri.toLocaleString('tr') + ' dS/m';
   const sulama = toprak.sulanabilir == null ? 'belirtilmedi' : toprak.sulanabilir ? 'var' : 'yok';
   return [
     'Ön inceleme (puana dahil edilmez)',
-    'ECe ' + ec,
+    yontem[toprak.ecYontemi ?? 'yok'] + ' ' + ec,
     'Sulama ' + sulama,
+    'Ekili ürün ' + (toprak.ekiliUrun?.trim() || 'belirtilmedi') + (toprak.ekiliYil ? ' (' + toprak.ekiliYil + ')' : ''),
     'Önceki ürün ' + (toprak.oncekiUrun?.trim() || 'belirtilmedi'),
   ].join(' · ');
 }
