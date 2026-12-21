@@ -1,3 +1,4 @@
+import { SinirBilgisi } from './SinirBilgisi.tsx';
 import { alanMetni } from '../../utils/haritaGeometri.ts';
 import { ArrowRight, Check, MapPin, Pencil } from 'lucide-react';
 import type { FocusEvent } from 'react';
@@ -34,6 +35,10 @@ export function AdimTarlaYeri({
           açın.
         </p>
       </div>
+
+      {cizimVarMi && !parsel.ornekMi && (
+        <SinirBilgisi key={parsel.poligonKoordinatJson} poligon={parsel.poligonKoordinatJson} />
+      )}
 
       {parsel.ornekMi && (
         <div className="space-y-2.5 rounded-xl border border-[#B8DFB9] bg-[#ECF6EC] p-3.5">

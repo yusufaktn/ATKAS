@@ -127,3 +127,5 @@ export interface UrunKriteriDto {
     iklimOzeti: string;
   };
 }
+
+export type SinirDurumu = 'CizimYok' | 'Iceride' | 'Disarida' | 'Gecersiz' | 'KatmanYok';

@@ -7,7 +7,8 @@ using Dto;
 
 namespace Business.Concrete;
 
-public sealed class ParselManager(IParselRepository parselRepository, Func<double, double, string> enYakinBolge) : IParselService
+public sealed class ParselManager(IParselRepository parselRepository, Func<double, double, string> enYakinBolge,
+    ISinirServisi sinir) : IParselService
 {
     public async Task<IEnumerable<ParselDto>> Listele(string? eposta) =>
         (await parselRepository.GorunurListe(eposta)).Select(ParselEsleme.Olustur);
@@ -23,6 +24,10 @@ public sealed class ParselManager(IParselRepository parselRepository, Func<doubl
         var parsel = istek.Id is int id ? await parselRepository.DetayBul(id) : null;
         if (istek.Id.HasValue && parsel == null) throw new IsKuraliException(IsKuraliHatasi.Bulunamadi);
         if (parsel != null && !Degistirebilir(parsel, eposta, adminMi)) throw new IsKuraliException(IsKuraliHatasi.Yetkisiz);
+        var durum = sinir.Dogrula(istek.PoligonKoordinatJson).Durum;
+        if (durum is "Disarida" or "Gecersiz")
+            throw new IsKuraliException(IsKuraliHatasi.GecersizIstek,
+                durum == "Disarida" ? "Çizim Lapseki sınırının dışında." : "Geçersiz parsel geometrisi.");
         if (parsel == null)
         {
             parsel = new Parsel { SahipEposta = eposta };
