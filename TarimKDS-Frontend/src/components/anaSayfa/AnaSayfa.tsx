@@ -25,7 +25,7 @@ export default function AnaSayfa({ onGiris, onHarita }: Props) {
   return (
     <div className="h-dvh overflow-y-auto bg-[#faf9f3] text-[#143f2a]">
       <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-        <img className="h-12 w-32 object-contain" src="/ana-sayfa/logo.webp" alt="ATKAS" />
+        <img className="h-12 w-32 object-contain" src="/src/assets/ana-sayfa/logo.webp" alt="ATKAS" />
         <nav className="order-last flex w-full justify-between gap-3 font-semibold md:order-none md:w-auto md:gap-8">
           <a href="#haberler">Haberler</a>
           <a href="#hakkimizda">Hakkımızda</a>
@@ -37,7 +37,7 @@ export default function AnaSayfa({ onGiris, onHarita }: Props) {
       </header>
       <main>
         <section className="relative isolate grid min-h-[55dvh] items-center overflow-hidden bg-green-950 text-white">
-          <img className="absolute inset-0 -z-20 size-full object-cover" src="/ana-sayfa/ova.webp" alt="" />
+          <img className="absolute inset-0 -z-20 size-full object-cover" src="/src/assets/ana-sayfa/ova.webp" alt="" />
           <div className="absolute inset-0 -z-10 bg-linear-to-r from-green-950/95 to-green-950/25" />
           <div className="mx-auto w-full max-w-7xl px-6 py-16">
             <p className="font-bold tracking-widest text-lime-200">ÇANAKKALE · LAPSEKİ</p>

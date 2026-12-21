@@ -75,7 +75,7 @@ export function YuzenNavbar({
             <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-[#E0E4DA] bg-[#FFFFFF]">
               {!logoHata ? (
                 <img
-                  src="/ana-sayfa/logo.webp"
+                  src="/src/assets/ana-sayfa/logo.webp"
                   alt="ATKAS Logosu"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoHata(true)}
@@ -241,7 +241,7 @@ export function YuzenNavbar({
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E0E4DA] bg-[#FFFFFF]">
               {!logoHata ? (
                 <img
-                  src="/ana-sayfa/logo.webp"
+                  src="/src/assets/ana-sayfa/logo.webp"
                   alt="ATKAS Logosu"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoHata(true)}
