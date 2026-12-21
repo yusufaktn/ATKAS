@@ -1,5 +1,7 @@
 # ATKAS Codex çalışma rehberi
 
+[Ortak kurallar](https://github.com/yusufaktn/ATKAS/blob/c232e10/AGENTS.md) · [Görev takibi](docs/GOREV-TAKIBI.md) · [Entegrasyon planı](docs/ENTEGRASYON-PLANI.md)
+
 ## Kod haritası
 
 | Görev | İlk bakılacak yer |
