@@ -5,6 +5,8 @@ Codex ile geliştirme için [proje rehberi](CODEX.md).
 ATKAS, Lapseki’deki tarla, iklim ve toprak verileriyle ürün uygunluğunu değerlendirir.
 React arayüzü ASP.NET Core 8 API’ye bağlanır. PostgreSQL tablolarını EF Core yönetir.
 
+[Entegrasyon planı](docs/ENTEGRASYON-PLANI.md) · [Görev takibi](docs/GOREV-TAKIBI.md) · [Mimari](docs/MIMARI.md)
+
 ## Yerel kurulum
 
 Çalışan bir PostgreSQL sunucusunda bir kullanıcıya ait `atkas_dev` veritabanı oluşturun.

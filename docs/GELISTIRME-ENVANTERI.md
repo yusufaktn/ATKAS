@@ -5,8 +5,8 @@
 | Kaynak | ATK | İşlem |
 |---|---|---|
 | index.html | 001 | Davranışı uyarla |
-| package-lock.json | - | Taşıma, Bun korunur |
-| package.json | - | Taşıma, Bun korunur |
+| package-lock.json | - | Taşınmayacak. Bun korunur. |
+| package.json | - | Taşınmayacak. Bun korunur. |
 | public/ak7/h0.webp | 001 | Davranışı uyarla |
 | public/ak7/h1.webp | 001 | Davranışı uyarla |
 | public/ak7/h2.webp | 001 | Davranışı uyarla |
@@ -69,23 +69,23 @@ Betikler çalıştırılmaz. İsim ve yazma hedeflerine göre aşağıdaki akı�
 |---|---|---|
 | atkas-anasayfa-kur.cjs | 001 | App.tsx, Anasayfa.tsx |
 | atkas-anasayfa-v7-kur.cjs | 001 | Anasayfa.tsx, atkas-ana7.css, App.tsx |
-| atkas-bitki-sagligi-v4-kur.cjs | 013/014 | package.json, server.ts, AtkasDefterServer.ts, AtkasSaglikServer.ts, res.json, apiServices.ts, AtkasTarlaPaneli.tsx, AtkasEkonomiPaneli.tsx, AtkasSaglikPaneli.tsx, tarim.ts |
+| atkas-bitki-sagligi-v4-kur.cjs | 013/014 | package.json, server.ts, AtkasDefterServer.ts, AtkasSaglikServer.ts, apiServices.ts, AtkasTarlaPaneli.tsx, AtkasEkonomiPaneli.tsx, AtkasSaglikPaneli.tsx, tarim.ts |
 | atkas-cbs-onizleme-duzelt.cjs | 004 | AtkasCbsServer.ts, server.ts, TarlaHaritasi.tsx |
-| atkas-ekonomi-muhasebe-v3-kur.cjs | 007/008 | package.json, server.ts, AtkasUyduUrun.ts, AtkasDefterServer.ts, res.json, apiServices.ts, AtkasTarlaPaneli.tsx, AtkasTarlaKosullari.tsx, AtkasEkonomiPaneli.tsx, atkasOnDegerlendirme.ts |
+| atkas-ekonomi-muhasebe-v3-kur.cjs | 007/008 | package.json, server.ts, AtkasUyduUrun.ts, AtkasDefterServer.ts, apiServices.ts, AtkasTarlaPaneli.tsx, AtkasTarlaKosullari.tsx, AtkasEkonomiPaneli.tsx, atkasOnDegerlendirme.ts |
 | atkas-fotograf-buton-duzelt.cjs | 013 | MakineFotograflari.tsx |
-| atkas-gemini-400-duzelt.cjs | 014 | AtkasSaglikServer.ts, res.json |
-| atkas-guvenilir-pilot-v2-kur.cjs | 004/005 | package.json, tarim.ts, server.ts, AtkasCbsServer.ts, AtkasUyduUrun.ts, res.json, TarlaHaritasi.tsx, useTarlaCalismaAlani.ts, uygunlukMotoru.ts, lapsekiVerileri.ts |
+| atkas-gemini-400-duzelt.cjs | 014 | AtkasSaglikServer.ts |
+| atkas-guvenilir-pilot-v2-kur.cjs | 004/005 | package.json, tarim.ts, server.ts, AtkasCbsServer.ts, AtkasUyduUrun.ts, TarlaHaritasi.tsx, useTarlaCalismaAlani.ts, uygunlukMotoru.ts, lapsekiVerileri.ts |
 | atkas-harita-buton-duzelt.cjs | 004 | App.tsx |
 | atkas-lapseki-cbs-kur.cjs | 004 | r.json, package.json, topo.json, lapseki-yerlesimler.json, AtkasCbsServer.ts, onayli-tarim-kaynak.json, LapsekiYerSecici.tsx, tarim.ts, BesinDongusuGrafigi.tsx, server.ts |
 | atkas-logo-v71.cjs | 001 | YuzenNavbar.tsx |
-| atkas-makine-fotograf-kur.cjs | 002 | MakineKatalog.tsx, MakineFotograflari.tsx, r.json, atkas-makine.css |
-| atkas-makine-fotograf-v103-kur.cjs | 002 | MakineFotograflari.tsx, r.json |
-| atkas-makine-fotograf-v104-kur.cjs | 002 | MakineFotograflari.tsx, r.json |
+| atkas-makine-fotograf-kur.cjs | 002 | MakineKatalog.tsx, MakineFotograflari.tsx, atkas-makine.css |
+| atkas-makine-fotograf-v103-kur.cjs | 002 | MakineFotograflari.tsx |
+| atkas-makine-fotograf-v104-kur.cjs | 002 | MakineFotograflari.tsx |
 | atkas-makine-katalog-kur.cjs | 002 | Anasayfa.tsx, MakineKatalog.tsx, atkas-makine.css |
-| atkas-tarla-paneli-kur.cjs | 010 | App.tsx, AtkasTarlaPaneli.tsx, atkas-bilgi-bankasi.json, tarim.ts, r.json |
+| atkas-tarla-paneli-kur.cjs | 010 | App.tsx, AtkasTarlaPaneli.tsx, atkas-bilgi-bankasi.json, tarim.ts |
 | atkas-toprak-v8-kur.cjs | 005 | tarim.ts, server.ts, AdimToprakTahlili.tsx, Panel8.tsx, atkasOnDegerlendirme.ts, Toprak8.ts, AtkasTarlaPaneli.tsx, AtkasTarlaKosullari.tsx, lapsekiVerileri.ts, App.tsx |
-| atkas-uydu-v5-kur.cjs | 015 | package.json, server.ts, AtkasSaglikServer.ts, AtkasUyduServer.ts, res.json, apiServices.ts, AtkasTarlaPaneli.tsx, AtkasSaglikPaneli.tsx, AtkasUyduPaneli.tsx, atkas_uydu.py |
+| atkas-uydu-v5-kur.cjs | 015 | package.json, server.ts, AtkasSaglikServer.ts, AtkasUyduServer.ts, apiServices.ts, AtkasTarlaPaneli.tsx, AtkasSaglikPaneli.tsx, AtkasUyduPaneli.tsx, atkas_uydu.py |
 | atkas-v10-kur.cjs | 010/012 | Water9.tsx, AtkasEkonomiPaneli.tsx, AtkasSaglikPaneli.tsx, AtkasUyduPaneli.tsx, Panel8.tsx, pro9.css |
 | atkas-v6-kur.cjs | 001/010 | AtkasEkonomiPaneli.tsx, AtkasUyduPaneli.tsx, BesinDongusuGrafigi.tsx, tarim.ts |
-| atkas-v9-kur.cjs | 009–012/017/018 | App.tsx, AtkasTarlaPaneli.tsx, Pro9.tsx, AtkasEkonomiPaneli.tsx, Anasayfa.tsx, apiServices.ts, r.json, AtkasDefterServer.ts, server.ts, AtkasUyduServer.ts |
+| atkas-v9-kur.cjs | 009–012/017/018 | App.tsx, AtkasTarlaPaneli.tsx, Pro9.tsx, AtkasEkonomiPaneli.tsx, Anasayfa.tsx, apiServices.ts, AtkasDefterServer.ts, server.ts, AtkasUyduServer.ts |
 | atkas-v91-kisayol.cjs | 010 | Pro9.tsx |
