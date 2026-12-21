@@ -52,8 +52,7 @@ export function YuzenNavbar({
 }: YuzenNavbarProps) {
   const [logoHata, setLogoHata] = useState(false);
 
-  const muhendisVeyaAdmin =
-    kullanici?.rol === 'ziraat_muhendisi' || kullanici?.rol === 'admin';
+  const muhendisMi = kullanici?.rol === 'ziraat_muhendisi';
   const adminMi = kullanici?.rol === 'admin';
 
   return (
@@ -108,7 +107,7 @@ export function YuzenNavbar({
               </span>
             </button>
 
-            <button
+            {aktifGorunum === 'harita' && <button
               type="button"
               onClick={onCekmeceAc}
               className="relative flex w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2.5 text-center text-[#58635A] transition-colors hover:bg-[#F5F6F3] hover:text-[#1C261D]"
@@ -122,9 +121,9 @@ export function YuzenNavbar({
               <span className="font-display text-[11px] font-semibold leading-none whitespace-nowrap text-[#1C261D]">
                 Tarlalar
               </span>
-            </button>
+            </button>}
 
-            {muhendisVeyaAdmin && (
+            {muhendisMi && (
               <button
                 type="button"
                 onClick={() => onGorunumDegistir('ziraat')}
@@ -290,7 +289,7 @@ export function YuzenNavbar({
           </div>
         </div>
 
-        {muhendisVeyaAdmin && (
+        {(muhendisMi || adminMi) && (
           <div className="no-scrollbar flex items-center justify-between gap-2 overflow-x-auto border-t border-[#E8EBE4] bg-[#F5F6F3] px-3 py-1.5">
             <div className="flex items-center gap-1">
               <button
@@ -304,7 +303,7 @@ export function YuzenNavbar({
               >
                 Harita
               </button>
-              <button
+              {muhendisMi && <button
                 type="button"
                 onClick={() => onGorunumDegistir('ziraat')}
                 className={`min-h-[34px] shrink-0 cursor-pointer rounded-md px-2.5 text-xs font-semibold whitespace-nowrap ${
@@ -314,7 +313,7 @@ export function YuzenNavbar({
                 }`}
               >
                 Mühendis
-              </button>
+              </button>}
               {adminMi && (
                 <button
                   type="button"

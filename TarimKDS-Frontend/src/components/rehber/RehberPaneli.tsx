@@ -19,8 +19,10 @@ interface RehberPaneliProps {
   cizimVarMi: boolean;
   sonuc: DegerlendirmeYanitiDto | null;
   yukleniyor: boolean;
+  analizHatasi: string | null;
   kaydedildiMesaji: string | null;
   onParselGuncelle: (guncelleme: Partial<ParselDto>) => void;
+  onKendiTarlamaGec: () => void;
   onToprakGuncelle: (guncelleme: Partial<ToprakAnaliziDto>) => void;
   onCizimeBasla: () => void;
   onAnalizBaslat: () => void;
@@ -37,8 +39,10 @@ export function RehberPaneli({
   cizimVarMi,
   sonuc,
   yukleniyor,
+  analizHatasi,
   kaydedildiMesaji,
   onParselGuncelle,
+  onKendiTarlamaGec,
   onToprakGuncelle,
   onCizimeBasla,
   onAnalizBaslat,
@@ -119,6 +123,7 @@ export function RehberPaneli({
             parsel={parsel}
             cizimVarMi={cizimVarMi}
             onParselGuncelle={onParselGuncelle}
+            onKendiTarlamaGec={onKendiTarlamaGec}
             onCizimeBasla={onCizimeBasla}
             onDevamEt={() => onAdimDegistir(2)}
             onInputFocus={odakKaydir}
@@ -141,10 +146,12 @@ export function RehberPaneli({
             toprak={toprak}
             sonuc={sonuc}
             yukleniyor={yukleniyor}
+            analizHatasi={analizHatasi}
             kaydedildiMesaji={kaydedildiMesaji}
             onBilgiDuzenle={() => onAdimDegistir(2)}
             onAnalizBaslat={onAnalizBaslat}
             onTarlaKaydet={onTarlaKaydet}
+            onKendiTarlamaGec={onKendiTarlamaGec}
           />
         )}
       </div>

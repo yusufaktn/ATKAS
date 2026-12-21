@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    build: { copyPublicDir: false },
     plugins: [
       react(),
       tailwindcss(),
@@ -19,21 +20,31 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          const logo = 'assets/aistudio/WhatsApp_Image_2026-11-29_at_21.11.21_247e7942.jpeg';
+          const kaynakLogo = path.resolve(import.meta.dirname, 'public', logo);
+          if (fs.existsSync(kaynakLogo)) {
+            const hedefLogo = path.resolve(distDir, logo);
+            fs.mkdirSync(path.dirname(hedefLogo), {recursive: true});
+            fs.copyFileSync(kaynakLogo, hedefLogo);
           }
         },
       },
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': import.meta.dirname,
       },
     },
     server: {
+      proxy: {
+        '/api': process.env.ATKAS_API_PROXY || 'http://localhost:5080',
+      },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

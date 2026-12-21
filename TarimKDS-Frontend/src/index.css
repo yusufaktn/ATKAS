@@ -119,7 +119,8 @@
 
 @media (max-width: 767px) {
   .leaflet-bottom.leaflet-right {
-    bottom: 204px !important;
+    top: calc(6rem + env(safe-area-inset-top));
+    bottom: auto !important;
     right: 6px !important;
   }
 
@@ -144,3 +145,23 @@
 .parcel-area-tooltip::before {
   display: none !important;
 }
+
+.tarla-kose {
+  display: grid !important;
+  place-items: center;
+  touch-action: none;
+}
+.tarla-kose span {
+  display: grid;
+  place-items: center;
+  min-width: 23px;
+  height: 23px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #1e4620;
+  color: white;
+  font: bold 12px system-ui;
+  box-shadow: 0 1px 5px #0006;
+}
+.tarla-ciziliyor { cursor: crosshair !important; }
+.tarla-ciziliyor path.leaflet-interactive { pointer-events: none; }

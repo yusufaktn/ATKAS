@@ -9,6 +9,8 @@ dist/
 .data/
 .aistudio/
 .codegraph/
+firebase-debug.log
+.firebase-test-data/
 *.user
 *.suo
 *.pfx

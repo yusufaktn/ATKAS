@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import 'leaflet-draw';
+import { useSinirCizimi } from './useSinirCizimi.ts';
 import {
   ArrowRight,
   Check,
@@ -9,7 +9,6 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { enYakinBolgeyiBul } from '../../data/lapsekiVerileri.ts';
 import type { HaritaCizimSonucu } from '../../hooks/useTarlaCalismaAlani.ts';
 import type {
   DegerlendirmeYanitiDto,
@@ -17,15 +16,15 @@ import type {
   ParselDto,
   ToprakAnaliziDto,
 } from '../../types/tarim.ts';
-import { alanMetrekareHesapla, merkezHesapla } from '../../utils/haritaGeometri.ts';
-import { BesinDongusuGrafigi } from '../ortak/BesinDongusuGrafigi.tsx';
-import { HaftalikIklimGrafigi } from './HaftalikIklimGrafigi.tsx';
+import { alanMetni, alanMetrekareHesapla, parselPoligonuCoz } from '../../utils/haritaGeometri.ts';
+import { BesinTakvimi } from '../ortak/BesinTakvimi.tsx';
+import { HaftalikYagis } from './HaftalikYagis.tsx';
 
 interface TarlaHaritasiProps {
   kayitliParseller: ParselDto[];
   aktifPoligon: Array<[number, number]> | null;
   aktifAlanDekar?: number;
-  bolgeAdi: string;
+  kayitliParselAcik: boolean;
   iklim: IklimOzetiDto | null;
   iklimYukleniyor: boolean;
   toprak: ToprakAnaliziDto;
@@ -43,7 +42,7 @@ export function TarlaHaritasi({
   kayitliParseller,
   aktifPoligon,
   aktifAlanDekar,
-  bolgeAdi,
+  kayitliParselAcik,
   iklim,
   iklimYukleniyor,
   toprak,
@@ -62,15 +61,10 @@ export function TarlaHaritasi({
   const aktifKatmanRef = useRef<L.LayerGroup | null>(null);
   const osmKatmanRef = useRef<L.TileLayer | null>(null);
   const uyduKatmanRef = useRef<L.TileLayer | null>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const cizimAraciRef = useRef<any>(null);
-
-  const [cizimModu, setCizimModu] = useState(false);
-  const [noktaSayisi, setNoktaSayisi] = useState(0);
+  const [katmanHatasi, setKatmanHatasi] = useState(false);
+  const { cizimModu, noktaSayisi, alan, hata, bitebilir, cizimiBaslat: taslakAc,
+    cizimiIptalEt, sonNoktayiSil, cizimiTamamlaButonla } = useSinirCizimi(mapRef, onCizimTamamlandi);
   const [uyduGorunumu, setUyduGorunumu] = useState(false);
-
-  const onCizimTamamlandiRef = useRef(onCizimTamamlandi);
-  onCizimTamamlandiRef.current = onCizimTamamlandi;
 
   const onParselTiklandiRef = useRef(onKayitliParselTiklandi);
   onParselTiklandiRef.current = onKayitliParselTiklandi;
@@ -82,20 +76,21 @@ export function TarlaHaritasi({
       center: [40.3442, 26.6856],
       zoom: 13,
       zoomControl: false,
+      maxZoom: 22,
     });
 
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    L.control.zoom({ position: 'bottomright', zoomInTitle: 'Yakınlaştır', zoomOutTitle: 'Uzaklaştır' }).addTo(map);
 
     const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap katkıcıları',
-      maxZoom: 19,
+      maxNativeZoom: 19, maxZoom: 22,
     }).addTo(map);
 
     const uydu = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       {
         attribution: 'Uydu Altlığı &copy; Esri',
-        maxZoom: 19,
+        maxNativeZoom: 17, maxZoom: 22,
       }
     );
 
@@ -108,51 +103,14 @@ export function TarlaHaritasi({
     kayitliKatmanRef.current = kayitliKatman;
     aktifKatmanRef.current = aktifKatman;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    map.on(L.Draw.Event.CREATED, (event: any) => {
-      const layer = event.layer as L.Polygon;
-      const latLngsRaw = layer.getLatLngs();
-      const ring = (Array.isArray(latLngsRaw[0]) ? latLngsRaw[0] : latLngsRaw) as L.LatLng[];
-      const noktalar: Array<[number, number]> = ring.map((pt) => [
-        Number(pt.lat.toFixed(6)),
-        Number(pt.lng.toFixed(6)),
-      ]);
-
-      const alanM2 = alanMetrekareHesapla(noktalar);
-      const alanDekar = Number(Math.max(0.1, alanM2 / 1000).toFixed(1));
-      const [merkezEnlem, merkezBoylam] = merkezHesapla(noktalar);
-      const koyMahalle = enYakinBolgeyiBul(merkezEnlem, merkezBoylam);
-
-      setCizimModu(false);
-      setNoktaSayisi(0);
-      cizimAraciRef.current = null;
-
-      onCizimTamamlandiRef.current({
-        merkezEnlem,
-        merkezBoylam,
-        poligonKoordinatJson: JSON.stringify(noktalar),
-        alanDekar,
-        koyMahalle,
-      });
-    });
-
-    map.on(L.Draw.Event.DRAWVERTEX, () => {
-      setNoktaSayisi((prev) => prev + 1);
-    });
-
-    map.on(L.Draw.Event.DRAWSTOP, () => {
-      setCizimModu(false);
-      setNoktaSayisi(0);
-    });
-
+    const hata = (event: L.LeafletEvent) => {
+      if (map.hasLayer(event.target)) setKatmanHatasi(true);
+    };
+    osm.on('tileerror', hata);
+    uydu.on('tileerror', hata);
     return () => {
-      if (cizimAraciRef.current) {
-        try {
-          cizimAraciRef.current.disable();
-        } catch {
-          // yoksay
-        }
-      }
+      osm.off('tileerror', hata);
+      uydu.off('tileerror', hata);
       map.remove();
       mapRef.current = null;
     };
@@ -160,9 +118,10 @@ export function TarlaHaritasi({
 
   useEffect(() => {
     if (mobildeHaritaAktif && mapRef.current) {
-      setTimeout(() => {
+      const boyutZamanlayicisi = window.setTimeout(() => {
         mapRef.current?.invalidateSize();
       }, 60);
+      return () => window.clearTimeout(boyutZamanlayicisi);
     }
   }, [mobildeHaritaAktif]);
 
@@ -172,6 +131,7 @@ export function TarlaHaritasi({
     const uydu = uyduKatmanRef.current;
     if (!map || !osm || !uydu) return;
 
+    setKatmanHatasi(false);
     if (uyduGorunumu) {
       if (map.hasLayer(osm)) map.removeLayer(osm);
       if (!map.hasLayer(uydu)) map.addLayer(uydu);
@@ -188,7 +148,7 @@ export function TarlaHaritasi({
 
     for (const parsel of kayitliParseller) {
       try {
-        const noktalar = JSON.parse(parsel.poligonKoordinatJson) as Array<[number, number]>;
+        const noktalar = parselPoligonuCoz(parsel.poligonKoordinatJson);
         if (!Array.isArray(noktalar) || noktalar.length < 3) continue;
 
         const poly = L.polygon(noktalar, {
@@ -199,10 +159,9 @@ export function TarlaHaritasi({
           fillOpacity: 0.12,
         });
 
-        poly.bindTooltip(
-          `${parsel.parselAdi}${parsel.alanDekar ? ` · ${parsel.alanDekar.toFixed(1)} Dönüm` : ''}`,
-          { direction: 'top', sticky: true }
-        );
+        const etiket = document.createElement('span');
+        etiket.textContent = parsel.parselAdi + (parsel.alanDekar ? ' · ' + alanMetni(parsel.alanDekar) : '');
+        poly.bindTooltip(etiket, { direction: 'top', sticky: true });
 
         poly.on('click', () => {
           onParselTiklandiRef.current(parsel);
@@ -221,7 +180,7 @@ export function TarlaHaritasi({
     if (!group || !map) return;
     group.clearLayers();
 
-    if (!aktifPoligon || aktifPoligon.length < 3) return;
+    if (cizimModu || !aktifPoligon || aktifPoligon.length < 3) return;
 
     const poly = L.polygon(aktifPoligon, {
       color: '#C2591A',
@@ -233,17 +192,17 @@ export function TarlaHaritasi({
     const hesaplananDekar =
       typeof aktifAlanDekar === 'number'
         ? aktifAlanDekar
-        : Number((alanMetrekareHesapla(aktifPoligon) / 1000).toFixed(1));
+        : alanMetrekareHesapla(aktifPoligon) / 1000;
 
     poly
-      .bindTooltip(`${hesaplananDekar.toFixed(1)} Dönüm`, {
+      .bindTooltip(alanMetni(hesaplananDekar), {
         permanent: true,
         direction: 'top',
         offset: [0, -10],
         className: 'parcel-area-tooltip',
       })
       .openTooltip();
-  }, [aktifPoligon, aktifAlanDekar]);
+  }, [aktifPoligon, aktifAlanDekar, cizimModu]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -261,66 +220,7 @@ export function TarlaHaritasi({
   }, [cizimIstegiTetik]);
 
   function cizimiBaslat() {
-    const map = mapRef.current;
-    if (!map) return;
-
-    if (cizimAraciRef.current) {
-      try {
-        cizimAraciRef.current.disable();
-      } catch {
-        // yoksay
-      }
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const DrawPolygon = (L as any).Draw.Polygon;
-    const drawer = new DrawPolygon(map, {
-      allowIntersection: false,
-      showArea: false,
-      shapeOptions: {
-        color: '#C2591A',
-        weight: 3,
-        fillColor: '#E07A33',
-        fillOpacity: 0.25,
-      },
-    });
-
-    drawer.enable();
-    cizimAraciRef.current = drawer;
-    setNoktaSayisi(0);
-    setCizimModu(true);
-  }
-
-  function cizimiIptalEt() {
-    if (cizimAraciRef.current) {
-      try {
-        cizimAraciRef.current.disable();
-      } catch {
-        // yoksay
-      }
-      cizimAraciRef.current = null;
-    }
-    setCizimModu(false);
-    setNoktaSayisi(0);
-  }
-
-  function sonNoktayiSil() {
-    if (
-      cizimAraciRef.current &&
-      typeof cizimAraciRef.current.deleteLastVertex === 'function'
-    ) {
-      cizimAraciRef.current.deleteLastVertex();
-      setNoktaSayisi((prev) => Math.max(0, prev - 1));
-    }
-  }
-
-  function cizimiTamamlaButonla() {
-    if (
-      cizimAraciRef.current &&
-      typeof cizimAraciRef.current.completeShape === 'function'
-    ) {
-      cizimAraciRef.current.completeShape();
-    }
+    taslakAc(kayitliParselAcik ? [] : aktifPoligon ?? []);
   }
 
   function temizle() {
@@ -329,31 +229,39 @@ export function TarlaHaritasi({
   }
 
   const cizimVar = Boolean(aktifPoligon && aktifPoligon.length >= 3);
+  const cizimDugmesiEtiketi = kayitliParselAcik ? 'Yeni Tarla Çiz'
+    : cizimVar ? 'Sınırı Düzenle' : 'Tarla Sınırını Çiz';
 
   return (
     <div className="relative h-full w-full">
       <div
         ref={haritaKapsayiciRef}
-        className="h-full w-full"
+        className={cizimModu ? "isolate h-full w-full tarla-ciziliyor" : "isolate h-full w-full"}
         aria-label="Lapseki tarla sınırı çizim haritası"
       />
 
-      {/* MASAÜSTÜ: Harita Sağ Üstü Haftalık İklim ve Besin Döngüsü Grafikleri */}
-      <div className="pointer-events-none fixed top-4 right-4 z-[905] hidden md:flex md:flex-col md:items-end md:gap-2">
-        <HaftalikIklimGrafigi
-          bolgeAdi={bolgeAdi}
-          iklim={iklim}
-          yukleniyor={iklimYukleniyor}
-        />
-        <BesinDongusuGrafigi toprak={toprak} sonuc={sonuc} haritaYuzenMod />
-      </div>
-
-      {/* MOBİL: Harita Sekmesi Aktifken Açılır/Kapanır Besin Döngüsü ve İklim Grafikleri */}
+      {katmanHatasi && (
+        <button type="button" onClick={() => {
+          setKatmanHatasi(false);
+          (uyduGorunumu ? uyduKatmanRef : osmKatmanRef).current?.redraw();
+        }} className={(mobildeHaritaAktif ? "" : "hidden md:block ") + "fixed bottom-32 right-3 z-[906] rounded-lg bg-amber-50 p-3 text-xs text-amber-950 shadow md:bottom-24 md:right-16"}>
+          Görüntü eksik · Tekrar dene
+        </button>
+      )}
+      {!cizimModu && (
+        <div className="pointer-events-auto fixed top-4 right-4 z-[905] hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain md:flex md:flex-col md:items-end md:gap-2 [&>section]:shrink-0">
+          <HaftalikYagis
+            iklim={iklim}
+            yukleniyor={iklimYukleniyor}
+          />
+          <BesinTakvimi toprak={toprak} sonuc={sonuc} haritaYuzenMod />
+        </div>
+      )}
+      {/* Mobil harita kartları */}
       {mobildeHaritaAktif && !cizimModu && (
-        <div className="pointer-events-none fixed right-3 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] left-3 z-[905] flex flex-col gap-1.5 md:hidden">
-          <BesinDongusuGrafigi toprak={toprak} sonuc={sonuc} haritaYuzenMod />
-          <HaftalikIklimGrafigi
-            bolgeAdi={bolgeAdi}
+        <div className="pointer-events-auto fixed right-3 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] left-3 z-[905] flex max-h-[50dvh] flex-col gap-1.5 overflow-y-auto overscroll-contain md:hidden [&>section]:shrink-0">
+          <BesinTakvimi toprak={toprak} sonuc={sonuc} haritaYuzenMod />
+          <HaftalikYagis
             iklim={iklim}
             yukleniyor={iklimYukleniyor}
             mobilMod
@@ -366,11 +274,14 @@ export function TarlaHaritasi({
         <div
           className={`${
             mobildeHaritaAktif ? 'flex' : 'hidden md:flex'
-          } gis-panel pointer-events-auto fixed top-[calc(7.25rem+env(safe-area-inset-top))] right-3 left-3 z-[920] mx-auto max-w-xl flex-col items-center justify-between gap-2.5 rounded-2xl px-4 py-3 text-center sm:flex-row sm:text-left md:top-4 md:right-auto md:left-[454px] lg:top-[72px] lg:left-[498px]`}
+          } gis-panel pointer-events-auto fixed top-[calc(6.5rem+env(safe-area-inset-top))] right-16 left-3 z-[920] mx-auto max-w-xl flex-col items-center justify-between gap-2.5 rounded-2xl px-4 py-3 text-center sm:flex-row sm:text-left md:top-4 md:right-3 md:left-[454px] lg:top-[72px] lg:left-[498px]`}
         >
-          <div className="text-xs leading-relaxed text-[#1C261D]">
-            <strong className="font-display font-bold">Tarla Sınırı Çiziliyor:</strong>{' '}
-            Haritada köşelere tek tek dokunun; bitirmek için ilk noktaya tıklayın.
+          <div aria-live="polite" className="text-xs leading-relaxed text-[#1C261D]">
+            <strong className="block">{noktaSayisi} köşe {bitebilir && ' · Yaklaşık ' + Math.round(alan).toLocaleString('tr-TR') + ' m²'}</strong>
+            {hata ? <span className="text-red-800">{hata}</span>
+              : noktaSayisi < 3 ? 'Haritaya dokunarak en az 3 köşe ekleyin.'
+              : !bitebilir ? 'Köşeleri birbirinden uzaklaştırın.'
+              : 'Köşeleri sürükleyin veya Bitir’e dokunun.'}
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {noktaSayisi > 0 && (
@@ -383,7 +294,7 @@ export function TarlaHaritasi({
                 Geri Al
               </button>
             )}
-            {noktaSayisi >= 3 && (
+            {bitebilir && (
               <button
                 type="button"
                 onClick={cizimiTamamlaButonla}
@@ -398,7 +309,7 @@ export function TarlaHaritasi({
       )}
 
       {/* MASAÜSTÜ: Harita Araç Çubuğu */}
-      <div className="pointer-events-auto fixed right-16 bottom-6 z-[900] hidden items-center gap-2 md:flex">
+      <div className="pointer-events-auto fixed right-16 bottom-6 z-[900] hidden max-w-[calc(100vw-520px)] flex-wrap justify-end items-center lg:max-w-none gap-2 md:flex">
         <button
           type="button"
           onClick={() => setUyduGorunumu((v) => !v)}
@@ -415,7 +326,7 @@ export function TarlaHaritasi({
             className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#C2591A] px-4 py-2 text-xs font-semibold whitespace-nowrap text-[#FFFFFF] shadow-sm transition-colors hover:bg-[#A64A13]"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Tarla Sınırını Çiz</span>
+            <span>{cizimDugmesiEtiketi}</span>
           </button>
         ) : (
           <button
@@ -427,7 +338,7 @@ export function TarlaHaritasi({
           </button>
         )}
 
-        {cizimVar && (
+        {cizimVar && !cizimModu && (
           <button
             type="button"
             onClick={temizle}
@@ -441,7 +352,7 @@ export function TarlaHaritasi({
 
       {/* MOBİL: Alt Harita Kontrol Düğmeleri */}
       {mobildeHaritaAktif && (
-        <div className="pointer-events-auto fixed right-3 bottom-[calc(4.35rem+env(safe-area-inset-bottom))] left-3 z-[905] flex items-center gap-1.5 md:hidden">
+        <div className="pointer-events-auto fixed right-3 bottom-[calc(4.35rem+env(safe-area-inset-bottom))] left-3 z-[905] flex flex-wrap items-center gap-1.5 md:hidden">
           <button
             type="button"
             onClick={() => setUyduGorunumu((v) => !v)}
@@ -456,10 +367,10 @@ export function TarlaHaritasi({
             <button
               type="button"
               onClick={cizimiBaslat}
-              className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#C2591A] px-3.5 text-xs font-semibold whitespace-nowrap text-[#FFFFFF] shadow-sm"
+              className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#C2591A] px-1 text-xs font-semibold text-[#FFFFFF] shadow-sm"
             >
               <Pencil className="h-4 w-4" aria-hidden="true" />
-              <span>{cizimVar ? 'Yeniden Çiz' : 'Tarla Sınırını Çiz'}</span>
+              <span>{cizimDugmesiEtiketi}</span>
             </button>
           ) : (
             <button

@@ -1,4 +1,11 @@
-import { signInWithPopup, signOut } from 'firebase/auth';
+import {
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import { environment } from '../config/environment.ts';
 import {
   LAPSEKI_URUN_KRITERLERI,
@@ -21,96 +28,151 @@ import type {
   UrunKriteriDto,
 } from '../types/tarim.ts';
 
-const YEREL_DEPOLAMA_ANAHTARI = 'atkas_lapseki_parseller_v1';
 const API_BASE = environment.apiUrl.replace(/\/$/, '');
 
-async function yetkiliBasliklar(jsonIcerik = true): Promise<HeadersInit> {
-  const basliklar: Record<string, string> = {};
-  if (jsonIcerik) {
-    basliklar['Content-Type'] = 'application/json';
+function parselAdiniBelirle(parsel: ParselDto): string {
+  return parsel.parselAdi.trim() || `${parsel.koyMahalle?.trim() || 'Lapseki'} Tarlam`;
+}
+
+export class OturumHatasi extends Error {
+  constructor(readonly durum: 401 | 403 | 'baglanti', mesaj: string) {
+    super(mesaj);
   }
-  const kullanici = auth.currentUser;
-  if (kullanici) {
-    try {
-      const token = await kullanici.getIdToken();
-      if (token) {
-        basliklar['Authorization'] = `Bearer ${token}`;
-      }
-    } catch {
-      // Token alınamazsa yetkisiz başlıkla devam et; sunucu 401 döner
+}
+
+type OturumYanitiDinleyicisi = (kullanici: User, durum: 401 | 403) => void;
+const oturumYanitiDinleyicileri = new Set<OturumYanitiDinleyicisi>();
+
+export function oturumYanitiniDinle(dinleyici: OturumYanitiDinleyicisi) {
+  oturumYanitiDinleyicileri.add(dinleyici);
+  return () => { oturumYanitiDinleyicileri.delete(dinleyici); };
+}
+
+function oturumYanitiniBildir(kullanici: User, durum: 401 | 403) {
+  if (auth.currentUser !== kullanici) return;
+  for (const dinleyici of oturumYanitiDinleyicileri) dinleyici(kullanici, durum);
+}
+
+export const tekrarGirisMesaji = 'Oturumunuz sona erdi. Lütfen tekrar giriş yapın.';
+const baglantiMesaji = 'Oturum doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.';
+
+async function idTokenAl(kullanici: User): Promise<string> {
+  try {
+    return await kullanici.getIdToken();
+  } catch (error) {
+    const kod = (error as { code?: string })?.code;
+    if (kod === 'auth/user-token-expired' || kod === 'auth/invalid-user-token' ||
+        kod === 'auth/user-disabled' || kod === 'auth/user-not-found') {
+      throw new OturumHatasi(401, tekrarGirisMesaji);
     }
+    throw new OturumHatasi('baglanti', baglantiMesaji);
   }
-  return basliklar;
+}
+
+async function yetkiliIstek(yol: string, ayarlar: RequestInit = {}): Promise<Response> {
+  const kullanici = auth.currentUser;
+  if (!kullanici) throw new OturumHatasi(401, tekrarGirisMesaji);
+
+  let token: string;
+  try {
+    token = await idTokenAl(kullanici);
+  } catch (error) {
+    if (error instanceof OturumHatasi && error.durum === 401) oturumYanitiniBildir(kullanici, 401);
+    throw error;
+  }
+
+  if (auth.currentUser !== kullanici) throw new OturumHatasi(401, tekrarGirisMesaji);
+  const headers = new Headers(ayarlar.headers);
+  headers.set('Authorization', `Bearer ${token}`);
+  if (ayarlar.body != null) headers.set('Content-Type', 'application/json');
+  const res = await fetch(`${API_BASE}${yol}`, { ...ayarlar, headers });
+
+  if (auth.currentUser !== kullanici) throw new OturumHatasi(401, tekrarGirisMesaji);
+  if (res.status === 401 || res.status === 403) {
+    oturumYanitiniBildir(kullanici, res.status);
+    const mesaj = res.status === 401 ? tekrarGirisMesaji : 'Bu işlem için yetkiniz yok.';
+    throw new OturumHatasi(res.status, mesaj);
+  }
+  return res;
 }
 
 async function hataMesajiCoz(res: Response, varsayilanMesaj: string): Promise<string> {
   try {
-    const body = (await res.json()) as { hata?: string; message?: string };
-    return body.hata || body.message || varsayilanMesaj;
+    const body = (await res.json()) as { hata?: string; message?: string; errors?: Record<string, string[]> };
+    const alanHatasi = body.errors ? Object.values(body.errors)[0]?.[0] : undefined;
+    return body.hata || body.message || alanHatasi || varsayilanMesaj;
   } catch {
     return varsayilanMesaj;
   }
 }
 
-function yereldenOku(): ParselDto[] {
+const bekleyenOturumlar = new WeakMap<User, Promise<KullaniciProfilDto>>();
+
+function oturumuDogrula(kullanici: User): Promise<KullaniciProfilDto> {
+  const bekleyen = bekleyenOturumlar.get(kullanici);
+  if (bekleyen) return bekleyen;
+
+  const istek = oturumIstegiGonder(kullanici).finally(() => bekleyenOturumlar.delete(kullanici));
+  bekleyenOturumlar.set(kullanici, istek);
+  return istek;
+}
+
+async function oturumIstegiGonder(kullanici: User): Promise<KullaniciProfilDto> {
+  const token = await idTokenAl(kullanici);
+  if (auth.currentUser !== kullanici) throw new OturumHatasi(401, tekrarGirisMesaji);
   try {
-    const raw = window.localStorage.getItem(YEREL_DEPOLAMA_ANAHTARI);
-    if (!raw) {
-      window.localStorage.setItem(
-        YEREL_DEPOLAMA_ANAHTARI,
-        JSON.stringify(ORNEK_LAPSEKI_PARSELLERI)
-      );
-      return [...ORNEK_LAPSEKI_PARSELLERI];
-    }
-    const parsed = JSON.parse(raw) as ParselDto[];
-    return Array.isArray(parsed) && parsed.length > 0
-      ? parsed
-      : [...ORNEK_LAPSEKI_PARSELLERI];
-  } catch {
-    return [...ORNEK_LAPSEKI_PARSELLERI];
+    const res = await fetch(`${API_BASE}/auth/oturum`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.status === 401) throw new OturumHatasi(401, tekrarGirisMesaji);
+    if (res.status === 403) throw new OturumHatasi(403, 'Bu hesap ATKAS’ta etkin değil.');
+    if (!res.ok) throw new OturumHatasi('baglanti', baglantiMesaji);
+    return (await res.json()) as KullaniciProfilDto;
+  } catch (error) {
+    if (error instanceof OturumHatasi) throw error;
+    throw new OturumHatasi('baglanti', baglantiMesaji);
   }
 }
 
-function yereleYaz(parseller: ParselDto[]): void {
-  try {
-    window.localStorage.setItem(YEREL_DEPOLAMA_ANAHTARI, JSON.stringify(parseller));
-  } catch {
-    // Tarayıcı depolaması kısıtlıysa sessizce devam et
+async function girisiTamamla(kullanici: User): Promise<KullaniciProfilDto | null> {
+  if (!kullanici.emailVerified) {
+    try {
+      await sendEmailVerification(kullanici);
+    } finally {
+      if (auth.currentUser === kullanici) await signOut(auth);
+    }
+    return null;
   }
+  const profil = await oturumuDogrula(kullanici);
+  if (auth.currentUser !== kullanici) throw new OturumHatasi(401, tekrarGirisMesaji);
+  return profil;
 }
 
 export const AuthService = {
-  async googleIleGirisYap(): Promise<KullaniciProfilDto> {
-    const sonuc = await signInWithPopup(auth, googleProvider);
-    const token = await sonuc.user.getIdToken(true);
-    const res = await fetch(`${API_BASE}/auth/oturum`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    if (!res.ok) {
-      const mesaj = await hataMesajiCoz(res, 'Oturum doğrulanamadı.');
-      await signOut(auth);
-      throw new Error(mesaj);
-    }
-    return (await res.json()) as KullaniciProfilDto;
+  async googleIleGirisYap(): Promise<KullaniciProfilDto | null> {
+    const { user } = await signInWithPopup(auth, googleProvider);
+    return girisiTamamla(user);
   },
 
-  async oturumProfiliniGetir(): Promise<KullaniciProfilDto | null> {
-    if (!auth.currentUser) return null;
+  async epostaIleGirisYap(eposta: string, sifre: string): Promise<KullaniciProfilDto | null> {
+    const { user } = await signInWithEmailAndPassword(auth, eposta.trim().toLowerCase(), sifre);
+    return girisiTamamla(user);
+  },
+
+  async sifreSifirlamaGonder(eposta: string): Promise<void> {
     try {
-      const headers = await yetkiliBasliklar();
-      const res = await fetch(`${API_BASE}/auth/oturum`, {
-        method: 'POST',
-        headers,
-      });
-      if (!res.ok) return null;
-      return (await res.json()) as KullaniciProfilDto;
-    } catch {
-      return null;
+      await sendPasswordResetEmail(auth, eposta.trim().toLowerCase());
+    } catch (error) {
+      if ((error as { code?: string })?.code !== 'auth/user-not-found') throw error;
     }
+  },
+
+  async oturumProfiliniGetir(kullanici: User, yeniIstek = false): Promise<KullaniciProfilDto | null> {
+    if (!kullanici.emailVerified) return null;
+    if (yeniIstek) await bekleyenOturumlar.get(kullanici)?.catch(() => undefined);
+    return oturumuDogrula(kullanici);
   },
 
   async cikisYap(): Promise<void> {
@@ -119,65 +181,37 @@ export const AuthService = {
 };
 
 export const ParselService = {
-  async listele(): Promise<ParselDto[]> {
+  async listele(oturumlu: boolean): Promise<ParselDto[]> {
     try {
-      const res = await fetch(`${API_BASE}/parseller`);
+      const res = oturumlu ? await yetkiliIstek('/parseller') : await fetch(`${API_BASE}/parseller`);
       if (!res.ok) throw new Error('Sunucu hatası');
-      const data = (await res.json()) as ParselDto[];
-      if (Array.isArray(data) && data.length > 0) {
-        yereleYaz(data);
-        return data;
-      }
-      return yereldenOku();
+      return await res.json();
     } catch {
-      return yereldenOku();
+      return [...ORNEK_LAPSEKI_PARSELLERI];
     }
   },
 
   async kaydet(parsel: ParselDto): Promise<ParselDto> {
     const hazirParsel: ParselDto = {
       ...parsel,
+      parselAdi: parselAdiniBelirle(parsel),
       koyMahalle:
         parsel.koyMahalle?.trim() ||
         enYakinBolgeyiBul(parsel.merkezEnlem, parsel.merkezBoylam),
       kayitTarihi: new Date().toISOString().slice(0, 10),
     };
 
-    try {
-      const headers = await yetkiliBasliklar();
-      const res = await fetch(`${API_BASE}/parseller`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(hazirParsel),
-      });
-      if (!res.ok) throw new Error('Kayıt hatası');
-      const kaydedilen = (await res.json()) as ParselDto;
-      const mevcut = yereldenOku();
-      yereleYaz([kaydedilen, ...mevcut.filter((p) => p.id !== kaydedilen.id)]);
-      return kaydedilen;
-    } catch {
-      const mevcut = yereldenOku();
-      const yeniId =
-        hazirParsel.id ??
-        mevcut.reduce((max, item) => Math.max(max, item.id ?? 0), 0) + 1;
-      const yerelKayit: ParselDto = { ...hazirParsel, id: yeniId, ornekMi: false };
-      yereleYaz([yerelKayit, ...mevcut.filter((p) => p.id !== yeniId)]);
-      return yerelKayit;
-    }
+    const res = await yetkiliIstek('/parseller', {
+      method: 'POST',
+      body: JSON.stringify(hazirParsel),
+    });
+    if (!res.ok) throw new Error(await hataMesajiCoz(res, 'Tarla kaydedilemedi.'));
+    return await res.json();
   },
 
   async sil(id: number): Promise<void> {
-    try {
-      const headers = await yetkiliBasliklar(false);
-      await fetch(`${API_BASE}/parseller/${id}`, {
-        method: 'DELETE',
-        headers,
-      });
-    } catch {
-      // Yerel listeden silmeye devam et
-    }
-    const mevcut = yereldenOku().filter((p) => p.id !== id);
-    yereleYaz(mevcut);
+    const res = await yetkiliIstek(`/parseller/${id}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error(await hataMesajiCoz(res, 'Tarla silinemedi.'));
   },
 };
 
@@ -215,26 +249,26 @@ export const AnalizService = {
     iklim?: IklimOzetiDto,
     kriterListesi: UrunKriteriDto[] = LAPSEKI_URUN_KRITERLERI
   ): Promise<DegerlendirmeYanitiDto> {
-    try {
-      const res = await fetch(`${API_BASE}/analiz/degerlendir`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ parsel, toprak, iklim }),
-      });
-      if (!res.ok) throw new Error('Değerlendirme servisi yanıt vermedi');
-      return (await res.json()) as DegerlendirmeYanitiDto;
-    } catch {
-      const guncelIklim =
-        iklim ?? (await IklimService.getir(parsel.merkezEnlem, parsel.merkezBoylam));
-      return urunUygunluguHesapla(parsel, toprak, guncelIklim, kriterListesi);
+    const analizParseli = { ...parsel, parselAdi: parselAdiniBelirle(parsel) };
+    const res = await fetch(`${API_BASE}/analiz/degerlendir`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ parsel: analizParseli, toprak, iklim }),
+    }).catch(() => null);
+    if (res?.ok) return (await res.json()) as DegerlendirmeYanitiDto;
+    if (res && res.status < 500) {
+      throw new Error(await hataMesajiCoz(res, 'Analiz isteği reddedildi. Tarla ve toprak bilgilerini kontrol edin.'));
     }
+
+    const guncelIklim =
+      iklim ?? (await IklimService.getir(parsel.merkezEnlem, parsel.merkezBoylam));
+    return urunUygunluguHesapla(parsel, toprak, guncelIklim, kriterListesi);
   },
 };
 
 export const ZiraatService = {
   async parselleriGetir(): Promise<ParselDto[]> {
-    const headers = await yetkiliBasliklar(false);
-    const res = await fetch(`${API_BASE}/ziraat/parseller`, { headers });
+    const res = await yetkiliIstek('/ziraat/parseller');
     if (!res.ok) {
       throw new Error(await hataMesajiCoz(res, 'Parseller yüklenemedi.'));
     }
@@ -247,10 +281,8 @@ export const ZiraatService = {
     oncelikliUrun?: string | null;
     gorusNotu: string;
   }): Promise<ParselDto> {
-    const headers = await yetkiliBasliklar();
-    const res = await fetch(`${API_BASE}/ziraat/incelemeler`, {
+    const res = await yetkiliIstek('/ziraat/incelemeler', {
       method: 'POST',
-      headers,
       body: JSON.stringify(veri),
     });
     if (!res.ok) {
@@ -261,9 +293,14 @@ export const ZiraatService = {
 };
 
 export const AdminService = {
+  async parselleriGetir(): Promise<ParselDto[]> {
+    const res = await yetkiliIstek('/admin/parseller');
+    if (!res.ok) throw new Error(await hataMesajiCoz(res, 'Parseller yüklenemedi.'));
+    return (await res.json()) as ParselDto[];
+  },
+
   async kullanicilariGetir(): Promise<KullaniciProfilDto[]> {
-    const headers = await yetkiliBasliklar(false);
-    const res = await fetch(`${API_BASE}/admin/kullanicilar`, { headers });
+    const res = await yetkiliIstek('/admin/kullanicilar');
     if (!res.ok) {
       throw new Error(await hataMesajiCoz(res, 'Kullanıcı listesi alınamadı.'));
     }
@@ -274,11 +311,10 @@ export const AdminService = {
     adSoyad: string;
     eposta: string;
     rol: KullaniciRolu;
+    sifre: string;
   }): Promise<KullaniciProfilDto> {
-    const headers = await yetkiliBasliklar();
-    const res = await fetch(`${API_BASE}/admin/kullanicilar`, {
+    const res = await yetkiliIstek('/admin/kullanicilar', {
       method: 'POST',
-      headers,
       body: JSON.stringify(veri),
     });
     if (!res.ok) {
@@ -288,10 +324,8 @@ export const AdminService = {
   },
 
   async rolGuncelle(id: string, rol: KullaniciRolu): Promise<KullaniciProfilDto> {
-    const headers = await yetkiliBasliklar();
-    const res = await fetch(`${API_BASE}/admin/kullanicilar/${encodeURIComponent(id)}/rol`, {
+    const res = await yetkiliIstek(`/admin/kullanicilar/${encodeURIComponent(id)}/rol`, {
       method: 'PUT',
-      headers,
       body: JSON.stringify({ rol }),
     });
     if (!res.ok) {
@@ -301,12 +335,10 @@ export const AdminService = {
   },
 
   async durumGuncelle(id: string, aktif: boolean): Promise<KullaniciProfilDto> {
-    const headers = await yetkiliBasliklar();
-    const res = await fetch(
-      `${API_BASE}/admin/kullanicilar/${encodeURIComponent(id)}/durum`,
+    const res = await yetkiliIstek(
+      `/admin/kullanicilar/${encodeURIComponent(id)}/durum`,
       {
         method: 'PUT',
-        headers,
         body: JSON.stringify({ aktif }),
       }
     );
@@ -324,12 +356,10 @@ export const AdminService = {
     urunAdi: string,
     guncelleme: Partial<UrunKriteriDto>
   ): Promise<UrunKriteriDto> {
-    const headers = await yetkiliBasliklar();
-    const res = await fetch(
-      `${API_BASE}/admin/urun-kriterleri/${encodeURIComponent(urunAdi)}`,
+    const res = await yetkiliIstek(
+      `/admin/urun-kriterleri/${encodeURIComponent(urunAdi)}`,
       {
         method: 'PUT',
-        headers,
         body: JSON.stringify(guncelleme),
       }
     );

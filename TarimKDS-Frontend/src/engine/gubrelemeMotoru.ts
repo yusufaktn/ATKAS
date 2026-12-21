@@ -6,19 +6,16 @@ export interface GubrelemeTavsiyesi {
   uygulama: string;
 }
 
-export interface BesinDongusuNoktasi {
+interface BesinDongusuNoktasi {
   donem: string;
-  kisaEtiket: string;
   azot: number;
   fosfor: number;
   potasyum: number;
-  odakNotu: string;
 }
 
-export interface BesinDongusuOzeti {
-  hedefUrun: string;
+interface BesinDongusuOzeti {
+  hedefUrun?: string;
   eksikVeri: boolean;
-  ozetNotu: string;
   donemler: BesinDongusuNoktasi[];
 }
 
@@ -37,8 +34,9 @@ export function besinDongusuVerisiOlustur(
         toprak.organikMaddeYuzdesi === undefined) &&
       (!toprak.toprakTeksturu || toprak.toprakTeksturu.trim() === ''));
 
-  const enUygun = sonuc?.sonuclar.find((u) => u.tasfiyeDurumu !== 'EksikVeri');
-  const hedefUrun = enUygun?.urunAdi ?? 'Genel Bahçe / Tarla';
+  const hedefUrun = sonuc?.sonuclar.find(
+    (urun) => urun.tasfiyeDurumu === 'Yuksek' || urun.tasfiyeDurumu === 'Orta'
+  )?.urunAdi;
 
   // Baz dönemsel ihtiyaç profili (0-100 ölçeği)
   let sonbahar = { n: 20, p: 58, k: 34 };
@@ -67,23 +65,15 @@ export function besinDongusuVerisiOlustur(
     yaz = { n: 52, p: 28, k: 90 };
   }
 
-  const notParcalari: string[] = [];
-
   if (!tahlilEksik) {
     if (typeof toprak.organikMaddeYuzdesi === 'number') {
       if (toprak.organikMaddeYuzdesi < 2.0) {
         sonbahar.p += 16;
         sonbahar.n += 14;
         ilkbahar.n += 10;
-        notParcalari.push(
-          `Düşük organik madde (%${toprak.organikMaddeYuzdesi.toFixed(1)}) nedeniyle sonbahar taban ve erken bahar azot desteği artırıldı`
-        );
       } else if (toprak.organikMaddeYuzdesi >= 3.0) {
         sonbahar.n -= 6;
         ilkbahar.n -= 8;
-        notParcalari.push(
-          `Zengin organik madde (%${toprak.organikMaddeYuzdesi.toFixed(1)}) azot ihtiyacını dengeliyor`
-        );
       }
     }
 
@@ -91,15 +81,9 @@ export function besinDongusuVerisiOlustur(
       if (toprak.phDegeri > 7.4) {
         sonbahar.p += 14;
         ilkbahar.p += 12;
-        notParcalari.push(
-          `Yüksek pH (${toprak.phDegeri.toFixed(1)}) fosfor bağlanmasını artırdığı için taban P ve mikro element desteği öne çıkarıldı`
-        );
       } else if (toprak.phDegeri < 6.0) {
         sonbahar.p += 12;
         cicek.k += 6;
-        notParcalari.push(
-          `Asidik pH (${toprak.phDegeri.toFixed(1)}) için sonbaharda kireç/fosfor dengelemesi planlandı`
-        );
       }
     }
 
@@ -110,61 +94,40 @@ export function besinDongusuVerisiOlustur(
       cicek.n += 12;
       yaz.n += 16;
       yaz.k += 6;
-      notParcalari.push(
-        `${cins} toprakta yıkanmayı önlemek için azot yaz dönemine bölünerek dağıtıldı`
-      );
     } else if (cins === 'Killi' || cins === 'Killi-Tınlı') {
       sonbahar.p += 8;
       sonbahar.k += 8;
       ilkbahar.n += 4;
-      notParcalari.push(
-        `${cins} yapı besini tuttuğundan taban uygulaması güçlendirildi`
-      );
     }
   }
-
-  const ozetNotu = tahlilEksik
-    ? 'Toprak tahlili girilmediği için Lapseki genel mevsimsel besin eğrisi gösterilmektedir; tahlil girince eğri tarlanıza göre uyarlanır.'
-    : notParcalari.length > 0
-      ? `${notParcalari.join('. ')}.`
-      : `pH ve organik madde dengeli olduğu için ${hedefUrun} adına standart mevsimsel NPK döngüsü önerilmektedir.`;
 
   return {
     hedefUrun,
     eksikVeri: tahlilEksik,
-    ozetNotu,
     donemler: [
       {
-        donem: 'Sonbahar (Taban)',
-        kisaEtiket: 'Sonbahar',
+        donem: 'Sonbaharda hazırlık',
         azot: sinirla(sonbahar.n),
         fosfor: sinirla(sonbahar.p),
         potasyum: sinirla(sonbahar.k),
-        odakNotu: 'Organik madde, taban fosforu ve pH dengeleme',
       },
       {
-        donem: 'Erken İlkbahar',
-        kisaEtiket: 'İlkbahar',
+        donem: 'İlkbahar başı',
         azot: sinirla(ilkbahar.n),
         fosfor: sinirla(ilkbahar.p),
         potasyum: sinirla(ilkbahar.k),
-        odakNotu: 'Uyanış, sürgün ve kök gelişimi için azot ağırlıklı destek',
       },
       {
-        donem: 'Çiçek / Tutum',
-        kisaEtiket: 'Çiçeklenme',
+        donem: 'Çiçeklenme',
         azot: sinirla(cicek.n),
         fosfor: sinirla(cicek.p),
         potasyum: sinirla(cicek.k),
-        odakNotu: 'Çiçek tutumu, kalsiyum/bor ve dengeli N-K geçişi',
       },
       {
-        donem: 'Yaz / Büyütme',
-        kisaEtiket: 'Yaz / Hasat',
+        donem: 'Yazın büyüme dönemi',
         azot: sinirla(yaz.n),
         fosfor: sinirla(yaz.p),
         potasyum: sinirla(yaz.k),
-        odakNotu: 'Meyve iriliği, renk ve şeker kalitesi için potasyum odağı',
       },
     ],
   };

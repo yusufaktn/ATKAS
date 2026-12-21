@@ -1,0 +1,21 @@
+{
+  "profiles": {
+    "Atkas": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    "AtkasTest": {
+      "commandName": "Project",
+      "applicationUrl": "http://127.0.0.1:5081",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Firebase__ProjectId": "demo-atkas",
+        "Firebase__UseAuthEmulator": "true",
+        "Auth__AdminEmail": "admin@atkas.invalid"
+      }
+    }
+  }
+}

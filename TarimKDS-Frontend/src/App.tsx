@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { KayitliTarlalarCekmecesi } from './components/harita/KayitliTarlalarCekmecesi.tsx';
 import { TarlaHaritasi } from './components/harita/TarlaHaritasi.tsx';
 import {
@@ -11,42 +11,67 @@ import {
 } from './components/layout/YuzenNavbar.tsx';
 import { AdminPaneli } from './components/paneller/AdminPaneli.tsx';
 import { GirisModal } from './components/paneller/GirisModal.tsx';
+import { PanelParselleri } from './components/paneller/PanelParselleri.tsx';
 import { ZiraatMuhendisiPaneli } from './components/paneller/ZiraatMuhendisiPaneli.tsx';
 import { RehberPaneli } from './components/rehber/RehberPaneli.tsx';
 import { useMobilKlavye } from './hooks/useMobilKlavye.ts';
 import { useOturum } from './hooks/useOturum.ts';
 import { useTarlaCalismaAlani } from './hooks/useTarlaCalismaAlani.ts';
-import type { KullaniciProfilDto, ParselDto } from './types/tarim.ts';
+import { AdminService, ZiraatService } from './services/apiServices.ts';
+import type { KullaniciRolu, ParselDto } from './types/tarim.ts';
 
 export default function App() {
-  const [aktifGorunum, setAktifGorunum] = useState<AktifGorunum>('harita');
+  const [haritaSecili, setHaritaSecili] = useState(false);
   const [aktifAdim, setAktifAdim] = useState<1 | 2 | 3>(1);
   const [mobilSekme, setMobilSekme] = useState<MobilSekme>('harita');
   const [cekmeceAcik, setCekmeceAcik] = useState(false);
+  const oncekiOturum = useRef<{ uid: string | null; rol?: KullaniciRolu }>({ uid: null });
 
   const klavyeAcik = useMobilKlavye();
-  const alan = useTarlaCalismaAlani();
-  const { yetkiliParselleriYenile } = alan;
-
-  const handleYetkiliGiris = useCallback(
-    (profil: KullaniciProfilDto) => {
-      if (profil.rol === 'ziraat_muhendisi' || profil.rol === 'admin') {
-        yetkiliParselleriYenile();
-      }
-    },
-    [yetkiliParselleriYenile]
-  );
-
   const {
+    oturum,
+    oturumUid,
     kullanici,
-    setKullanici,
     girisModalAcik,
     setGirisModalAcik,
+    oturumuTekrarDene,
     cikisYap,
-  } = useOturum(handleYetkiliGiris);
+  } = useOturum();
+
+  const rolGorunumu = kullanici?.rol === 'admin' ? 'admin'
+    : kullanici?.rol === 'ziraat_muhendisi' ? 'ziraat' : 'harita';
+  const aktifGorunum = haritaSecili ? 'harita' : rolGorunumu;
+  const oturumHazir = oturum.durum === 'acik' || oturum.durum === 'misafir';
+  const haritaGorunumAktif = oturumHazir && aktifGorunum === 'harita';
+  const alan = useTarlaCalismaAlani(haritaGorunumAktif);
+  const { cizimTemizlendi, parselListesiniTemizle, parselleriYenile, setAktifToprak, setCizimIstegiTetik } = alan;
+  const oturumlu = Boolean(kullanici);
+  const rol = kullanici?.rol;
+
+  useLayoutEffect(() => {
+    const onceki = oncekiOturum.current;
+    const ayniHesap = onceki.uid === oturumUid;
+    oncekiOturum.current = { uid: oturumUid, rol: rol ?? (ayniHesap ? onceki.rol : undefined) };
+    const yetkiliPanelDegisti = ayniHesap && rol && rol !== onceki.rol &&
+      (onceki.rol === 'admin' || onceki.rol === 'ziraat_muhendisi');
+    if (onceki.uid === null || (ayniHesap && !yetkiliPanelDegisti)) return;
+
+    cizimTemizlendi();
+    parselListesiniTemizle();
+    setAktifToprak({ tahlilYok: true });
+    setCekmeceAcik(false);
+    setCizimIstegiTetik(0);
+    setHaritaSecili(false);
+    setAktifAdim(1);
+    setMobilSekme('harita');
+  }, [oturumUid, rol, cizimTemizlendi, parselListesiniTemizle, setAktifToprak, setCizimIstegiTetik]);
+
+  useEffect(() => {
+    if (haritaGorunumAktif) void parselleriYenile(oturumlu);
+  }, [haritaGorunumAktif, kullanici?.id, oturumlu, parselleriYenile]);
 
   function handleParselSec(parsel: ParselDto, haritaOdakli = false) {
-    setAktifGorunum('harita');
+    setHaritaSecili(true);
     setAktifAdim(3);
     setMobilSekme(haritaOdakli ? 'harita' : 'sonuclar');
     alan.parselSec(parsel);
@@ -70,27 +95,44 @@ export default function App() {
   }
 
   function handleGorunumDegistir(hedef: AktifGorunum) {
-    if (
-      hedef === 'ziraat' &&
-      kullanici?.rol !== 'ziraat_muhendisi' &&
-      kullanici?.rol !== 'admin'
-    ) {
-      setGirisModalAcik(true);
-      return;
+    if (hedef !== 'harita' && hedef !== rolGorunumu) return;
+    if (hedef !== 'harita') {
+      setCekmeceAcik(false);
+      alan.setCizimIstegiTetik(0);
     }
-    if (hedef === 'admin' && kullanici?.rol !== 'admin') {
-      setGirisModalAcik(true);
-      return;
-    }
-    setAktifGorunum(hedef);
+    setHaritaSecili(hedef === 'harita');
   }
 
-  async function handleCikisYap() {
-    await cikisYap();
-    setAktifGorunum('harita');
+  if (oturum.durum === 'kontrol') {
+    return (
+      <main className="grid h-[100dvh] place-items-center bg-[#F5F6F3]" role="status">
+        Oturum kontrol ediliyor…
+      </main>
+    );
   }
 
-  const haritaGorunumAktif = aktifGorunum === 'harita';
+  if (oturum.durum === 'baglanti' || oturum.durum === 'cikisHatasi') {
+    return (
+      <main className="grid h-[100dvh] place-items-center bg-[#F5F6F3] px-4">
+        <section className="w-full max-w-md space-y-4 rounded-xl border border-[#E0E4DA] bg-white p-5" aria-labelledby="oturum-uyarisi">
+          <h1 id="oturum-uyarisi" className="font-display text-lg font-bold text-[#1C261D]">ATKAS oturumu</h1>
+          <p role="alert" className="text-sm text-[#434E45]">{oturum.mesaj}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => void (oturum.durum === 'baglanti' ? oturumuTekrarDene() : cikisYap())}
+              className="min-h-11 cursor-pointer rounded-lg bg-[#1E4620] px-4 text-sm font-semibold text-white">
+              Tekrar dene
+            </button>
+            {oturum.durum === 'baglanti' && (
+              <button type="button" onClick={() => void cikisYap()}
+                className="min-h-11 cursor-pointer rounded-lg border border-[#D4D9CE] px-4 text-sm font-semibold text-[#1C261D]">
+                Oturumu kapat
+              </button>
+            )}
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="relative h-[100dvh] w-screen overflow-hidden bg-[#F5F6F3]">
@@ -104,29 +146,32 @@ export default function App() {
         onCekmeceAc={() => setCekmeceAcik(true)}
         onGorunumDegistir={handleGorunumDegistir}
         onGirisAc={() => setGirisModalAcik(true)}
-        onCikisYap={() => void handleCikisYap()}
+        onCikisYap={() => void cikisYap()}
       />
 
-      <TarlaHaritasi
-        kayitliParseller={alan.kayitliParseller}
-        aktifPoligon={alan.aktifPoligon}
-        aktifAlanDekar={alan.aktifParsel.alanDekar}
-        bolgeAdi={alan.aktifParsel.koyMahalle || alan.seciliBolge}
-        iklim={alan.aktifIklim}
-        iklimYukleniyor={alan.iklimYukleniyor}
-        toprak={alan.aktifToprak}
-        sonuc={alan.sonuc}
-        mobildeHaritaAktif={haritaGorunumAktif && mobilSekme === 'harita'}
-        odakKonum={alan.odakKonum}
-        cizimIstegiTetik={alan.cizimIstegiTetik}
-        onCizimTamamlandi={alan.cizimTamamlandi}
-        onCizimTemizlendi={alan.cizimTemizlendi}
-        onKayitliParselTiklandi={(parsel) => handleParselSec(parsel)}
-        onMobildeDevamEt={() => {
-          setAktifAdim(2);
-          setMobilSekme('giris');
-        }}
-      />
+      {haritaGorunumAktif && (
+        <TarlaHaritasi
+          key={oturumUid ?? "misafir"}
+          kayitliParseller={alan.kayitliParseller}
+          aktifPoligon={alan.aktifPoligon}
+          aktifAlanDekar={alan.aktifParsel.alanDekar}
+          kayitliParselAcik={alan.kayitliParselAcik}
+          iklim={alan.aktifIklim}
+          iklimYukleniyor={alan.iklimYukleniyor}
+          toprak={alan.aktifToprak}
+          sonuc={alan.sonuc}
+          mobildeHaritaAktif={mobilSekme === 'harita'}
+          odakKonum={alan.odakKonum}
+          cizimIstegiTetik={alan.cizimIstegiTetik}
+          onCizimTamamlandi={alan.cizimTamamlandi}
+          onCizimTemizlendi={alan.cizimTemizlendi}
+          onKayitliParselTiklandi={(parsel) => handleParselSec(parsel)}
+          onMobildeDevamEt={() => {
+            setAktifAdim(2);
+            setMobilSekme('giris');
+          }}
+        />
+      )}
 
       {haritaGorunumAktif && (
         <RehberPaneli
@@ -139,17 +184,16 @@ export default function App() {
           cizimVarMi={Boolean(alan.aktifPoligon && alan.aktifPoligon.length >= 3)}
           sonuc={alan.sonuc}
           yukleniyor={alan.yukleniyor}
+          analizHatasi={alan.analizHatasi}
           kaydedildiMesaji={alan.kaydedildiMesaji}
-          onParselGuncelle={(guncel) => {
-            alan.setAktifParsel((prev) => ({ ...prev, ...guncel }));
-            if (guncel.koyMahalle) {
-              alan.setSeciliBolge(guncel.koyMahalle);
-            }
-            alan.setSonuc(null);
+          onParselGuncelle={alan.parselGuncelle}
+          onKendiTarlamaGec={() => {
+            alan.cizimTemizlendi();
+            handleAdimDegistir(1);
           }}
           onToprakGuncelle={(guncel) => {
             alan.setAktifToprak((prev) => ({ ...prev, ...guncel }));
-            alan.setSonuc(null);
+            alan.analiziTemizle();
           }}
           onCizimeBasla={() => {
             setMobilSekme('harita');
@@ -160,30 +204,43 @@ export default function App() {
             setMobilSekme('sonuclar');
             void alan.analizCalistir(alan.aktifParsel, alan.aktifToprak);
           }}
-          onTarlaKaydet={() => void alan.tarlaKaydet()}
+          onTarlaKaydet={() => {
+            if (!kullanici) setGirisModalAcik(true);
+            else void alan.tarlaKaydet();
+          }}
         />
       )}
 
-      {aktifGorunum === 'ziraat' &&
-        (kullanici?.rol === 'ziraat_muhendisi' || kullanici?.rol === 'admin') && (
-          <ZiraatMuhendisiPaneli
-            parseller={alan.kayitliParseller}
-            urunKriterleri={alan.urunKriterleri}
-            onParselGuncellendi={alan.parselIncelemeGuncelle}
-            onHaritadaGoster={(parsel) => handleParselSec(parsel, true)}
-          />
-        )}
+      {aktifGorunum === 'ziraat' && kullanici?.rol === 'ziraat_muhendisi' && (
+        <PanelParselleri key={`ziraat-${kullanici.id}`} listele={ZiraatService.parselleriGetir}>
+          {(parseller, guncelle) => (
+            <ZiraatMuhendisiPaneli
+              parseller={parseller}
+              urunKriterleri={alan.urunKriterleri}
+              onParselGuncellendi={(parsel) => {
+                guncelle(parsel);
+                alan.parselIncelemeGuncelle(parsel);
+              }}
+              onHaritadaGoster={(parsel) => handleParselSec(parsel, true)}
+            />
+          )}
+        </PanelParselleri>
+      )}
 
       {aktifGorunum === 'admin' && kullanici?.rol === 'admin' && (
-        <AdminPaneli
-          parseller={alan.kayitliParseller}
-          urunKriterleri={alan.urunKriterleri}
-          aktifKullaniciId={kullanici.id}
-          onKriterGuncellendi={(yeniListe) => {
-            alan.setUrunKriterleri(yeniListe);
-            alan.setSonuc(null);
-          }}
-        />
+        <PanelParselleri key={`admin-${kullanici.id}`} listele={AdminService.parselleriGetir}>
+          {(parseller) => (
+            <AdminPaneli
+              parseller={parseller}
+              urunKriterleri={alan.urunKriterleri}
+              aktifKullaniciId={kullanici.id}
+              onKriterGuncellendi={(yeniListe) => {
+                alan.setUrunKriterleri(yeniListe);
+                alan.analiziTemizle();
+              }}
+            />
+          )}
+        </PanelParselleri>
       )}
 
       {haritaGorunumAktif && !klavyeAcik && (
@@ -195,7 +252,7 @@ export default function App() {
       )}
 
       <KayitliTarlalarCekmecesi
-        acik={cekmeceAcik}
+        acik={cekmeceAcik && haritaGorunumAktif}
         parseller={alan.kayitliParseller}
         seciliParselId={alan.aktifParsel.id}
         onKapat={() => setCekmeceAcik(false)}
@@ -206,18 +263,21 @@ export default function App() {
       <GirisModal
         acik={girisModalAcik}
         kullanici={kullanici}
+        oturumMesaji={oturum.durum === 'misafir' ? oturum.mesaj : undefined}
         onKapat={() => setGirisModalAcik(false)}
-        onGirisBasarili={(profil) => {
-          setKullanici(profil);
-          if (profil.rol === 'admin') {
-            setAktifGorunum('admin');
-          } else if (profil.rol === 'ziraat_muhendisi') {
-            setAktifGorunum('ziraat');
-          }
+        onGirisBasarili={() => {
+          setHaritaSecili(false);
+          setCekmeceAcik(false);
+          alan.setCizimIstegiTetik(0);
         }}
-        onCikisYap={handleCikisYap}
+        onCikisYap={cikisYap}
         onPanelAc={handleGorunumDegistir}
       />
+      {oturum.durum === 'acik' && oturum.mesaj && (
+        <p role="status" className="pointer-events-none fixed right-4 bottom-20 z-[975] rounded-lg border border-[#B8DFB9] bg-[#ECF6EC] px-4 py-2 text-sm font-semibold text-[#1E4620] md:bottom-16">
+          {oturum.mesaj}
+        </p>
+      )}
     </main>
   );
 }
