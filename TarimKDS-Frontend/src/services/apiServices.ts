@@ -20,6 +20,7 @@ import { auth, googleProvider } from '../firebase.ts';
 import type {
   DegerlendirmeYanitiDto,
   IklimOzetiDto,
+  TahminSonucu,
   KullaniciProfilDto,
   KullaniciRolu,
   MuhendisIncelemeDurumu,
@@ -216,6 +217,13 @@ export const ParselService = {
 };
 
 export const IklimService = {
+  async tahmin(lat: number, lng: number, signal: AbortSignal): Promise<TahminSonucu> {
+    const sorgu = new URLSearchParams({ lat: String(lat), lng: String(lng) });
+    const res = await fetch(API_BASE + '/iklim/tahmin?' + sorgu, { signal, cache: 'no-store' });
+    if (!res.ok) throw new Error('Tahmin alınamadı.');
+    return res.json();
+  },
+
   async getir(enlem: number, boylam: number): Promise<IklimOzetiDto> {
     try {
       const res = await fetch(

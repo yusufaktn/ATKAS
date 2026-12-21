@@ -127,3 +127,16 @@ export interface UrunKriteriDto {
     iklimOzeti: string;
   };
 }
+
+export interface TahminSonucu {
+  durum: 'Guncel' | 'Eski' | 'Eksik' | 'Ulasilamiyor';
+  gunler: {
+    tarih: string;
+    enDusuk: number;
+    enYuksek: number;
+    yagisMm: number;
+    hamleKmh: number;
+    et0Mm: number;
+    uyarilar: string[];
+  }[];
+}

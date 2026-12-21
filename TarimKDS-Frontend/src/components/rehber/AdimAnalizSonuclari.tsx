@@ -1,3 +1,4 @@
+import { HavaUyarilari } from './HavaUyarilari.tsx';
 import { alanMetni } from '../../utils/haritaGeometri.ts';
 import {
   AlertTriangle,
@@ -325,6 +326,9 @@ export function AdimAnalizSonuclari({
               );
             })}
           </div>
+
+          <HavaUyarilari key={[parsel.merkezEnlem, parsel.merkezBoylam].join(',')}
+            lat={parsel.merkezEnlem} lng={parsel.merkezBoylam} />
 
           {/* Önerilen Gübreleme Programı */}
           <div className="space-y-2.5 pt-1">
