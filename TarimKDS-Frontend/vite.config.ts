@@ -10,6 +10,20 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'firebase-localhost',
+        apply: 'serve',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (req.headers.host !== '127.0.0.1:5173' || req.method !== 'GET' ||
+                !req.headers.accept?.includes('text/html') || !req.url?.startsWith('/')) {
+              return next();
+            }
+            res.writeHead(302, {Location: 'http://localhost:5173' + req.url});
+            res.end();
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

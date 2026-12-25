@@ -247,10 +247,15 @@ export function GirisModal({
                   void handleGiris(() => AuthService.epostaIleGirisYap(eposta, sifre));
                 }}
               >
+                <p className="text-sm text-[#58635A]">
+                  Yöneticinin açtığı hesapla giriş yapın. Google hesabınızla giriş için aşağıdaki Google düğmesini kullanın.
+                </p>
                 <label className="block space-y-1 text-sm font-semibold text-[#1C261D]">
                   <span>E-posta</span>
                   <input
                     ref={epostaAlani}
+                    name="email"
+                    placeholder="ornek@eposta.com"
                     type="email"
                     autoComplete="username"
                     required
@@ -263,6 +268,8 @@ export function GirisModal({
                   <span>Şifre</span>
                   <input
                     type="password"
+                    name="password"
+                    placeholder="ATKAS şifreniz"
                     autoComplete="current-password"
                     required
                     value={sifre}
