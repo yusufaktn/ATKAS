@@ -22,7 +22,7 @@ export function TarlaDefteri({ parselId }: { parselId: number }) {
   );
 }
 
-function SezonDefteri({ parselId, yil }: { parselId: number; yil: number }) {
+export function SezonDefteri({ parselId, yil }: { parselId: number; yil: number }) {
   const servis = useMemo(() => tarlaDefteri(parselId, yil), [parselId, yil]);
   const [ozet, setOzet] = useState<DefterOzeti>();
   const [hata, setHata] = useState('');

@@ -420,7 +420,7 @@ async function panelIstek(yol: string, body?: unknown, method = body === undefin
     headers: body === undefined ? {} : {'Content-Type':'application/json'},
     body: JSON.stringify(body),
   });
-  if (res.status === 404) throw Error('Bu panel hizmeti bağlı sunucuda bulunamadı.');
+  if (res.status === 404) throw Error(await hataMesajiCoz(res, 'Gözlem hizmeti bu sunucuda etkin değil.'));
   if (!res.ok) throw Error(await hataMesajiCoz(res, 'Panel iste?i tamamlanamadı.'));
   if (method !== 'DELETE') return res.json();
 }
@@ -434,10 +434,3 @@ export const AtkasSaglikService = {
   sil: (id: number, obs: string) => panelIstek('/atkas-saglik/'+id+'/'+encodeURIComponent(obs), undefined, 'DELETE'),
   incele: (id: number, obs: string) => panelIstek('/atkas-saglik/'+id+'/'+encodeURIComponent(obs)+'/incele', {onay:true}),
 };
-export const AtkasDefterService = {
-  oku: (id: number, yil: number) => panelIstek('/atkas-defter/'+id+'/'+yil),
-  yaz: (id: number, yil: number, data: unknown) => panelIstek('/atkas-defter/'+id+'/'+yil, data, 'PUT'),
-};
-export function merkez9(id: number, year: number, question?: string) {
-  return panelIstek('/atkas-merkez/'+id+'/'+year, question ? {ai:true,question} : {});
-}

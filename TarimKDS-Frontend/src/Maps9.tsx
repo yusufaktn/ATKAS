@@ -27,10 +27,13 @@ export function ndtext(s?:Shot){
 }
 export function Satellite({p,s,set}:{p:ParselDto;s?:Shot;set:(x?:Shot)=>void}){
  const [start,A]=useState(day(-29)),[end,B]=useState(day()),[ok,C]=useState(false),[busy,D]=useState(false),[msg,M]=useState('');
+ const mounted=useRef(false);
+ useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false}},[]);
  async function run(){
   D(true);M('');set(undefined);
   try{
    const data=await AtkasUyduService.analiz({id:p.id,sensor:'s2',start,end:new Date(Date.parse(end)+86400000).toISOString().slice(0,10),onay:true});
+   if(!mounted.current)return;
    const rows=data.rows.filter((x:any)=>Number.isFinite(x.values.NDVI)),r=rows[0],b=rows[1];
    if(!r)throw Error('Yeterli açık görüntü bulunamadı. Tarih aralığını genişletin.');
    const img=data.map9===true&&data.imageDate===r.date&&data.image?.startsWith('data:image/png;base64,')?data.image:'';

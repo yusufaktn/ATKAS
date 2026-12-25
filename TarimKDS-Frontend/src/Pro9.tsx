@@ -1,8 +1,9 @@
 import {useState,useEffect,useRef} from 'react';
 import {LayoutDashboard,CalendarDays,CloudSun,Satellite,Droplets,History,ChartColumn,FileDown,MessageCircle,Map,ClipboardList,BookOpen,Leaf,ArrowUpRight,X} from 'lucide-react';
 import type {ParselDto,DegerlendirmeYanitiDto} from './types/tarim.ts';
-import {settle9} from './AtkasEkonomiPaneli.tsx';
-import {merkez9,AtkasDefterService} from './services/apiServices.ts';
+import {panelOzeti} from './services/panelOzeti.ts';
+import {tarlaDefteri} from './services/apiServices.ts';
+import type {Task} from './logic9.ts';
 import {day,yearNow,tl,nfmt,tr,rotation,alerts,bookText,err,type Book,type Snapshot,type Shot,type Weather} from './logic9.ts';
 import {Satellite as Sat,ndtext,ring} from './Maps9.tsx';
 import {Water,WeatherBox,forecast} from './Water9.tsx';
@@ -22,19 +23,27 @@ function intent(q:string){
 export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,logout,open}:Props){
  const [tab,setTab]=useState(0),[year,Y]=useState(initYear??yearNow()),[water,Share]=useState(''),[d,Data]=useState<Snapshot>(),[loadError,LE]=useState(''),[working,Work]=useState(false),[note,Note]=useState(''),[version,V]=useState(0);
  const [w,W]=useState<Weather>(),[metError,ME]=useState(''),[allow,Allow]=useState(false),[refresh,Refresh]=useState(0),[shot,S]=useState<Shot>();
- const [chat,Chat]=useState(false),[q,Q]=useState(''),[ai,AI]=useState(false),[answer,Answer]=useState(''),[asking,Ask]=useState(false);
+ const [chat,Chat]=useState(false),[q,Q]=useState(''),[answer,Answer]=useState(''),[asking,Ask]=useState(false);
  const [rows,Rows]=useState<Scenario[]>(()=>['Buğday','Arpa'].map(name=>({name,y:'',p:'',c:''})));
  const id=p.id,owns=typeof id==='number'&&fields.some(x=>x.id===id),area=Number(p.alanDekar)||0;
+ useEffect(()=>{S(undefined);W(undefined);Allow(false);Share('');Note('')},[id]);
  const ready=owns&&ring(p).length>=3;
  const root=useRef<HTMLDivElement>(null);
  const go=(t:number)=>{setTab(t);Note('');root.current?.scrollTo(0,0)};
  useEffect(()=>{
   if((p.ornekMi || (!id&&!ring(p).length)) && fields.length && !busy)choose(fields[0])
  },[id,fields,busy,p.ornekMi]);
+ const planlar=useRef(new globalThis.Map<string,Task[]>());
+ const ids=fields.map(f=>f.id).filter((n):n is number=>n!=null).join(',');
  useEffect(()=>{
-  if(!owns)return;let active=true;Data(undefined);LE('');Answer('');
-  settle9(id!,year).then(()=>merkez9(id!,year)).then(v=>{if(active)Data(v)}).catch(e=>{if(active)LE(err(e))});return()=>{active=false}
- },[id,year,version,owns]);
+  Data(undefined);LE('');Answer('');
+  if(!owns || !id)return;
+  const ctrl=new AbortController();
+  panelOzeti(id,year,ids.split(',').map(Number),planlar.current,ctrl.signal,(n,y,signal)=>tarlaDefteri(n,y).listele(signal))
+    .then(v=>{if(!ctrl.signal.aborted)Data(v)})
+    .catch(e=>{if(!ctrl.signal.aborted)LE(err(e))});
+  return ()=>ctrl.abort();
+ },[id,year,version,owns,ids]);
  useEffect(()=>{
   if(!ready||!allow){W(undefined);ME('');return}
   let active=true,ctrl:AbortController|undefined;
@@ -53,9 +62,15 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  const save=async(b:Book)=>{
  if(working||!owns||!d)return false;
  Work(true);Note('');
- try{const updated:Book=await AtkasDefterService.yaz(id!,year,b);
- if(updated.rev!==b.rev+1||JSON.stringify(updated.plan9?.map(x=>x.id))!==JSON.stringify(b.plan9?.map(x=>x.id)))throw Error('Kayıt onayı eksik. Yenileyin.');
- Data(await merkez9(id!,year));Answer('');Note('Kaydedildi.');return true}
+ try{
+   const yeni=b.kayitlar.find(k=>!d.book.kayitlar.some(r=>r.id===k.id));
+   if(yeni){
+     const {tarih,tur,kategori,miktar,birim,fiyat,not}=yeni;
+     await tarlaDefteri(id!,year).ekle({tarih,tur,kategori,miktar,birim,birimFiyati:fiyat,not});
+     Note('Gider deftere kaydedildi.');
+   }else Note('Takvim bu panel açık olduğu sürece korunur.');
+   planlar.current.set(id+'/'+year,b.plan9??[]);
+   V(x=>x+1);Answer('');return true}
  catch(e){Note(err(e)+' Önce kayıtları yenileyin.');return false}
  finally{Work(false)}
  };
@@ -63,7 +78,6 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  const ask=async(question:string)=>{
  if(!d||!curr||!question.trim()||asking)return;Ask(true);Q(question);Answer('');
  let topic=intent(question),mode='Kayıtlardan';
- if(ai)try{const result=await merkez9(id!,year,question);if(result.topic&&result.topic!=='bilinmiyor'){topic=result.topic;mode='Gemini ile eşleşti • Kayıtlardan'}else mode='Yerel eşleşme'}catch{mode='Gemini bağlantısı yok • Yerel eşleşme'}
  const replies:Record<string,string>={
  hesap:bookText(curr),onceki:(year-1)+' • '+bookText(d.past[1]),gubre:'Gübre olarak kaydedilen gider '+tl(curr.fert)+'. Eksik kayıtları defterden kontrol edin.',
  hasat:curr.kg==null?'Defterde hasat miktarı yok.':nfmt(curr.kg)+' kg'+(area>0?' • '+nfmt(curr.kg/area)+' kg/dönüm':''),
@@ -105,7 +119,7 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  <nav aria-label="Üretim araçları">{tabs.map((x,i)=>{const Icon=icons[i];return <button key={x} aria-pressed={i===tab} disabled={working} onClick={()=>go(i)}><Icon size={18}/>{x}</button>})}</nav>
  <div className="a9line"><h2>{p.parselAdi} · {nfmt(area)} dönüm</h2><button disabled={working} onClick={()=>{V(x=>x+1);Note('')}}>Kayıtları yenile</button></div>
  {note&&<p role="status" className="a9warn">{note}</p>}
- {loadError?<p className="a9warn">{loadError}</p>:!d?<p role="status">Defterler okunuyor…</p>:null}
+ {[0,4,5,7].includes(tab)&&(loadError?<p className="a9warn">{loadError}</p>:!d?<p role="status">Defterler okunuyor…</p>:null)}
  {tab===0&&<>
  <div className="a9cards">{metric('Tüm tarlalar · '+year,d?.all.count?tl(d.all.gider):'—','Kayıtlı gider')}{metric('Seçili tarla',curr?.count?tl(curr.net):'—',curr?.closed?'Kapalı sezon farkı':'Gelir − gider')}{metric('Açık işler',d?String(todo.length):'—',d?'Tüm tarlalarda '+d.all.open+' iş':'Defter yükleniyor')}{metric('Son görüntü',shot?tr(shot.date):'—','Bu oturum • Sentinel-2')}</div>
  <div className="a9split"><section><div className="a9line"><h2>Bugün ve önümüzdeki hafta</h2><CloudSun size={28}/></div>
@@ -116,16 +130,17 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  </>}
  {(tab===1||tab===3)&&met}
  {tab===1&&(weather?<WeatherBox w={weather}/>:<section>Tahmin yüklendiğinde uyarılar burada görünür. Veri yokluğu risk olmadığı anlamına gelmez.</section>)}
- {tab===2&&<Sat p={p} s={shot} set={S}/>}
- {d&&<div hidden={tab!==3}><Water key={year} share={Share} p={p} w={weather} crop={crop}/></div>}
+ {tab===2&&<Sat key={id} p={p} s={shot} set={S}/>}
+ <div hidden={tab!==3}><Water key={year} share={Share} p={p} w={weather} crop={crop}/></div>
  {tab===4&&d&&<Past rows={d.past} area={area}/>}
+ {tab===5&&<p>İş planı panelden ayrılınca silinir. Deftere işlenen giderler kalıcıdır.</p>}
  {tab===5&&book&&<Plans key={year} busy={working} b={book} year={year} crop={crop} save={save}/>}
  {tab===6&&(r.sonuclar.length>=2&&!busy?<Compare rows={rows} set={Rows} list={r.sonuclar} area={area}/>:<section>Ürün listesi hazır değil. Arazi ve ürün bilgilerini kontrol edin.</section>)}
  {tab===7&&<section><h2>Tarla raporu · {year}</h2><p>Parsel krokisi, toprak ve ürün bilgileri, son beş sezon, uyarılar, takvim ve varsa kayıtlı uzman notu.</p><p>{shot?.image?'Renkli uydu görüntüsü hazır.':'Görüntü eklemek için önce Yeşillik haritasını sorgulayın.'} {water?'Sulama hesabı eklenecek. ':''}{weather?'Hava tahmini hazır.':'Hava verisi eklenmeyecek.'}</p><p>Sezon seçimi defter ve takvimi değiştirir. Toprak, uydu ve hava bölümleri kendi gözlem tarihlerini kullanır.</p><button disabled={!d||busy||working} className="primary" onClick={()=>void pdf()}>PDF indir <FileDown size={17}/></button></section>}
  {tab!==0&&<section>{list}</section>}
  {chat?<aside aria-label="ATKAS asistanı"><div className="a9line"><h2>ATKAS asistanı</h2><button aria-label="Kapat" onClick={()=>Chat(false)}><X size={19}/></button></div><p>{p.parselAdi} · {year}</p><div className="a9chips">{examples.map(x=><button key={x} disabled={!d||asking} onClick={()=>void ask(x)}>{x}</button>)}</div><p role="status" style={{whiteSpace:'pre-line'}}>{asking?'Soru işleniyor…':answer}</p>
  <form onSubmit={e=>{e.preventDefault();void ask(q)}}><label>Sorunuzu yazın<input value={q} maxLength={350} onChange={e=>Q(e.target.value)}/></label>
- <label><input type="checkbox" checked={ai} onChange={e=>AI(e.target.checked)}/> Yalnız soru metnini konu tespiti için Gemini’ye gönder. Kişisel bilgi yazmayın.</label><button disabled={!q.trim()||asking||!d} className="primary">Sor</button></form></aside>:<button className="a9float primary" onClick={()=>Chat(true)}><MessageCircle size={19}/> Asistana sor</button>}
+ <button disabled={!q.trim()||asking||!d} className="primary">Sor</button></form></aside>:<button className="a9float primary" onClick={()=>Chat(true)}><MessageCircle size={19}/> Asistana sor</button>}
  </>}
  </main></div>
 }
