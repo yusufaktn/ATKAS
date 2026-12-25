@@ -163,5 +163,5 @@
   font: bold 12px system-ui;
   box-shadow: 0 1px 5px #0006;
 }
-.tarla-ciziliyor { cursor: crosshair !important; }
-.tarla-ciziliyor path.leaflet-interactive { pointer-events: none; }
+.leaflet-container[data-cizim] { cursor: crosshair !important; }
+.leaflet-container[data-cizim] path.leaflet-interactive { pointer-events: none; }

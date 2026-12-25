@@ -236,7 +236,8 @@ export function TarlaHaritasi({
     <div className="relative h-full w-full">
       <div
         ref={haritaKapsayiciRef}
-        className={cizimModu ? "isolate h-full w-full tarla-ciziliyor" : "isolate h-full w-full"}
+        className="isolate h-full w-full"
+        data-cizim={cizimModu || undefined}
         aria-label="Lapseki tarla sınırı çizim haritası"
       />
 
