@@ -23,6 +23,8 @@ public sealed class AnalizManager(IUrunKriteriRepository kriterRepository, Iklim
         var hata = TarimDogrulama.Toprak(istek.Toprak);
         if (hata is not null) throw new IsKuraliException(IsKuraliHatasi.GecersizIstek, hata);
         var veri = istek.Iklim ?? await iklim.Getir(istek.Parsel.MerkezEnlem, istek.Parsel.MerkezBoylam);
-        return Uygunluk.Hesapla(istek.Toprak, veri, await kriterRepository.Listele());
+        var kriterler = await kriterRepository.Listele();
+        return Uygunluk.Hesapla(istek.Toprak, veri,
+            kriterler.Where(k => Uygunluk.AraziyeUyar(istek.Toprak, k)));
     }
 }

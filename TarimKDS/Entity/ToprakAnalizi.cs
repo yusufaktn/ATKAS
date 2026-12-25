@@ -26,6 +26,10 @@ namespace Entity
         public string? EcYontemi { get; set; }
         public string? EkiliUrun { get; set; }
         public int? EkiliYil { get; set; }
+        [MaxLength(10)]
+        public string? AraziKullanimi { get; set; }
+        [MaxLength(7)]
+        public string? EkimDonemi { get; set; }
         public bool? Sulanabilir { get; set; }
         [MaxLength(100)]
         public string? OncekiUrun { get; set; }

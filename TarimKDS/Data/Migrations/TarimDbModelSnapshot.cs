@@ -30,18 +30,45 @@ namespace Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Birim").IsRequired().HasColumnType("text");
-                    b.Property<decimal?>("BirimFiyati").HasPrecision(11, 2).HasColumnType("numeric(11,2)");
-                    b.Property<DateTime>("CreatedDate").HasColumnType("timestamp with time zone");
-                    b.Property<string>("Kategori").IsRequired().HasColumnType("text");
-                    b.Property<decimal>("Miktar").HasPrecision(12, 3).HasColumnType("numeric(12,3)");
-                    b.Property<string>("Not").HasColumnType("text");
-                    b.Property<int>("ParselId").HasColumnType("integer");
-                    b.Property<DateOnly>("Tarih").HasColumnType("date");
-                    b.Property<string>("Tur").IsRequired().HasColumnType("text");
-                    b.Property<DateTime>("UpdateDate").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Birim")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal?>("BirimFiyati")
+                        .HasPrecision(11, 2)
+                        .HasColumnType("numeric(11,2)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Kategori")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Miktar")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<string>("Not")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ParselId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("Tarih")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Tur")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdateDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
+
                     b.HasIndex("ParselId", "Tarih");
+
                     b.ToTable("DefterKayitlari");
                 });
 
@@ -220,8 +247,28 @@ namespace Data.Migrations
                     b.Property<DateTime?>("AnalizTarihi")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("AraziKullanimi")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<double?>("EcDegeri")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("EcYontemi")
+                        .HasColumnType("text");
+
+                    b.Property<string>("EkiliUrun")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("EkiliYil")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EkimDonemi")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)");
 
                     b.Property<double?>("KirecYuzdesi")
                         .HasColumnType("double precision");
@@ -229,6 +276,10 @@ namespace Data.Migrations
                     b.Property<string>("Notlar")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<string>("OncekiUrun")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<double?>("OrganikMaddeYuzdesi")
                         .HasColumnType("double precision");
@@ -238,17 +289,6 @@ namespace Data.Migrations
 
                     b.Property<double?>("PhDegeri")
                         .HasColumnType("double precision");
-
-                    b.Property<double?>("EcDegeri")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("EcYontemi").HasColumnType("text");
-                    b.Property<string>("EkiliUrun").HasColumnType("text");
-                    b.Property<int?>("EkiliYil").HasColumnType("integer");
-
-                    b.Property<string>("OncekiUrun")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
 
                     b.Property<bool?>("Sulanabilir")
                         .HasColumnType("boolean");

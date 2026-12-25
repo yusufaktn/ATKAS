@@ -23,6 +23,11 @@ internal static class TarimDogrulama
             return "EC ölçüm yöntemi geçersiz.";
         if (toprak.EkiliUrun?.Length > 100 || toprak.EkiliYil is < 1000 or > 9999)
             return "Ekili ürün veya yıl geçersiz.";
+        if (toprak.AraziKullanimi is not (null or "tarla" or "bahce" or "nadas" or "diger"))
+            return "Arazi kullanımını kontrol edin.";
+        if (toprak.EkimDonemi != null && !DateOnly.TryParseExact(toprak.EkimDonemi + "-01", "yyyy-MM-dd",
+            System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _))
+            return "Ekim dönemini kontrol edin.";
         if (toprak.OncekiUrun?.Length > 100) return "Önceki ürün en fazla 100 karakter olabilir.";
         if (toprak.PhDegeri is double ph && !(ph >= 0 && ph <= 14))
             return "Toprak pH değeri 0 ile 14 arasında olmalıdır.";

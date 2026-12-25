@@ -6,6 +6,21 @@ namespace Business.Tests;
 
 public class ToprakTestleri
 {
+    [Fact]
+    public void TarlaVeSulamaKisitlariBahcePuanindanOnceUygulanir()
+    {
+        var t = new Toprak(7, 3, "Tınlı", Sulanabilir: true, AraziKullanimi: "tarla");
+        Assert.False(Uygunluk.AraziyeUyar(t, Seftali));
+        Assert.False(Uygunluk.AraziyeUyar(t with { AraziKullanimi = null, OncekiUrun = "Arpa" }, Seftali));
+        Assert.False(Uygunluk.AraziyeUyar(t with { AraziKullanimi = "bahce", Sulanabilir = false }, Seftali));
+        Assert.True(Uygunluk.AraziyeUyar(t with { AraziKullanimi = "bahce" }, Seftali));
+        var parsel = new Parsel();
+        var kosullar = t with { EkimDonemi = "2027-04", Sulanabilir = false, OncekiUrun = "Arpa" };
+        var dto = new ParselDto(null, "Deneme", null, 40, 26, "[]", null, kosullar);
+        Business.Mapping.ParselEsleme.Uygula(dto, parsel, null);
+        Assert.Equal(kosullar, Business.Mapping.ParselEsleme.Olustur(parsel).Toprak);
+    }
+
     private static readonly UrunKriteri Seftali = new()
     {
         UrunAdi = "Şeftali", Kategori = "Meyve Bahçesi",

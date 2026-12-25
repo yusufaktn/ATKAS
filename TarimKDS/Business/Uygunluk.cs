@@ -5,6 +5,22 @@ namespace Business;
 
 public static class Uygunluk
 {
+    // Puan, sulama veya arazi kullanımına aykırı bir ürünü yeniden listeye sokmamalı.
+    public static bool AraziyeUyar(Toprak t, UrunKriteri k)
+    {
+        if (t.AraziKullanimi == "diger") return false;
+        var agac = k.Kategori is "Meyve Bahçesi" or "Bağ" ||
+            k.UrunAdi is "Şeftali" or "Kiraz" or "Üzüm" or "Nektarin" or "Elma" or "Erik" or "Ayva" or "Ceviz" or "Zeytin" or "Trabzon hurması";
+        if (t.Sulanabilir != true && (agac || k.UrunAdi is "Domates" or "Biber" or "Fasulye" or "Karpuz" or "Kavun" or "Mısır (silajlık)"))
+            return false;
+        if (t.AraziKullanimi is "tarla" or "nadas") return !agac;
+        if (t.AraziKullanimi == "bahce") return agac;
+        var son = (string.IsNullOrWhiteSpace(t.EkiliUrun) ? t.OncekiUrun : t.EkiliUrun)?.Trim();
+        if (agac && son?.ToLower(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) is "buğday" or "arpa")
+            return false;
+        return true;
+    }
+
     private const string Uyari = "Toprak tahlil bilgileri eksik olduğu için kesin ürün önerisi üretilmemektedir. Sadece bölgesel iklim koşulları verilir; kesin sonuç için laboratuvar analizi önerilir.";
 
     public static AnalizSonucu Hesapla(Toprak toprak, Iklim iklim, IEnumerable<UrunKriteri> kriterler)

@@ -10,7 +10,8 @@ public static class ParselEsleme
         var t = p.ToprakAnalizleri.OrderByDescending(x => x.Id).FirstOrDefault();
         return new(p.Id, p.ParselAdi, p.KoyMahalle, p.MerkezEnlem, p.MerkezBoylam, p.PoligonKoordidantJson,
             p.AlanDekar, t is null ? null : new(t.PhDegeri, t.OrganikMaddeYuzdesi, t.ToprakTeksturu, t.TahlilYok,
-                t.EcDegeri, t.Sulanabilir, t.OncekiUrun, t.EcYontemi, t.EkiliUrun, t.EkiliYil),
+                t.EcDegeri, t.Sulanabilir, t.OncekiUrun, t.EcYontemi, t.EkiliUrun, t.EkiliYil,
+                t.AraziKullanimi, t.EkimDonemi),
             p.OrnekMi, DateOnly.FromDateTime(p.CreatedDate), p.SahipEposta, IncelemeDto(p.MuhendisIncelemesi));
     }
 
@@ -38,6 +39,8 @@ public static class ParselEsleme
             analiz.EcYontemi = toprak.TahlilYok ? null : toprak.EcYontemi;
             analiz.EkiliUrun = toprak.EkiliUrun?.Trim();
             analiz.EkiliYil = toprak.EkiliYil;
+            analiz.AraziKullanimi = toprak.AraziKullanimi;
+            analiz.EkimDonemi = toprak.EkimDonemi;
             analiz.Sulanabilir = toprak.Sulanabilir;
             analiz.OncekiUrun = toprak.OncekiUrun?.Trim();
             analiz.TahlilYok = toprak.TahlilYok;
