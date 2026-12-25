@@ -1,3 +1,4 @@
+import { AylikIklimGrafigi } from '../ortak/AylikIklimGrafigi.tsx';
 import { ilkHesaplanan, onInceleme, puanVar } from '../../engine/onInceleme.ts';
 import { alanMetni } from '../../utils/haritaGeometri.ts';
 import {
@@ -216,7 +217,8 @@ export function AdimAnalizSonuclari({
             </div>
           )}
 
-          {/* İklim Özet Şeridi */}
+          <AylikIklimGrafigi iklim={sonuc.iklim} konum={parsel.parselAdi || parsel.koyMahalle || 'Seçili parsel'} />
+          {!sonuc.iklim.aylikOrtalamalar && (
           <div className="grid grid-cols-3 divide-x divide-[#ECEFE9] rounded-xl border border-[#E0E4DA] bg-[#FFFFFF]">
             <div className="p-3">
               <p className="text-[11px] font-medium text-[#58635A]">Ort. Sıcaklık</p>
@@ -231,12 +233,12 @@ export function AdimAnalizSonuclari({
               </p>
             </div>
             <div className="p-3">
-              <p className="text-[11px] font-medium text-[#58635A]">Don Riski</p>
+              <p className="text-[11px] font-medium text-[#58635A]">Mart–nisan don riski</p>
               <p className="font-display mt-0.5 text-base font-bold text-[#1C261D]">
                 {sonuc.iklim.donRiski || 'Düşük'}
               </p>
             </div>
-          </div>
+          </div>)}
 
           {parsel.muhendisIncelemesi && (
             <div className="rounded-xl border border-[#B8DFB9] bg-[#FFFFFF] p-4">

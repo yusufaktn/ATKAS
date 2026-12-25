@@ -1,3 +1,4 @@
+import { AylikIklimGrafigi } from './components/ortak/AylikIklimGrafigi.tsx';
 import {useState,useEffect,useRef} from 'react';
 import {LayoutDashboard,CalendarDays,CloudSun,Satellite,Droplets,History,ChartColumn,FileDown,MessageCircle,Map,ClipboardList,BookOpen,Leaf,ArrowUpRight,X} from 'lucide-react';
 import type {ParselDto,DegerlendirmeYanitiDto} from './types/tarim.ts';
@@ -122,6 +123,8 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  {[0,4,5,7].includes(tab)&&(loadError?<p className="a9warn">{loadError}</p>:!d?<p role="status">Defterler okunuyor…</p>:null)}
  {tab===0&&<>
  <div className="a9cards">{metric('Tüm tarlalar · '+year,d?.all.count?tl(d.all.gider):'—','Kayıtlı gider')}{metric('Seçili tarla',curr?.count?tl(curr.net):'—',curr?.closed?'Kapalı sezon farkı':'Gelir − gider')}{metric('Açık işler',d?String(todo.length):'—',d?'Tüm tarlalarda '+d.all.open+' iş':'Defter yükleniyor')}{metric('Son görüntü',shot?tr(shot.date):'—','Bu oturum • Sentinel-2')}</div>
+ {busy ? <div role="status">Parsel iklimi yükleniyor…</div> :
+   <AylikIklimGrafigi key={id} iklim={r.iklim} konum={p.parselAdi || p.koyMahalle || 'Seçili parsel'} />}
  <div className="a9split"><section><div className="a9line"><h2>Bugün ve önümüzdeki hafta</h2><CloudSun size={28}/></div>
  {weather?<><h3>{weather.temp==null?'':nfmt(weather.temp)+' °C · '}{risks.length} uyarılı gün / dönem</h3><p>{risks[0]||'Uygulama eşikleri aşılmadı.'}</p><p>Open-Meteo · {new Date(weather.at).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul'})}</p></>:<p>Don, yağış, sıcaklık, dolu ve rüzgâr kontrolleri için hava verisini açın.</p>}{met}<button onClick={()=>go(1)}>Haftaya bak <ArrowUpRight size={16}/></button></section>
  <section><h2>Sıradaki işler</h2>{todo.length?todo.slice(0,3).map(t=><p className="a9line" key={t.id}><b>{t.title}</b>{tr(t.date)}</p>):<p>{d?'Açık iş bulunmuyor. '+(crop||'Ürününüz')+' için takvimi oluşturabilirsiniz.':'Kayıtlar bekleniyor.'}</p>}<button onClick={()=>go(5)}>Takvimi aç →</button></section></div>

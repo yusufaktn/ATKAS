@@ -89,6 +89,9 @@ export default function App() {
   function handleAdimDegistir(adim: 1 | 2 | 3) {
     setAktifAdim(adim);
     setMobilSekme(adim === 3 ? 'sonuclar' : 'giris');
+    if (adim === 3 && alan.aktifPoligon && !alan.sonuc && !alan.yukleniyor) {
+      void alan.analizCalistir(alan.aktifParsel, alan.aktifToprak);
+    }
   }
 
   function handleMobilSekmeDegistir(sekme: MobilSekme) {

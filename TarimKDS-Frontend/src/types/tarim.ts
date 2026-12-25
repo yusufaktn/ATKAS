@@ -91,7 +91,15 @@ export interface TahminSonucu {
   }[];
 }
 
+export interface AylikIklim {
+  ay: number;
+  yagisMm: number;
+  sicaklik: number;
+  donluGun: number;
+}
+
 export interface IklimOzetiDto {
+  aylikOrtalamalar?: AylikIklim[] | null;
   yillikOrtalamaSicaklik: number;
   minimumSicaklikOrtalamasi: number;
   yillikToplamYagisMm: number;

@@ -41,16 +41,26 @@ public class IklimServisi(HttpClient http)
         if (trend.Length < 4) trend = Varsayilan.HaftalikTrend!;
 
         var gunler = await tarihsel;
-        var sicaklik = gunler.Average(g => g.Sicaklik);
-        var minimum = gunler.Average(g => g.Minimum);
-        if (sicaklik is null || minimum is null) return Varsayilan with { HaftalikTrend = trend };
+        // Eksik günleri sıfır yağış veya donsuz gün olarak sayma.
+        var baslangic = new DateOnly(2021, 1, 1);
+        var bitis = new DateOnly(2026, 1, 1);
+        if (gunler.Length != bitis.DayNumber - baslangic.DayNumber ||
+            gunler.Where((g, i) => g.Tarih != baslangic.AddDays(i) ||
+                g.Sicaklik is null || g.Minimum is null || g.Yagis is null or < 0).Any())
+            return Varsayilan with { HaftalikTrend = trend };
 
-        var yil = Math.Max(1, gunler.Length / 365.25);
+        double yil = bitis.Year - baslangic.Year;
+        var aylar = gunler.GroupBy(g => g.Tarih.Month).OrderBy(g => g.Key)
+            .Select(ay => new AylikIklim(ay.Key,
+                Math.Round(ay.Sum(g => g.Yagis!.Value) / yil, 1),
+                Math.Round(ay.Average(g => g.Sicaklik!.Value), 1),
+                ay.Count(g => g.Minimum <= 0) / yil)).ToArray();
         var don = gunler.Count(g => (g.Tarih.Month is 3 or 4) && g.Minimum <= 0) / yil;
-        return new(Math.Round(sicaklik.Value, 1), Math.Round(minimum.Value, 1),
-            Math.Round(gunler.Sum(g => g.Yagis ?? 0) / yil),
+        return new(Math.Round(gunler.Average(g => g.Sicaklik!.Value), 1),
+            Math.Round(gunler.Average(g => g.Minimum!.Value), 1),
+            Math.Round(gunler.Sum(g => g.Yagis!.Value) / yil),
             don >= 6 ? "Yüksek" : don >= 2.5 ? "Orta" : "Düşük",
-            "Open-Meteo Tarihsel İklim Servisi", "2021–2025 (5 yıllık tarla konumu ortalaması)", trend);
+            "Open-Meteo Tarihsel İklim Servisi", "2021–2025 (5 yıllık tarla konumu ortalaması)", trend, aylar);
     }
 
     private async Task<Gun[]> GunleriGetir(string url)
