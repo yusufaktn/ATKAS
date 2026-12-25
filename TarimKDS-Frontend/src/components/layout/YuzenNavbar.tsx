@@ -22,6 +22,7 @@ interface YuzenNavbarProps {
   onBolgeSec: (bolge: LapsekiBolge) => void;
   onCekmeceAc: () => void;
   onGorunumDegistir: (gorunum: AktifGorunum) => void;
+  onPanel: () => void;
   onAnaSayfa: () => void;
   onGirisAc: () => void;
   onCikisYap: () => void;
@@ -48,6 +49,7 @@ export function YuzenNavbar({
   onBolgeSec,
   onCekmeceAc,
   onGorunumDegistir,
+  onPanel,
   onAnaSayfa,
   onGirisAc,
   onCikisYap,
@@ -94,6 +96,7 @@ export function YuzenNavbar({
 
           {/* Orta: Birincil Gezinme */}
           <nav className="flex w-full flex-col items-center gap-1.5">
+            {(!kullanici || kullanici.rol === 'ciftci') && <button type="button" className="rounded-lg px-2 py-2 text-xs font-bold text-green-900" onClick={onPanel}>Kontrol paneli</button>}
             <button
               type="button"
               onClick={() => onGorunumDegistir('harita')}
@@ -294,7 +297,8 @@ export function YuzenNavbar({
         {(muhendisMi || adminMi) && (
           <div className="no-scrollbar flex items-center justify-between gap-2 overflow-x-auto border-t border-[#E8EBE4] bg-[#F5F6F3] px-3 py-1.5">
             <div className="flex items-center gap-1">
-              <button
+              {(!kullanici || kullanici.rol === 'ciftci') && <button type="button" className="rounded-lg px-2 py-2 text-xs font-bold text-green-900" onClick={onPanel}>Kontrol paneli</button>}
+            <button
                 type="button"
                 onClick={() => onGorunumDegistir('harita')}
                 className={`min-h-[34px] shrink-0 cursor-pointer rounded-md px-2.5 text-xs font-semibold whitespace-nowrap ${

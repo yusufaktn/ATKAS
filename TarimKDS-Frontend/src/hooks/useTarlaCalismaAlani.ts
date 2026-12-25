@@ -253,11 +253,11 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
     [analizCalistir]
   );
 
-  const tarlaKaydet = useCallback(async () => {
+  const tarlaKaydet = useCallback(async (parsel = aktifParsel, toprak = aktifToprak) => {
     if (aktifParsel.ornekMi) return;
     const kaydedilecek: ParselDto = {
-      ...aktifParsel,
-      toprak: aktifToprak,
+      ...parsel,
+      toprak,
       ornekMi: false,
     };
 
@@ -266,7 +266,7 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
       kayit = await ParselService.kaydet(kaydedilecek);
     } catch (error) {
       setKaydedildiMesaji(error instanceof Error ? error.message : 'Tarla kaydedilemedi.');
-      return;
+      return false;
     }
     setAktifParsel(kayit);
     setKayitliParseller((prev) => [
@@ -276,6 +276,7 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
     setKaydedildiMesaji(
       'Tarlanız "Kayıtlı Tarlalarım" listesine başarıyla eklendi.'
     );
+    return true;
   }, [aktifParsel, aktifToprak]);
 
   const parselSil = useCallback(async (id: number) => {

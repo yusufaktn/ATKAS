@@ -412,3 +412,31 @@ export function tarlaDefteri(parselId: number, yil: number) {
     },
   };
 }
+
+async function panelIstek(yol: string, body?: unknown, method = body === undefined ? 'GET' : 'POST') {
+  const res = await yetkiliIstek(yol, {
+    method, cache: 'no-store',
+    headers: body === undefined ? {} : {'Content-Type':'application/json'},
+    body: JSON.stringify(body),
+  });
+  if (res.status === 404) throw Error('Bu panel hizmeti bağlı sunucuda bulunamadı.');
+  if (!res.ok) throw Error(await hataMesajiCoz(res, 'Panel iste?i tamamlanamadı.'));
+  if (method !== 'DELETE') return res.json();
+}
+
+export const AtkasUyduService = {
+  analiz: (data: unknown) => panelIstek('/atkas-uydu/analiz', data),
+};
+export const AtkasSaglikService = {
+  oku: (id: number) => panelIstek('/atkas-saglik/'+id),
+  ekle: (id: number, data: unknown) => panelIstek('/atkas-saglik/'+id, data),
+  sil: (id: number, obs: string) => panelIstek('/atkas-saglik/'+id+'/'+encodeURIComponent(obs), undefined, 'DELETE'),
+  incele: (id: number, obs: string) => panelIstek('/atkas-saglik/'+id+'/'+encodeURIComponent(obs)+'/incele', {onay:true}),
+};
+export const AtkasDefterService = {
+  oku: (id: number, yil: number) => panelIstek('/atkas-defter/'+id+'/'+yil),
+  yaz: (id: number, yil: number, data: unknown) => panelIstek('/atkas-defter/'+id+'/'+yil, data, 'PUT'),
+};
+export function merkez9(id: number, year: number, question?: string) {
+  return panelIstek('/atkas-merkez/'+id+'/'+year, question ? {ai:true,question} : {});
+}

@@ -51,6 +51,12 @@ export interface ToprakAnaliziDto {
 export type SinirDurumu = 'CizimYok' | 'Iceride' | 'Disarida' | 'Gecersiz' | 'KatmanYok';
 
 export interface ParselDto {
+  kullanim8?: 'tarla'|'bahce'|'nadas'|'diger'|'';
+  araziDurumu?: 'taslak'|'onayli';
+  sulamaDurumu?: 'var'|'yok'|'bilinmiyor';
+  ekiliUrun?: string;
+  ekiliYil?: number;
+  gecmisUrun?: string;
   id?: number;
   parselAdi: string;
   koyMahalle?: string;
@@ -111,6 +117,7 @@ export interface DegerlendirmeIstegiDto {
 }
 
 export interface DegerlendirmeYanitiDto {
+  uyduUrun?: {urun:string; yil:number; kaynak:string; tarih:string};
   iklim: IklimOzetiDto;
   sonuclar: UrunUygunlukSonucDto[];
   eksikToprakVerisi: boolean;

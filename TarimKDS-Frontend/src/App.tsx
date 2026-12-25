@@ -22,9 +22,12 @@ import type { KullaniciRolu, ParselDto } from './types/tarim.ts';
 
 import { baslangicGorunumu } from './utils/baslangicGorunumu.ts';
 
-const AnaSayfa = lazy(() => import('./components/anaSayfa/AnaSayfa.tsx'));
+const AnaSayfa = lazy(() => import('./Anasayfa.tsx').then(m => ({default:m.Anasayfa})));
+
+const TarlaPaneli = lazy(() => import('./AtkasTarlaPaneli.tsx').then(m => ({default:m.AtkasTarlaPaneli})));
 
 export default function App() {
+  const [panelAcik, setPanelAcik] = useState(true);
   const [misafirHaritada, setMisafirHaritada] = useState(false);
   const [haritaSecili, setHaritaSecili] = useState(false);
   const [aktifAdim, setAktifAdim] = useState<1 | 2 | 3>(1);
@@ -66,6 +69,7 @@ export default function App() {
     setAktifToprak({ tahlilYok: true });
     setCekmeceAcik(false);
     setCizimIstegiTetik(0);
+    setPanelAcik(true);
     setHaritaSecili(false);
     setAktifAdim(1);
     setMobilSekme('harita');
@@ -146,6 +150,7 @@ export default function App() {
       oturumMesaji={oturum.durum === 'misafir' ? oturum.mesaj : undefined}
       onKapat={() => setGirisModalAcik(false)}
       onGirisBasarili={() => {
+        setPanelAcik(true);
         setHaritaSecili(false);
         setCekmeceAcik(false);
         alan.setCizimIstegiTetik(0);
@@ -159,16 +164,44 @@ export default function App() {
     return (
       <>
         <Suspense fallback={<p role="status">Ana sayfa yükleniyor…</p>}>
-          <AnaSayfa onGiris={() => setGirisModalAcik(true)} onHarita={() => setMisafirHaritada(true)} />
+          <AnaSayfa oturumVar={oturumlu} onGiris={() => setGirisModalAcik(true)} onHarita={() => { setPanelAcik(false); setMisafirHaritada(true); }} onPanel={() => { setPanelAcik(true); setMisafirHaritada(true); }} />
         </Suspense>
         {girisPenceresi}
       </>
     );
   }
 
+  if (panelAcik && haritaGorunumAktif && (!kullanici || rol === 'ciftci')) {
+    return <Suspense fallback={<p role="status">Kontrol paneli yükleniyor…</p>}>
+      <TarlaPaneli
+        hub9={{
+          guest: !kullanici,
+          name: kullanici?.adSoyad || 'Misafir',
+          fields: alan.kayitliParseller.filter(p => kullanici && !p.ornekMi && p.sahipEposta?.toLowerCase() === kullanici.eposta.toLowerCase()),
+          choose: p => handleParselSec(p, true),
+        }}
+        parsel={alan.aktifParsel} toprak={alan.aktifToprak} iklim={alan.aktifIklim}
+        sonuc={alan.sonuc} yukleniyor={alan.yukleniyor} kayitMesaji={alan.kaydedildiMesaji}
+        uygula8={async (p,t,save) => {
+          if (save && !kullanici) { setGirisModalAcik(true); throw Error('Kayıt için giriş yapın.'); }
+          alan.parselGuncelle(p);
+          alan.setAktifToprak(t);
+          await alan.analizCalistir(p,t);
+          if (save && !await alan.tarlaKaydet(p,t)) throw Error('Tarla bilgileri kaydedilemedi.');
+        }}
+        onAnaliz={() => void alan.analizCalistir(alan.aktifParsel, alan.aktifToprak)}
+        onHarita={() => setPanelAcik(false)}
+        onKayitlar={() => { setPanelAcik(false); setCekmeceAcik(true); }}
+        onCikis={() => { if (kullanici) void cikisYap(); else setMisafirHaritada(false); }}
+      />
+      {girisPenceresi}
+    </Suspense>;
+  }
+
   return (
     <main className="relative h-[100dvh] w-screen overflow-hidden bg-[#F5F6F3]">
       <YuzenNavbar
+        onPanel={() => setPanelAcik(true)}
         seciliBolge={alan.seciliBolge}
         kayitliSayisi={alan.kayitliParseller.length}
         mobildeBolgeGoster={haritaGorunumAktif && mobilSekme === 'harita'}
@@ -239,7 +272,7 @@ export default function App() {
           }}
           onTarlaKaydet={() => {
             if (!kullanici) setGirisModalAcik(true);
-            else void alan.tarlaKaydet();
+            else void alan.tarlaKaydet().then(ok => { if (ok && rol === 'ciftci') setPanelAcik(true); });
           }}
         />
       )}
