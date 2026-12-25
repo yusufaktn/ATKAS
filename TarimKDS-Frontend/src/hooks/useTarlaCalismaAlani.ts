@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   LAPSEKI_BOLGELERI,
   LAPSEKI_URUN_KRITERLERI,
-  ORNEK_LAPSEKI_PARSELLERI,
 } from '../data/lapsekiVerileri.ts';
 import { VARSAYILAN_LAPSEKI_IKLIMI } from '../engine/uygunlukMotoru.ts';
 import {
@@ -29,27 +28,21 @@ export interface HaritaCizimSonucu {
 }
 
 export function useTarlaCalismaAlani(haritaAktif: boolean) {
-  const baslangicParsel = ORNEK_LAPSEKI_PARSELLERI[0];
-
-  const [kayitliParseller, setKayitliParseller] = useState<ParselDto[]>(
-    ORNEK_LAPSEKI_PARSELLERI
-  );
+  const merkez = LAPSEKI_BOLGELERI.find(b => b.ad === 'Umurbey') ?? LAPSEKI_BOLGELERI[0];
+  const [kayitliParseller, setKayitliParseller] = useState<ParselDto[]>([]);
   const [urunKriterleri, setUrunKriterleri] = useState<UrunKriteriDto[]>(
     LAPSEKI_URUN_KRITERLERI
   );
-  const [seciliBolge, setSeciliBolge] = useState<string>('Umurbey');
-  const [aktifParsel, setAktifParsel] = useState<ParselDto>(baslangicParsel);
-  const [aktifToprak, setAktifToprak] = useState<ToprakAnaliziDto>(
-    baslangicParsel.toprak ?? {
-      phDegeri: 6.6,
-      organikMaddeYuzdesi: 2.7,
-      toprakTeksturu: 'Tınlı',
-      tahlilYok: false,
-    }
-  );
-  const [aktifPoligon, setAktifPoligon] = useState<Array<[number, number]> | null>(
-    () => parselPoligonuCoz(baslangicParsel.poligonKoordinatJson)
-  );
+  const [seciliBolge, setSeciliBolge] = useState<string>(merkez.ad);
+  const [aktifParsel, setAktifParsel] = useState<ParselDto>({
+    parselAdi: '',
+    koyMahalle: merkez.ad,
+    merkezEnlem: merkez.enlem,
+    merkezBoylam: merkez.boylam,
+    poligonKoordinatJson: '[]',
+  });
+  const [aktifToprak, setAktifToprak] = useState<ToprakAnaliziDto>({ tahlilYok: true });
+  const [aktifPoligon, setAktifPoligon] = useState<Array<[number, number]> | null>(null);
   const [aktifIklim, setAktifIklim] = useState<IklimOzetiDto>(
     VARSAYILAN_LAPSEKI_IKLIMI
   );
@@ -93,11 +86,11 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
   const parselListeIstegi = useRef(0);
   const parselListesiniTemizle = useCallback(() => {
     parselListeIstegi.current += 1;
-    setKayitliParseller(ORNEK_LAPSEKI_PARSELLERI);
+    setKayitliParseller([]);
   }, []);
   const parselleriYenile = useCallback(async (oturumlu: boolean) => {
     const istek = ++parselListeIstegi.current;
-    setKayitliParseller(ORNEK_LAPSEKI_PARSELLERI);
+    setKayitliParseller([]);
     const liste = await ParselService.listele(oturumlu);
     if (istek === parselListeIstegi.current) setKayitliParseller(liste);
   }, []);
@@ -111,10 +104,10 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
   useEffect(() => {
     if (!haritaAktif || iklimIstegi.current > 0) return;
     void bolgeIkliminiGuncelle(
-      baslangicParsel.merkezEnlem,
-      baslangicParsel.merkezBoylam
+      merkez.enlem,
+      merkez.boylam
     );
-  }, [haritaAktif, baslangicParsel.merkezEnlem, baslangicParsel.merkezBoylam, bolgeIkliminiGuncelle]);
+  }, [haritaAktif, merkez.enlem, merkez.boylam, bolgeIkliminiGuncelle]);
 
   const analizCalistir = useCallback(
     async (parsel: ParselDto, toprak: ToprakAnaliziDto) => {

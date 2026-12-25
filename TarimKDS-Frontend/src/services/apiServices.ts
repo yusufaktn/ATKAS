@@ -9,7 +9,6 @@ import {
 import { environment } from '../config/environment.ts';
 import {
   LAPSEKI_URUN_KRITERLERI,
-  ORNEK_LAPSEKI_PARSELLERI,
   enYakinBolgeyiBul,
 } from '../data/lapsekiVerileri.ts';
 import {
@@ -199,12 +198,14 @@ export const SinirService = {
 
 export const ParselService = {
   async listele(oturumlu: boolean): Promise<ParselDto[]> {
+    if (!oturumlu) return [];
     try {
-      const res = oturumlu ? await yetkiliIstek('/parseller') : await fetch(`${API_BASE}/parseller`);
+      const res = await yetkiliIstek('/parseller');
       if (!res.ok) throw new Error('Sunucu hatası');
-      return await res.json();
+      const parseller: ParselDto[] = await res.json();
+      return parseller.filter(parsel => !parsel.ornekMi);
     } catch {
-      return [...ORNEK_LAPSEKI_PARSELLERI];
+      return [];
     }
   },
 
