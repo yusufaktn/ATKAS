@@ -42,7 +42,7 @@ function Fotograf({ terim }: { terim: string }) {
 function MakineKarti({ makine }: { makine: typeof makineler[number] }) {
   const [terim, setTerim] = useState('');
   return (
-    <article className="space-y-2 rounded-xl border border-green-900/15 bg-white p-4">
+    <article className="min-w-0 space-y-2 rounded-xl border border-green-900/15 bg-white p-4">
       <h3 className="text-lg font-bold">{makine.ad}</h3>
       <p className="text-sm text-green-800">{makine.turler}</p>
       <p>{makine.amac}</p>
@@ -64,7 +64,7 @@ export default function MakineKatalogu() {
   const [kategori, setKategori] = useState('');
   const sonuc = makineAra(sorgu, kategori);
   return (
-    <div className="space-y-3">
+    <div className="mt-5 grid gap-4 sm:grid-cols-2">
       <input className="w-full rounded-lg border p-3" type="search" aria-label="Makine ara"
         placeholder="Makine veya kullanım amacı" value={sorgu} onChange={e => setSorgu(e.target.value)} />
       <select className="w-full rounded-lg border p-3" aria-label="Makine kategorisi"
@@ -72,8 +72,10 @@ export default function MakineKatalogu() {
         <option value="">Tüm kategoriler</option>
         {kategoriler.map(ad => <option key={ad}>{ad}</option>)}
       </select>
-      <p role="status">{sonuc.length ? sonuc.length + ' makine' : 'Eşleşen makine yok.'}</p>
-      {sonuc.map(m => <MakineKarti key={m.ad} makine={m} />)}
+      <p className="sm:col-span-2" role="status">{sonuc.length ? sonuc.length + ' makine' : 'Eşleşen makine yok.'}</p>
+      <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2 lg:grid-cols-3">
+        {sonuc.map(m => <MakineKarti key={m.ad} makine={m} />)}
+      </div>
     </div>
   );
 }

@@ -39,3 +39,6 @@
 .ak7 nav {flex-wrap:wrap;justify-content:center;align-items:center;gap:8px clamp(10px,1.5vw,24px)}
 .ak7 nav button {padding:7px 14px;white-space:nowrap}
 @media(max-width:1050px){.ak7 .head{height:auto;flex-wrap:wrap;padding-block:12px;gap:12px}.ak7 nav{order:3;width:100%}}
+
+.ak7 #ak-makineler { scroll-margin-top: 120px; padding-top: 0; }
+.ak7 #ak-makineler img { max-width: 100%; }

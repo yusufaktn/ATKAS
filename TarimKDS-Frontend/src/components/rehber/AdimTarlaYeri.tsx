@@ -1,4 +1,3 @@
-import { lazy, Suspense, useState } from 'react';
 import { alanMetni } from '../../utils/haritaGeometri.ts';
 import { ArrowRight, Check, MapPin, Pencil } from 'lucide-react';
 import type { FocusEvent } from 'react';
@@ -6,7 +5,6 @@ import { LAPSEKI_BOLGELERI } from '../../data/lapsekiVerileri.ts';
 import { SinirBilgisi } from './SinirBilgisi.tsx';
 import type { ParselDto } from '../../types/tarim.ts';
 
-const MakineKatalogu = lazy(() => import('./MakineKatalogu.tsx'));
 
 interface AdimTarlaYeriProps {
   parsel: ParselDto;
@@ -27,7 +25,6 @@ export function AdimTarlaYeri({
   onDevamEt,
   onInputFocus,
 }: AdimTarlaYeriProps) {
-  const [acik, setAcik] = useState(false);
   return (
     <div className="mx-auto max-w-lg space-y-4">
       <div>
@@ -194,14 +191,6 @@ export function AdimTarlaYeri({
         <span>Devam Et: Toprak Bilgileri</span>
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </button>
-      <details onToggle={e => setAcik(e.currentTarget.open)}>
-        <summary className="cursor-pointer py-3 font-bold text-green-900">Tarım makineleri</summary>
-        {acik && (
-          <Suspense fallback={<p role="status">Yükleniyor…</p>}>
-            <MakineKatalogu />
-          </Suspense>
-        )}
-      </details>
     </div>
   );
 }
