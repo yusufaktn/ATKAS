@@ -36,6 +36,8 @@ export interface MuhendisIncelemeDto {
 }
 
 export interface ToprakAnaliziDto {
+  araziKullanimi?: 'tarla' | 'bahce' | 'nadas' | 'diger' | null;
+  ekimDonemi?: string | null;
   phDegeri?: number | null;
   organikMaddeYuzdesi?: number | null;
   toprakTeksturu?: string | null;
@@ -110,6 +112,7 @@ export interface IklimOzetiDto {
 }
 
 export interface UrunUygunlukSonucDto {
+  ekimKisiti?: boolean;
   urunAdi: string;
   kategori: string;
   tasfiyeDurumu: TasfiyeDurumu;
@@ -125,6 +128,7 @@ export interface DegerlendirmeIstegiDto {
 }
 
 export interface DegerlendirmeYanitiDto {
+  plan?: { donem: string; hedef?: string; aciklama: string; ilkAday?: string; bahce: boolean; bekle: boolean };
   uyduUrun?: {urun:string; yil:number; kaynak:string; tarih:string};
   iklim: IklimOzetiDto;
   sonuclar: UrunUygunlukSonucDto[];

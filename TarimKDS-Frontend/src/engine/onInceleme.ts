@@ -6,6 +6,10 @@ export function puanVar(sonuc: DegerlendirmeYanitiDto, urun: UrunUygunlukSonucDt
 }
 
 export function ilkHesaplanan(sonuc: DegerlendirmeYanitiDto) {
+  if (sonuc.plan) {
+    const ilk = sonuc.sonuclar[0];
+    return !sonuc.plan.bekle && ilk && ilk.urunAdi === sonuc.plan.ilkAday && puanVar(sonuc, ilk) ? ilk : null;
+  }
   return sonuc.sonuclar.find(urun => puanVar(sonuc, urun)) ?? null;
 }
 
@@ -14,7 +18,7 @@ export function onInceleme(toprak: ToprakAnaliziDto) {
   const ec = toprak.tahlilYok || toprak.ecDegeri == null ? 'ölçülmedi' : toprak.ecDegeri.toLocaleString('tr') + ' dS/m';
   const sulama = toprak.sulanabilir == null ? 'belirtilmedi' : toprak.sulanabilir ? 'var' : 'yok';
   return [
-    'Ön inceleme (puana dahil edilmez)',
+    'Tarla beyanı · ekim planı için kullanılır',
     yontem[toprak.ecYontemi ?? 'yok'] + ' ' + ec,
     'Sulama ' + sulama,
     'Ekili ürün ' + (toprak.ekiliUrun?.trim() || 'belirtilmedi') + (toprak.ekiliYil ? ' (' + toprak.ekiliYil + ')' : ''),

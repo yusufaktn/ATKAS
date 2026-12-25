@@ -1,3 +1,4 @@
+import { ekimPlani } from '../engine/ekimPlani.ts';
 import {
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -280,14 +281,14 @@ export const AnalizService = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ parsel: analizParseli, toprak, iklim }),
     }).catch(() => null);
-    if (res?.ok) return { ...(await res.json() as DegerlendirmeYanitiDto), hesapKaynak: 'Sunucu' };
+    if (res?.ok) return ekimPlani(parsel, toprak, { ...(await res.json() as DegerlendirmeYanitiDto), hesapKaynak: 'Sunucu' }, kriterListesi);
     if (res && res.status < 500) {
       throw new Error(await hataMesajiCoz(res, 'Analiz isteği reddedildi. Tarla ve toprak bilgilerini kontrol edin.'));
     }
 
     const guncelIklim =
       iklim ?? (await IklimService.getir(parsel.merkezEnlem, parsel.merkezBoylam));
-    return { ...urunUygunluguHesapla(parsel, toprak, guncelIklim, kriterListesi), hesapKaynak: 'Yerel' };
+    return ekimPlani(parsel, toprak, { ...urunUygunluguHesapla(parsel, toprak, guncelIklim, kriterListesi), hesapKaynak: 'Yerel' }, kriterListesi);
   },
 };
 

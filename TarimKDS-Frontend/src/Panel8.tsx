@@ -1,3 +1,4 @@
+import {EkimAlanlari} from './components/ortak/EkimAlanlari.tsx';
 import {useState} from 'react';
 import type {ParselDto,ToprakAnaliziDto} from './types/tarim.ts';
 import {TarlaKosullari} from './components/rehber/AtkasTarlaKosullari.tsx';
@@ -23,14 +24,19 @@ export function Kaynak8({p,t}:{p:ParselDto;t:ToprakAnaliziDto}){
 }
 export type Uygula8=(p:ParselDto,t:ToprakAnaliziDto,save:boolean)=>Promise<void>;
 export function Panel8({parsel,toprak,uygula,busy}:{parsel:ParselDto;toprak:ToprakAnaliziDto;uygula:Uygula8;busy:boolean}){
- const [p,P]=useState(parsel),[t,T]=useState<ToprakAnaliziDto>(toprak.tahlilYok?{tahlilYok:false}:{...toprak}),[msg,M]=useState(''),[wait,W]=useState(false);
+ const [p,P]=useState<ParselDto>({...parsel,
+   sulamaDurumu:toprak.sulanabilir==null?'bilinmiyor':toprak.sulanabilir?'var':'yok',
+   ekiliUrun:toprak.ekiliUrun??'', ekiliYil:toprak.ekiliYil??(toprak.ekiliUrun?new Date().getFullYear():undefined), gecmisUrun:toprak.oncekiUrun??''}),
+   [t,T]=useState<ToprakAnaliziDto>({...toprak,tahlilYok:false}),[msg,M]=useState(''),[wait,W]=useState(false);
  const reset=()=>{M('Değişiklikleri ürün listesine yansıtmak için aşağıdaki düğmeyi kullanın.')};
  const set=(v:Partial<ToprakAnaliziDto>)=>{T(x=>({...x,...v}));reset()};
  const update=(v:Partial<ParselDto>)=>{P(x=>({...x,...v}));reset()};
  const saved=typeof p.id==='number'&&!p.ornekMi;
  async function run(){
  if(wait||busy)return;
- const x={...t,tahlilYok:t.phDegeri==null&&t.ecDegeri==null&&t.organikMaddeYuzdesi==null&&!t.toprakTeksturu};
+ const x={...t,sulanabilir:p.sulamaDurumu==='var'?true:p.sulamaDurumu==='yok'?false:null,
+   ekiliUrun:p.ekiliUrun?.trim()||null,ekiliYil:p.ekiliUrun?.trim()?p.ekiliYil:null,
+   oncekiUrun:p.gecmisUrun?.trim()||null,tahlilYok:t.phDegeri==null&&t.ecDegeri==null&&t.organikMaddeYuzdesi==null&&!t.toprakTeksturu};
  if(p.ekiliUrun?.trim()&&(!p.ekiliYil||p.ekiliYil<2000||p.ekiliYil>new Date().getFullYear()+1||!Number.isInteger(p.ekiliYil))){M('Üretim yılını kontrol edin.');return}
  if((x.phDegeri!=null&&(!Number.isFinite(x.phDegeri)||x.phDegeri<0||x.phDegeri>14))||(x.ecDegeri!=null&&(!Number.isFinite(x.ecDegeri)||x.ecDegeri<0))||(x.organikMaddeYuzdesi!=null&&(!Number.isFinite(x.organikMaddeYuzdesi)||x.organikMaddeYuzdesi<0||x.organikMaddeYuzdesi>100))){M('pH 0–14, organik madde 0–100 arasında olmalı. EC negatif olamaz.');return}
  W(true);M('Bilgiler kontrol ediliyor…');
@@ -43,7 +49,7 @@ export function Panel8({parsel,toprak,uygula,busy}:{parsel:ParselDto;toprak:Topr
  <Kaynak8 p={parsel} t={toprak}/>
  <a href="#ak8-sonuc" className="inline-block rounded-lg border border-green-800 px-4 py-2 font-bold text-green-900">Yeni bilgi girmeden ürünleri gör ↓</a>
  <fieldset disabled={wait||busy} className="mt-4 min-w-0">
- <label className="mb-3 block font-semibold">Arazi şu anda nasıl kullanılıyor?<select className={inp} value={p.kullanim8||''} onChange={e=>update({kullanim8:e.target.value as ParselDto['kullanim8']})}><option value="">Belirtmek istemiyorum</option><option value="tarla">Tarla</option><option value="bahce">Meyve bahçesi / bağ</option><option value="nadas">Nadas</option><option value="diger">Tarım dışı alan</option></select></label>
+ <EkimAlanlari toprak={t} degistir={set}/>
  <div className="grid gap-4 lg:grid-cols-2"><TarlaKosullari parsel={p} onChange={update}/>
  <div className="space-y-3"><label className="block font-bold">Toprak pH değeri<input className={inp} type="number" inputMode="decimal" step="any" min="0" max="14" value={t.phDegeri??''} placeholder="Raporda yazan pH" onChange={e=>set({phDegeri:e.target.value===''?null:Number(e.target.value)})}/></label>
  <Ec8 t={t} set={set}/>

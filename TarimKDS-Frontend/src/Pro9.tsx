@@ -1,3 +1,4 @@
+import { EkimOnerisi, useEkimGozlemi } from './components/ortak/EkimOnerisi.tsx';
 import { AylikIklimGrafigi } from './components/ortak/AylikIklimGrafigi.tsx';
 import {useState,useEffect,useRef} from 'react';
 import {LayoutDashboard,CalendarDays,CloudSun,Satellite,Droplets,History,ChartColumn,FileDown,MessageCircle,Map,ClipboardList,BookOpen,Leaf,ArrowUpRight,X} from 'lucide-react';
@@ -25,9 +26,12 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  const [tab,setTab]=useState(0),[year,Y]=useState(initYear??yearNow()),[water,Share]=useState(''),[d,Data]=useState<Snapshot>(),[loadError,LE]=useState(''),[working,Work]=useState(false),[note,Note]=useState(''),[version,V]=useState(0);
  const [w,W]=useState<Weather>(),[metError,ME]=useState(''),[allow,Allow]=useState(false),[refresh,Refresh]=useState(0),[shot,S]=useState<Shot>();
  const [chat,Chat]=useState(false),[q,Q]=useState(''),[answer,Answer]=useState(''),[asking,Ask]=useState(false);
- const [rows,Rows]=useState<Scenario[]>(()=>['Buğday','Arpa'].map(name=>({name,y:'',p:'',c:''})));
+ const [rows,Rows]=useState<Scenario[]>([]);
+ const urunler=r.sonuclar.slice(0,2).map(u=>u.urunAdi).join('|');
+ useEffect(()=>{Rows(urunler?urunler.split('|').map(name=>({name,y:'',p:'',c:''})):[])},[urunler,p.id]);
  const id=p.id,owns=typeof id==='number'&&fields.some(x=>x.id===id),area=Number(p.alanDekar)||0;
  useEffect(()=>{S(undefined);W(undefined);Allow(false);Share('');Note('')},[id]);
+ const gozlem=useEkimGozlemi(p);
  const ready=owns&&ring(p).length>=3;
  const root=useRef<HTMLDivElement>(null);
  const go=(t:number)=>{setTab(t);Note('');root.current?.scrollTo(0,0)};
@@ -85,7 +89,7 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  uydu:ndtext(shot),hava:weather?(risks.join(' ')||'Seçilen hava eşikleri aşılmadı. MGM uyarılarını kontrol edin.'):'Hava ve uyarılar bölümünden veriyi açın.',
  takvim:todo.slice(0,6).map(t=>tr(t.date)+' '+t.title).join(' • ')||'Açık iş yok.',
  sulama:water||(p.sulamaDurumu==='yok'?'Sulama imkânı yok olarak kayıtlı. Su kaynağını doğrulayın.':'Sulama bölümünden tüketim ve su açığını hesaplayın. Debi, verim ve kök nemi olmadan süre önermiyorum.'),
- urun:r.sonuclar.length?'İlk incelenecek adaylar • '+r.sonuclar.slice(0,3).map(x=>x.urunAdi+' ('+x.eksikVeriUyarisi+')').join(', ')+'. Bunlar kesin ekim tavsiyesi değildir.':r.genelUyari||'Öneri yok.',
+ urun:r.plan&&!r.plan.ilkAday?r.plan.aciklama:r.sonuclar.length?'İlk incelenecek adaylar • '+r.sonuclar.slice(0,3).map(x=>x.urunAdi+' ('+x.eksikVeriUyarisi+')').join(', ')+'. Bunlar kesin ekim tavsiyesi değildir.':r.genelUyari||'Öneri yok.',
  toprak:deger8(p,p.toprak||{}).bilgi,rotasyon:rotation(d.past),belirti:'Önce ziraat mühendisine danışın. Sulama düzenini, belirtilerin dağılımını ve yaprak altlarını kaydedin. Bitki sağlığı ekranına fotoğraf ekleyin. Bu sohbet tanı veya ilaç reçetesi vermez.'};
  Answer(mode+' · '+p.parselAdi+' · '+year+'\n'+(replies[topic]||'Bu soruyu kayıtlarla yanıtlayamıyorum. Hava, toprak, hasat, ürün, takvim veya gelir gider sorun.'));Ask(false)
  };
@@ -123,6 +127,7 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  {[0,4,5,7].includes(tab)&&(loadError?<p className="a9warn">{loadError}</p>:!d?<p role="status">Defterler okunuyor…</p>:null)}
  {tab===0&&<>
  <div className="a9cards">{metric('Tüm tarlalar · '+year,d?.all.count?tl(d.all.gider):'—','Kayıtlı gider')}{metric('Seçili tarla',curr?.count?tl(curr.net):'—',curr?.closed?'Kapalı sezon farkı':'Gelir − gider')}{metric('Açık işler',d?String(todo.length):'—',d?'Tüm tarlalarda '+d.all.open+' iş':'Defter yükleniyor')}{metric('Son görüntü',shot?tr(shot.date):'—','Bu oturum • Sentinel-2')}</div>
+ {!busy && <EkimOnerisi key={id} parsel={p} sonuc={r}/>}
  {busy ? <div role="status">Parsel iklimi yükleniyor…</div> :
    <AylikIklimGrafigi key={id} iklim={r.iklim} konum={p.parselAdi || p.koyMahalle || 'Seçili parsel'} />}
  <div className="a9split"><section><div className="a9line"><h2>Bugün ve önümüzdeki hafta</h2><CloudSun size={28}/></div>
@@ -133,7 +138,7 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  </>}
  {(tab===1||tab===3)&&met}
  {tab===1&&(weather?<WeatherBox w={weather}/>:<section>Tahmin yüklendiğinde uyarılar burada görünür. Veri yokluğu risk olmadığı anlamına gelmez.</section>)}
- {tab===2&&<Sat key={id} p={p} s={shot} set={S}/>}
+ {tab===2&&<Sat key={id} p={p} s={shot} set={v=>{S(v);if(v)gozlem.ekle(v)}}/>}
  <div hidden={tab!==3}><Water key={year} share={Share} p={p} w={weather} crop={crop}/></div>
  {tab===4&&d&&<Past rows={d.past} area={area}/>}
  {tab===5&&<p>İş planı panelden ayrılınca silinir. Deftere işlenen giderler kalıcıdır.</p>}

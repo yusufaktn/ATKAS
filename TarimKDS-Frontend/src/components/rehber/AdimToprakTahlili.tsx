@@ -1,3 +1,4 @@
+import { EkimAlanlari } from '../ortak/EkimAlanlari.tsx';
 import { lazy, Suspense, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Info, Minus, Plus } from 'lucide-react';
 import type { FocusEvent } from 'react';
@@ -324,7 +325,8 @@ export function AdimToprakTahlili({
       </div>
 
       <fieldset className="space-y-3 rounded-xl border border-stone-200 p-4">
-        <legend className="font-bold">Tarla koşulları · isteğe bağlı</legend>
+        <legend className="font-bold">Tarla koşulları ve ekim planı</legend>
+        <EkimAlanlari toprak={toprak} degistir={onToprakGuncelle}/>
         <label className="block">
           EC ölçüm yöntemi
           <select disabled={toprak.tahlilYok} className="block w-full rounded-lg border p-2"
@@ -358,7 +360,7 @@ export function AdimToprakTahlili({
           Ekili ürün
           <input type="text" maxLength={100} className="block w-full rounded-lg border p-2"
             value={toprak.ekiliUrun ?? ''} onFocus={onInputFocus}
-            onChange={e => onToprakGuncelle({ ekiliUrun: e.target.value })} />
+            onChange={e => onToprakGuncelle({ ekiliUrun: e.target.value, ekiliYil: e.target.value ? toprak.ekiliYil ?? new Date().getFullYear() : null })} />
         </label>
         <label className="block">
           Ekim yılı

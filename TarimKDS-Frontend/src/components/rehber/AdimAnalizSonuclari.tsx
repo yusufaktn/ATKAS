@@ -1,3 +1,4 @@
+import { EkimOnerisi } from '../ortak/EkimOnerisi.tsx';
 import { AylikIklimGrafigi } from '../ortak/AylikIklimGrafigi.tsx';
 import { ilkHesaplanan, onInceleme, puanVar } from '../../engine/onInceleme.ts';
 import { alanMetni } from '../../utils/haritaGeometri.ts';
@@ -187,8 +188,9 @@ export function AdimAnalizSonuclari({
             {sonuc.hesapKaynak && <strong>{sonuc.hesapKaynak} hesaplama · </strong>}
             {onInceleme(toprak)}
           </p>
+          <EkimOnerisi key={parsel.id} parsel={parsel} sonuc={sonuc}/>
           {/* Odak Öneri Kartı (En Uygun Ürün) */}
-          {enUygunUrun && (
+          {!sonuc.plan && enUygunUrun && (
             <div className="rounded-xl border border-[#B8DFB9] bg-[#ECF6EC] p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -285,7 +287,7 @@ export function AdimAnalizSonuclari({
           {/* Tüm Ürün Karşılaştırmaları */}
           <div className="space-y-2.5">
             <h3 className="font-display text-sm font-bold text-[#1C261D]">
-              Ürün Uygunluk Sıralaması
+              Ekim dönemleri ve değerlendirme gerekçeleri
             </h3>
             {sonuc.sonuclar.map((urun) => {
               const rozet = durumRozetiBilgisi(urun.tasfiyeDurumu);

@@ -506,6 +506,7 @@ export async function tarlaRaporuPdfIndir(params: {
       },
       bilgiGridi,
       { text: [sonuc.hesapKaynak, onInceleme(toprak)].filter(Boolean).join(' · '), fontSize: 9 },
+      ...(sonuc.plan ? [{ text: sonuc.plan.donem + ' · ' + sonuc.plan.aciklama, fontSize: 9 }] : []),
       ...eksikVeriKutusu,
       ...muhendisKutusu,
       gubrelemeTablosu,
