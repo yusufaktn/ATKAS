@@ -13,6 +13,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.11" />
   </ItemGroup>
   <ItemGroup><Content Update="ornek-veri.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><None Update="Scripts/atkas_uydu.py" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup>
     <Content Include="../../TarimKDS-Frontend/dist/**/*" Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)"
              CopyToPublishDirectory="PreserveNewest" />
