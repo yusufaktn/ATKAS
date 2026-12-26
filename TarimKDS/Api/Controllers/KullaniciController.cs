@@ -10,6 +10,14 @@ namespace Api.Controllers;
 [Route("api")]
 public class KullaniciController(IKullaniciService servis) : ControllerBase
 {
+    [AllowAnonymous, HttpPost("auth/kayit")]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("kayit")]
+    public async Task<IActionResult> Kaydol(KayitIstegi istek)
+    {
+        await servis.Kaydol(istek);
+        return StatusCode(201);
+    }
+
     [Authorize(Policy = "Aktif")]
     [HttpPost("auth/oturum")]
     public Task<KullaniciDto> Oturum() =>

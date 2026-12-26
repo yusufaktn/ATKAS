@@ -1,14 +1,13 @@
 import {
-  AlertCircle,
-  Loader2,
-  LogIn,
   LogOut,
   ShieldCheck,
   Sprout,
   UserCheck,
   X,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import logo from '../../assets/ana-sayfa/logo.webp';
+import './hesap.css';
 import { AuthService } from '../../services/apiServices.ts';
 import type { KullaniciProfilDto, KullaniciRolu } from '../../types/tarim.ts';
 
@@ -72,64 +71,13 @@ export function GirisModal({
   onCikisYap,
   onPanelAc,
 }: GirisModalProps) {
-  const [yukleniyor, setYukleniyor] = useState(false);
-  const [hata, setHata] = useState<string | null>(null);
-  const [bilgi, setBilgi] = useState<string | null>(null);
-  const [eposta, setEposta] = useState('');
-  const [sifre, setSifre] = useState('');
-  const epostaAlani = useRef<HTMLInputElement>(null);
-
   if (!acik) return null;
-
-  function kapat() {
-    setSifre('');
-    setHata(null);
-    setBilgi(null);
-    onKapat();
-  }
-
-  async function handleGiris(girisYap: () => Promise<KullaniciProfilDto | null>) {
-    if (yukleniyor) return;
-    setYukleniyor(true);
-    setHata(null);
-    setBilgi(null);
-    try {
-      const profil = await girisYap();
-      setSifre('');
-      if (profil) {
-        onGirisBasarili();
-        kapat();
-      } else {
-        setBilgi('Doğrulama bağlantısı e-postanıza gönderildi. Bağlantıyı açıp tekrar giriş yapın.');
-      }
-    } catch (error) {
-      setHata(girisHatasiniAcikla(error));
-    } finally {
-      setYukleniyor(false);
-    }
-  }
-
-  async function handleSifreSifirla() {
-    if (yukleniyor || !epostaAlani.current?.reportValidity()) return;
-    setYukleniyor(true);
-    setHata(null);
-    setBilgi(null);
-    try {
-      await AuthService.sifreSifirlamaGonder(eposta);
-      setBilgi('Bu adrese bağlı bir hesap varsa şifre sıfırlama bağlantısı gönderildi.');
-    } catch (error) {
-      setHata(girisHatasiniAcikla(error));
-    } finally {
-      setYukleniyor(false);
-    }
-  }
-
+  if (!kullanici) return <HesapFormu onKapat={onKapat} onGirisBasarili={onGirisBasarili} oturumMesaji={oturumMesaji}/>;
   return (
-    <div
-      role="dialog"
+    <div role="dialog"
       aria-modal="true"
       aria-labelledby="giris-modal-baslik"
-      onClick={() => { if (!yukleniyor) kapat(); }}
+      onClick={onKapat}
       className="fixed inset-0 z-[1200] flex items-center justify-center bg-[#1C261D]/40 p-4 backdrop-blur-[2px]"
     >
       <div
@@ -146,7 +94,7 @@ export function GirisModal({
                 id="giris-modal-baslik"
                 className="font-display text-base font-bold text-[#1C261D]"
               >
-                {kullanici ? 'Hesap ve Yetki Bilgileri' : 'ATKAS Hesabına Giriş Yap'}
+                Hesap ve Yetki Bilgileri
               </h2>
               <p className="text-xs text-[#58635A]">
                 Firebase Kimlik Doğrulama ile güvenli oturum
@@ -155,8 +103,7 @@ export function GirisModal({
           </div>
           <button
             type="button"
-            disabled={yukleniyor}
-            onClick={kapat}
+            onClick={onKapat}
             aria-label="Pencereyi kapat"
             className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#E0E4DA] bg-[#FFFFFF] text-[#1C261D] transition-colors hover:bg-[#ECEFE9]"
           >
@@ -165,8 +112,6 @@ export function GirisModal({
         </div>
 
         <div className="space-y-4 p-5">
-          {kullanici ? (
-            <div className="space-y-4">
               <div className="flex items-center gap-3 rounded-xl border border-[#E0E4DA] bg-[#F5F6F3] p-3.5">
                 {kullanici.fotoUrl ? (
                   <img
@@ -185,6 +130,8 @@ export function GirisModal({
                     {kullanici.adSoyad}
                   </p>
                   <p className="truncate text-xs text-[#58635A]">{kullanici.eposta}</p>
+                  {kullanici.firmaAdi && <p className="text-xs">{kullanici.firmaAdi} · {kullanici.telefon}</p>}
+                  {kullanici.muhendisTalebi && <p className="text-xs">Mühendis yetkisi onay bekliyor.</p>}
                   <p className="mt-1 text-xs font-semibold text-[#175923]">
                     {rolEtiketiGetir(kullanici.rol)}
                   </p>
@@ -221,101 +168,134 @@ export function GirisModal({
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 Çıkış Yap
               </button>
-            </div>
-          ) : (
-            <>
-              {(hata || oturumMesaji) && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2.5 rounded-lg border border-[#F2C4BE] bg-[#FDF0EE] p-3 text-xs font-medium text-[#9E2A1F]"
-                >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{hata || oturumMesaji}</span>
-                </div>
-              )}
-
-              {bilgi && (
-                <p role="status" className="rounded-lg border border-[#B8DFB9] bg-[#ECF6EC] p-3 text-sm text-[#175923]">
-                  {bilgi}
-                </p>
-              )}
-
-              <form
-                className="space-y-3"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void handleGiris(() => AuthService.epostaIleGirisYap(eposta, sifre));
-                }}
-              >
-                <p className="text-sm text-[#58635A]">
-                  Yöneticinin açtığı hesapla giriş yapın. Google hesabınızla giriş için aşağıdaki Google düğmesini kullanın.
-                </p>
-                <label className="block space-y-1 text-sm font-semibold text-[#1C261D]">
-                  <span>E-posta</span>
-                  <input
-                    ref={epostaAlani}
-                    name="email"
-                    placeholder="ornek@eposta.com"
-                    type="email"
-                    autoComplete="username"
-                    required
-                    value={eposta}
-                    onChange={(e) => setEposta(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-[#D4D9CE] px-3 font-normal focus:border-[#1E4620] focus:outline-none"
-                  />
-                </label>
-                <label className="block space-y-1 text-sm font-semibold text-[#1C261D]">
-                  <span>Şifre</span>
-                  <input
-                    type="password"
-                    name="password"
-                    placeholder="ATKAS şifreniz"
-                    autoComplete="current-password"
-                    required
-                    value={sifre}
-                    onChange={(e) => setSifre(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-[#D4D9CE] px-3 font-normal focus:border-[#1E4620] focus:outline-none"
-                  />
-                </label>
-                <button
-                  type="submit"
-                  disabled={yukleniyor}
-                  className="min-h-[44px] w-full rounded-lg bg-[#1E4620] px-4 text-sm font-semibold text-white hover:bg-[#153317] disabled:opacity-75"
-                >
-                  E-posta ve Şifreyle Giriş Yap
-                </button>
-                <button
-                  type="button"
-                  disabled={yukleniyor}
-                  onClick={() => void handleSifreSifirla()}
-                  className="min-h-[36px] px-1 text-sm font-semibold text-[#175923] underline"
-                >
-                  Şifremi Unuttum
-                </button>
-              </form>
-
-              <button
-                type="button"
-                disabled={yukleniyor}
-                onClick={() => void handleGiris(AuthService.googleIleGirisYap)}
-                className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#D4D9CE] px-4 text-sm font-semibold text-[#1E4620] hover:bg-[#ECF6EC] disabled:opacity-75"
-              >
-                {yukleniyor ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    <span>Giriş Doğrulanıyor...</span>
-                  </>
-                ) : (
-                  <>
-                    <LogIn className="h-4 w-4" aria-hidden="true" />
-                    <span>Google ile Giriş Yap</span>
-                  </>
-                )}
-              </button>
-            </>
-          )}
         </div>
       </div>
     </div>
   );
+}
+
+function HesapFormu({onKapat, onGirisBasarili, oturumMesaji}:
+  Pick<GirisModalProps, 'onKapat'|'onGirisBasarili'|'oturumMesaji'>) {
+  const [kayit, setKayit] = useState(!oturumMesaji);
+  const [eposta, setEposta] = useState('');
+  const [meslek, setMeslek] = useState<'ciftci'|'ziraat_muhendisi'>();
+  const [bekle, setBekle] = useState(false);
+  const [hata, setHata] = useState(oturumMesaji ?? '');
+  const [bilgi, setBilgi] = useState('');
+  const pencere = useRef<HTMLDialogElement>(null);
+  const email = useRef<HTMLInputElement>(null);
+
+  useEffect(()=>{
+    const el = pencere.current!;
+    el.showModal();
+    return ()=>el.close();
+  },[]);
+
+  function degistir() {
+    setKayit(!kayit);
+    setHata('');
+    setBilgi('');
+    setMeslek(undefined);
+    pencere.current?.scrollTo(0,0);
+  }
+
+  async function baslat(islem:'google'|'sifirla'|'eposta', veri?:FormData) {
+    if (bekle || (islem==='sifirla' && !email.current?.reportValidity())) return;
+    setHata('');
+    setBilgi('');
+    setBekle(true);
+    let olustu = false;
+    try {
+      if (islem==='sifirla') {
+        await AuthService.sifreSifirlamaGonder(eposta);
+        setBilgi('Bu adrese bağlı bir hesap varsa şifre sıfırlama bağlantısı gönderildi.');
+        return;
+      }
+      const alan = (ad:string)=>String(veri?.get(ad) ?? '');
+      const sifre = alan('password');
+      if (kayit && veri) {
+        const firmaAdi = alan('organization').trim();
+        const adSoyad = alan('name').trim();
+        const telefon = alan('tel').replace(/[\s().-]/g,'');
+        if (!meslek) throw Error('Çiftçi veya ziraat mühendisi seçeneğini işaretleyin.');
+        if (firmaAdi.length<2 || adSoyad.length<2) throw Error('Firma adınızı ve ad soyadınızı kontrol edin.');
+        if (!/^\+?\d{10,15}$/.test(telefon)) throw Error('Telefon numarasını alan kodu ile girin.');
+        if (!sifre.trim()) throw Error('Şifre yalnızca boşluklardan oluşamaz.');
+        if (sifre!==alan('tekrar')) throw Error('Şifreler eşleşmiyor. İki alana da aynı şifreyi girin.');
+        await AuthService.kaydol({firmaAdi, adSoyad, telefon, eposta:eposta.trim(), sifre, meslek});
+        olustu = true;
+        setKayit(false);
+      }
+      const profil = islem==='google' ? await AuthService.googleIleGirisYap()
+        : await AuthService.epostaIleGirisYap(eposta,sifre);
+      if (profil) {
+        onGirisBasarili();
+        onKapat();
+      } else {
+        setBilgi((olustu ? 'Hesabınız oluşturuldu. ' : '')+
+          'E-postanıza gönderilen bağlantıyı açarak adresinizi doğrulayın. Ardından şifrenizle giriş yapın.');
+      }
+    } catch (err) {
+      setHata(olustu ? 'Hesabınız oluşturuldu. Doğrulama için giriş yapmayı tekrar deneyin. '+girisHatasiniAcikla(err)
+        : err instanceof TypeError ? 'Kayıt sunucusuna ulaşılamadı. Lütfen tekrar deneyin.' : girisHatasiniAcikla(err));
+    } finally {
+      setBekle(false);
+    }
+  }
+
+  function gonder(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    void baslat('eposta',new FormData(e.currentTarget));
+  }
+
+  return <dialog className="hesap-ekrani" ref={pencere} aria-labelledby="hesap-baslik"
+    onCancel={e=>{e.preventDefault();if(!bekle) onKapat()}}>
+    <div className="hesap-kutu">
+      <button className="hesap-kapat" type="button" onClick={onKapat} disabled={bekle} aria-label="Pencereyi kapat"><X size={20}/></button>
+      <aside className="hesap-kapak">
+        <img alt="ATKAS" src={logo}/>
+        <div>
+          <h2>{kayit?'Siz de ATKASlı olun':'ATKAS’a hoş geldiniz'}</h2>
+          <p>Tarlalarınızı, hava uyarılarını ve uydu görüntülerini tek yerden takip edin.</p>
+        </div>
+      </aside>
+      <div className="hesap-icerik">
+        <h1 id="hesap-baslik">{kayit?'Firmanı ekle':'Giriş yap'}</h1>
+        <p>{kayit?'Çiftliğiniz veya firmanız için bir hesap oluşturun.':'Kayıtlı e-posta adresiniz ve şifrenizle devam edin.'}</p>
+        <form key={kayit?'kayit':'giris'} onSubmit={gonder}>
+          <fieldset disabled={bekle}>
+            {kayit && <>
+              <fieldset className="hesap-roller">
+                <legend>Mesleğiniz</legend>
+                <label><input type="radio" name="meslek" required value="ciftci" checked={meslek==='ciftci'} onChange={()=>setMeslek('ciftci')}/>Çiftçi</label>
+                <label><input type="radio" name="meslek" required value="ziraat_muhendisi" checked={meslek==='ziraat_muhendisi'} onChange={()=>setMeslek('ziraat_muhendisi')}/>Ziraat mühendisi</label>
+              </fieldset>
+              {meslek==='ziraat_muhendisi' && <small>Yönetici talebinizi onaylayana kadar çiftçi panelini kullanabilirsiniz.</small>}
+              <label>Firma / çiftlik adı<input required name="organization" autoComplete="organization" minLength={2} maxLength={140} placeholder="Örnek Çiftliği"/></label>
+              <div className="hesap-satir">
+                <label>Ad soyad<input name="name" autoComplete="name" required minLength={2} maxLength={120} placeholder="Adınız ve soyadınız"/></label>
+                <label>Telefon numarası<input name="tel" autoComplete="tel" type="tel" required maxLength={24} placeholder="05xx xxx xx xx"/></label>
+              </div>
+            </>}
+            <label>E-posta<input ref={email} name="email" type="email" autoComplete={kayit?'email':'username'} maxLength={160}
+              placeholder="ornek@eposta.com" required value={eposta} onChange={e=>setEposta(e.target.value)}/></label>
+            <div className={kayit?'hesap-satir':''}>
+              <label>Şifre<input name="password" type="password" required autoComplete={kayit?'new-password':'current-password'}
+                minLength={kayit?8:undefined} maxLength={kayit?128:undefined} placeholder={kayit?'En az 8 karakter':'Şifreniz'}/></label>
+              {kayit && <label>Şifre tekrar<input name="tekrar" type="password" autoComplete="new-password" required maxLength={128} placeholder="Şifreyi tekrar girin"/></label>}
+            </div>
+            {kayit ? <small>Hesabınızı açtıktan sonra e-posta adresinizi doğrulamanız gerekir.</small> :
+              <button type="button" className="hesap-link" onClick={()=>void baslat('sifirla')}>Şifremi unuttum</button>}
+            {hata && <p role="alert">{hata}</p>}
+            {bilgi && <p role="status">{bilgi}</p>}
+            <button type="submit" className="hesap-ana">{bekle?'Lütfen bekleyin…':kayit?'Hesabımı oluştur':'Giriş yap'}</button>
+            {!kayit && <button type="button" className="hesap-google" onClick={()=>void baslat('google')}>Google ile giriş yap</button>}
+          </fieldset>
+        </form>
+        <div className="hesap-alt">{kayit?'Zaten kayıtlı mısınız?':'Henüz hesabınız yok mu?'}{' '}
+          <button type="button" className="hesap-link" disabled={bekle} onClick={degistir}>{kayit?'Giriş yap':'Kayıt ol'}</button>
+        </div>
+      </div>
+    </div>
+  </dialog>;
 }

@@ -40,6 +40,34 @@ public sealed class KullaniciManager(
         }
     }
 
+    public async Task Kaydol(KayitIstegi istek)
+    {
+        if (istek.Meslek is not ("ciftci" or "ziraat_muhendisi") ||
+            istek.AdSoyad.Trim().Length < 2 || istek.FirmaAdi.Trim().Length < 2)
+            throw new IsKuraliException(IsKuraliHatasi.GecersizIstek, "Firma adı, ad soyad ve meslek seçimini kontrol edin.");
+
+        var eposta = istek.Eposta.Trim().ToLowerInvariant();
+        if (AnaYonetici(eposta) || await kullaniciRepository.EpostaIleOku(eposta) != null)
+            throw new IsKuraliException(IsKuraliHatasi.Cakisma, "Bu e-posta ile kayıt oluşturulamadı. Giriş yapmayı deneyin.");
+
+        var hesap = await firebaseHesapServisi.Olustur(eposta, istek.Sifre);
+        try
+        {
+            kullaniciRepository.Ekle(new Kullanici
+            {
+                FirebaseUid = hesap.Uid, Eposta = eposta, AdSoyad = istek.AdSoyad.Trim(),
+                FirmaAdi = istek.FirmaAdi.Trim(), Telefon = istek.Telefon,
+                Rol = "ciftci", MuhendisTalebi = istek.Meslek == "ziraat_muhendisi"
+            });
+            await kullaniciRepository.Kaydet();
+        }
+        catch
+        {
+            await FirebaseKaydiniGeriAl(eposta, hesap.Uid, hesap.IdToken);
+            throw;
+        }
+    }
+
     public async Task<KullaniciDto> Ekle(KullaniciIstegi istek)
     {
         if (!GecerliRol(istek.Rol) || istek.AdSoyad.Trim().Length < 2)
@@ -80,6 +108,7 @@ public sealed class KullaniciManager(
         if (!GecerliRol(istek.Rol) || (AnaYonetici(k.Eposta) && istek.Rol != "admin"))
             throw new IsKuraliException(IsKuraliHatasi.GecersizIstek, "Geçersiz rol seçimi.");
         k.Rol = istek.Rol;
+        k.MuhendisTalebi = false;
         await kullaniciRepository.Kaydet();
         return Olustur(k);
     }
@@ -115,5 +144,6 @@ public sealed class KullaniciManager(
     private static bool GecerliRol(string rol) => rol is "ciftci" or "ziraat_muhendisi" or "admin";
 
     private static KullaniciDto Olustur(Kullanici k) =>
-        new(k.Id, k.FirebaseUid, k.AdSoyad, k.Eposta, k.FotoUrl, k.Rol, k.Aktif, k.SonGirisTarihi);
+        new(k.Id, k.FirebaseUid, k.AdSoyad, k.Eposta, k.FotoUrl, k.Rol, k.Aktif, k.SonGirisTarihi,
+            k.FirmaAdi, k.Telefon, k.MuhendisTalebi);
 }

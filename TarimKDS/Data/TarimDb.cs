@@ -17,6 +17,8 @@ public class TarimDb(DbContextOptions<TarimDb> options) : DbContext(options)
         defter.HasIndex(k => new { k.ParselId, k.Tarih });
         defter.Property(k => k.Miktar).HasPrecision(12, 3);
         defter.Property(k => k.BirimFiyati).HasPrecision(11, 2);
+        model.Entity<Kullanici>().Property(k => k.FirmaAdi).HasMaxLength(140);
+        model.Entity<Kullanici>().Property(k => k.Telefon).HasMaxLength(16);
         model.Entity<Kullanici>().HasIndex(k => k.Eposta).IsUnique();
         model.Entity<Kullanici>().HasIndex(k => k.FirebaseUid).IsUnique();
         model.Entity<UrunKriteri>().HasIndex(k => k.UrunAdi).IsUnique();

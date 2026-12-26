@@ -1,0 +1,57 @@
+.hesap-ekrani {
+  position:fixed; inset:0; margin:auto; width:min(970px,96vw); max-width:none;
+  max-height:96dvh; padding:0; color:#153c2a; border:none; border-radius:24px;
+  background:white; box-shadow:0 28px 85px #00170945; overscroll-behavior:contain;
+  font:15px/1.4 'Segoe UI',Arial,sans-serif;
+}
+.hesap-ekrani::backdrop { background:#061f19ba; backdrop-filter:blur(7px) }
+.hesap-kutu {display:grid;grid-template-columns:38% 62%;position:relative}
+.hesap-kapak {
+  background:linear-gradient(180deg,#08241521 22%,#10382055 54%,#062b1af7),url('../../assets/ana-sayfa/ova.webp') center/cover;
+  display:flex; flex-direction:column; justify-content:space-between; color:white; padding:36px; gap:60px
+}
+.hesap-kapak img {width:144px;background:white;border-radius:16px;padding:6px}
+.hesap-kapak h2 {font-size:clamp(30px,3vw,42px);font-weight:750;line-height:1.08;letter-spacing:-1.3px;text-wrap:balance}
+.hesap-kapak p {font-size:16px;line-height:1.6;margin-top:16px;color:#f5ffee}
+.hesap-icerik {padding:34px 42px;min-width:0}
+.hesap-icerik h1 {font-size:32px;font-weight:750;letter-spacing:-1px;line-height:1.18}
+.hesap-icerik>p {color:#586b60;margin:7px 0 20px}
+.hesap-icerik form>fieldset {display:grid;gap:13px;min-width:0;border:0}
+.hesap-satir {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hesap-icerik :is(label,legend) {display:block;min-width:0;font-size:14px;font-weight:600}
+.hesap-icerik input:not([type=radio]),.hesap-roller label {
+  display:block; width:100%; margin-top:5px; border-radius:10px; padding:10px 12px;
+  border:1px solid #c9d6ce; background:#fcfdfb; min-height:44px; color:#152b1e; font-size:15px; font-weight:400
+}
+.hesap-icerik input::placeholder {color:#77867b}
+.hesap-ekrani :is(input,button):focus-visible {outline:3px solid #70a87b;outline-offset:2px}
+.hesap-roller {display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:0}
+.hesap-roller label {display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:600}
+.hesap-roller input {width:16px;height:16px;accent-color:#16653e;flex-shrink:0}
+.hesap-roller label:has(:checked) {background:#edf7e9;border-color:#307e44;color:#11522e}
+.hesap-ekrani button {cursor:pointer;font-weight:650}
+.hesap-ekrani button:disabled {opacity:.65;cursor:wait}
+.hesap-ana,.hesap-google {border-radius:12px;min-height:47px;width:100%}
+.hesap-ana {background:#105636;color:white}
+.hesap-ana:hover {background:#073f26}
+.hesap-google,.hesap-kapat {border:1px solid #d8e0d8;background:white;color:#114126}
+.hesap-kapat {position:absolute;right:16px;top:16px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+.hesap-alt {text-align:center;margin-top:18px;font-size:14px}
+.hesap-link {color:#12603a;text-decoration:underline;text-underline-offset:3px;justify-self:start}
+.hesap-ekrani small {color:#51675a;font-size:13px}
+.hesap-ekrani [role=alert],.hesap-ekrani [role=status] {padding:10px 14px;border-radius:10px;background:#fff0e8;color:#903916;font-size:14px}
+.hesap-ekrani [role=status] {background:#edf7e9;color:#14512b}
+@media(max-width:780px){
+  .hesap-ekrani {width:min(96vw,530px);border-radius:18px}
+  .hesap-kutu {display:block}
+  .hesap-kapak {padding:16px 50px 16px 16px;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;background-position:center 65%}
+  .hesap-kapak h2 {font-size:23px;letter-spacing:-.6px;text-shadow:0 1px 6px #001b12}
+  .hesap-kapak p {display:none}
+  .hesap-kapak img {width:91px;padding:3px;border-radius:10px}
+  .hesap-icerik {padding:20px}
+  .hesap-icerik h1 {font-size:26px}
+  .hesap-icerik input:not([type=radio]) {font-size:16px}
+  .hesap-roller {grid-template-columns:2fr 3fr;gap:6px}
+  .hesap-roller label {padding:8px;gap:5px;font-size:14px}
+}
+@media(max-width:510px){.hesap-satir {grid-template-columns:1fr;gap:12px}}

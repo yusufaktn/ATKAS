@@ -137,8 +137,15 @@ namespace Data.Migrations
                     b.Property<string>("FirebaseUid")
                         .HasColumnType("text");
 
+                    b.Property<string>("FirmaAdi")
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)");
+
                     b.Property<string>("FotoUrl")
                         .HasColumnType("text");
+
+                    b.Property<bool>("MuhendisTalebi")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Rol")
                         .IsRequired()
@@ -146,6 +153,10 @@ namespace Data.Migrations
 
                     b.Property<DateOnly?>("SonGirisTarihi")
                         .HasColumnType("date");
+
+                    b.Property<string>("Telefon")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
 
                     b.HasKey("Id");
 

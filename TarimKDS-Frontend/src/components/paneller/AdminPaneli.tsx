@@ -56,7 +56,7 @@ export function AdminPaneli({
   const [listeHatasi, setListeHatasi] = useState(false);
   const aranan = arama.trim().toLocaleLowerCase('tr-TR');
   const bulunanlar = kullanicilar.filter(k =>
-    [k.adSoyad, k.eposta, ROL_SECENEKLERI.find(r => r.deger === k.rol)?.etiket ?? '']
+    [k.adSoyad, k.eposta, k.firmaAdi ?? "", k.telefon ?? "", ROL_SECENEKLERI.find(r => r.deger === k.rol)?.etiket ?? '']
       .some(deger => deger.toLocaleLowerCase('tr-TR').includes(aranan))
   );
   const [taslaklar, setTaslaklar] = useState<Record<string, Partial<UrunKriteriDto>>>({});
@@ -479,6 +479,7 @@ export function AdminPaneli({
                           <p className="font-display text-sm font-bold text-[#1C261D]">
                             {k.adSoyad}
                           </p>
+                          {k.muhendisTalebi && <span className="rounded bg-amber-100 px-2 py-1 text-xs text-amber-950">Mühendis yetkisi talep etti</span>}
                           {kendiHesabi && (
                             <span className="rounded-md bg-[#ECF6EC] px-2 py-0.5 text-[11px] font-semibold text-[#175923]">
                               Siz
@@ -486,6 +487,7 @@ export function AdminPaneli({
                           )}
                         </div>
                         <p className="mt-0.5 text-xs text-[#58635A]">
+                          {k.firmaAdi && <>{k.firmaAdi} · {k.telefon}<br/></>}
                           {k.eposta}
                           {k.sonGirisTarihi ? ` · Son giriş: ${k.sonGirisTarihi}` : ''}
                         </p>

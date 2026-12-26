@@ -14,7 +14,19 @@ export type MuhendisIncelemeDurumu =
   | 'Onaylandi'
   | 'TahlilTekrari';
 
+export interface KayitIstegi {
+  firmaAdi: string;
+  telefon: string;
+  adSoyad: string;
+  eposta: string;
+  sifre: string;
+  meslek: 'ciftci' | 'ziraat_muhendisi';
+}
+
 export interface KullaniciProfilDto {
+  firmaAdi?: string | null;
+  telefon?: string | null;
+  muhendisTalebi?: boolean;
   id: string;
   firebaseUid?: string;
   adSoyad: string;

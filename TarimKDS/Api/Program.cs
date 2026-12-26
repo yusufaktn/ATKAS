@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using Api.Configuration;
 using Api.Middleware;
 using Data;
@@ -18,6 +19,13 @@ var baglanti = emulator
 builder.Services.AddDbContext<TarimDb>(o => o.UseNpgsql(baglanti));
 builder.Services.TarimServisleriniEkle(builder.Configuration);
 builder.Services.AddControllers();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("kayit", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 8, Window = TimeSpan.FromMinutes(5) }));
+});
 var frontendOrigin = builder.Configuration["Frontend:Origin"];
 if (!string.IsNullOrWhiteSpace(frontendOrigin))
     builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(frontendOrigin)
@@ -36,6 +44,7 @@ if (komut is "seed" or "import")
 app.FrontendiSun();
 app.UseMiddleware<ApiHataMiddleware>();
 if (!string.IsNullOrWhiteSpace(frontendOrigin)) app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

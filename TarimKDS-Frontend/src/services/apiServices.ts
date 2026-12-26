@@ -24,6 +24,7 @@ import type {
   IklimOzetiDto,
   TahminSonucu,
   KullaniciProfilDto,
+  KayitIstegi,
   KullaniciRolu,
   MuhendisIncelemeDurumu,
   ParselDto,
@@ -155,6 +156,17 @@ async function girisiTamamla(kullanici: User): Promise<KullaniciProfilDto | null
 }
 
 export const AuthService = {
+  async kaydol(veri: KayitIstegi): Promise<void> {
+    const yanit = await fetch(API_BASE + '/auth/kayit', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(veri), signal:AbortSignal.timeout(25000)
+    });
+    if (yanit.status === 429) throw Error('Çok fazla kayıt denemesi yapıldı. Birkaç dakika sonra tekrar deneyin.');
+    if (yanit.status === 409) throw Error('Bu e-posta ile kayıt oluşturulamadı. Giriş yapın veya şifrenizi sıfırlayın.');
+    if (yanit.status === 400) throw Error((await yanit.json()).hata || 'Firma, ad soyad, telefon, e-posta ve şifrenizi kontrol edin.');
+    if (yanit.status !== 201) throw Error(await hataMesajiCoz(yanit, 'Kayıt tamamlanamadı. Lütfen tekrar deneyin.'));
+  },
+
   async googleIleGirisYap(): Promise<KullaniciProfilDto | null> {
     const { user } = await signInWithPopup(auth, googleProvider);
     return girisiTamamla(user);
