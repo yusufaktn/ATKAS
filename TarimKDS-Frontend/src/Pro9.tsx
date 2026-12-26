@@ -13,7 +13,7 @@ import {Plans,Compare,Past,type Scenario} from './Season9.tsx';
 import {deger8} from './Toprak8.ts';
 import './pro9.css';
 export type Hub9={guest?:boolean;initYear?:number;setYear?:(n:number)=>void;fields:ParselDto[];name:string;choose:(p:ParselDto)=>void};
-type Props=Hub9 & {p:ParselDto;r:DegerlendirmeYanitiDto;busy:boolean;map:()=>void;logout:()=>void;open:(s:'ozet'|'muhasebe'|'uydu'|'saglik'|'ekonomi')=>void};
+type Props=Hub9 & {p:ParselDto;r:DegerlendirmeYanitiDto;busy:boolean;map:()=>void;logout:()=>void;open:(s:'ozet'|'muhasebe'|'uydu'|'saglik'|'ekonomi'|'ilac')=>void};
 const tabs=['Genel bakış','Hava ve uyarılar','Uydu · Yeşillik haritası','Sulama','Geçmiş ve münavebe','İş takvimi','Ürün karşılaştır','PDF raporu'];
 const icons=[LayoutDashboard,CloudSun,Satellite,Droplets,History,CalendarDays,ChartColumn,FileDown];
 const examples=['Geçen yıl ne kazandım?','Gübre giderim ne kadar?','Sıradaki işlerim neler?','Yeşillik nasıl değişti?','Hangi ürünleri inceleyeyim?'];
@@ -98,12 +98,12 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  const list=<div className="a9actions"><button disabled={working} onClick={()=>open('ozet')}>Tarla özeti ve uygun ürünler</button><button disabled={working} onClick={()=>open('muhasebe')}>Muhasebe defteri</button><button disabled={working} onClick={()=>open('uydu')}>Tüm uydular</button><button disabled={working} onClick={()=>open('saglik')}>Bitki sağlığı ve katalog</button><button disabled={working} onClick={()=>open('ekonomi')}>Tohum ve fiyatlar</button></div>;
  return <div className="ak9" ref={root}>
  <header><div className="a9width"><img src="/ak7/logo.webp" alt="ATKAS"/><style>{`
- .ak9 .a91links{display:grid;grid-template-columns:repeat(5,auto);gap:8px}
+ .ak9 .a91links{display:grid;grid-template-columns:repeat(6,auto);gap:8px}
  .ak9 .a91links button{min-height:44px}
  .ak9 .a91links button:focus-visible{outline:3px solid #56852a;outline-offset:2px}
  .ak9 .a91links button:disabled{cursor:default}
  @media(max-width:980px){
- .ak9 .a91links{order:3;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:12px}
+ .ak9 .a91links{order:3;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:12px}
  .ak9 .a91links button{padding:7px 4px}
  }
  @media(max-width:650px){.ak9 .a91links{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
@@ -113,6 +113,7 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  <button onClick={()=>open('uydu')} disabled={working}><Satellite size={17}/> Uydu</button>
  <button onClick={map} disabled={working}><Map size={17}/> Haritayı aç</button>
  <button onClick={()=>open('ozet')} disabled={working||busy||(!owns&&!ring(p).length)}><ClipboardList size={17}/> Tarla özeti</button>
+ <button onClick={()=>open('ilac')} disabled={working}><BookOpen size={17}/> Kataloglar</button>
  <button onClick={()=>open('muhasebe')} disabled={working||busy||!owns} title={owns?'Seçili tarlanın muhasebe defteri':'Önce bir tarla kaydedin ve seçin'}><BookOpen size={17}/> Defter</button>
  <button onClick={()=>open('saglik')} disabled={working||busy}><Leaf size={17}/> Bitki sağlığı</button>
  </div><button onClick={logout} disabled={working}>{guest?'Ana sayfa':'Çıkış yap'}</button></div></header>
