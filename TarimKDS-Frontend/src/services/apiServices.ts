@@ -437,7 +437,7 @@ export const AtkasSaglikService = {
 };
 
 export interface HaberAkisi {
-  haberler: {baslik:string; kaynak:string; url:string; tarih:string}[];
+  haberler: {baslik:string; turkce?:string|null; kaynak:string; url:string; tarih:string}[];
   sonBasari: string | null;
   kesinti: boolean;
 }

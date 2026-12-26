@@ -16,7 +16,9 @@ public class HaberYayini(IServiceScopeFactory kapsam, ILogger<HaberYayini> log) 
             {
                 using var tur = kapsam.CreateScope();
                 var servis = tur.ServiceProvider.GetRequiredService<HaberServisi>();
-                Son = await servis.Yenile(Son, DateTimeOffset.UtcNow, token);
+                var ceviri = tur.ServiceProvider.GetRequiredService<HaberCevirisi>();
+                var gelen = await servis.Yenile(Son, DateTimeOffset.UtcNow, token);
+                Son = await ceviri.Cevir(gelen, Son, ilk => Son = ilk, token);
             }
             catch (Exception hata) when (!token.IsCancellationRequested)
             {

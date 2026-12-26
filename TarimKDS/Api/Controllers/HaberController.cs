@@ -12,7 +12,7 @@ public class HaberController(HaberYayini yayin) : ControllerBase
     {
         var son = yayin.Son;
         if (son is null) return Accepted();
-        var etag = $"\"{son.Turkiye.SonBasari?.Ticks}-{son.Dunya.SonBasari?.Ticks}-{son.Turkiye.Haberler.Length}-{son.Dunya.Haberler.Length}-{son.Turkiye.Kesinti}-{son.Dunya.Kesinti}\"";
+        var etag = $"\"{son.Turkiye.SonBasari?.Ticks}-{son.Dunya.SonBasari?.Ticks}-{son.Turkiye.Haberler.Length}-{son.Dunya.Haberler.Length}-{son.Turkiye.Kesinti}-{son.Dunya.Kesinti}-{son.Dunya.Haberler.Count(h=>h.Turkce != null)}\"";
         Response.Headers.ETag = etag;
         Response.Headers.CacheControl = "no-cache";
         if (Request.Headers.IfNoneMatch.Contains(etag)) return StatusCode(304);
