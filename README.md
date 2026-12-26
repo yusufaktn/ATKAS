@@ -40,6 +40,17 @@ dotnet user-secrets set --project TarimKDS/Api "Auth:AdminEmail" "<yönetici Goo
 dotnet user-secrets set --project TarimKDS/Api "Firebase:WebApiKey" "<aynı Firebase projesinin Web API anahtarı>"
 ```
 
+## Ana sayfadan kayıt
+
+**Giriş yap** veya **Sisteme giriş** ile açılan form POST /api/auth/kayit
+üzerinden hesap oluşturur. Yukarıdaki Firebase Web API anahtarını ve
+E-posta/Şifre sağlayıcısını yapılandırın. FirmaProfili migration’ını uygulayın.
+Doğrulama e-postasındaki bağlantıya tıklayan kullanıcı şifresiyle giriş yapabilir.
+
+Ziraat mühendisi seçimi yetki talebi oluşturur. Yeni hesap çiftçi yetkileriyle
+başlar. Yönetici, **Kullanıcılar** bölümünde talebi inceleyip uygun hesabın
+rolünü **Ziraat Mühendisi** olarak değiştirebilir.
+
 ## Yönetici panelinden hesap açma
 
 Yönetici **Kullanıcılar → Kullanıcı hesabı oluştur** bölümünde ad, e-posta, başlangıç
