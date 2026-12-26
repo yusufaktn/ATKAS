@@ -45,6 +45,13 @@ internal static class KatmanKayitlari
                 sp.GetRequiredService<ILogger<KullaniciManager>>(),
                 config["Auth:AdminEmail"]));
         services.AddHttpClient<IklimServisi>(c => c.Timeout = TimeSpan.FromSeconds(5.5));
+        services.AddHttpClient<Business.HaberServisi>(c =>
+        {
+            c.Timeout = TimeSpan.FromSeconds(12);
+            c.MaxResponseContentBufferSize = 2_000_000;
+        });
+        services.AddSingleton<Api.Services.HaberYayini>();
+        services.AddHostedService(sp => sp.GetRequiredService<Api.Services.HaberYayini>());
         return services;
     }
 }

@@ -3,6 +3,7 @@
 import {lazy, Suspense, useState, useEffect} from 'react';
 const MakineKatalogu = lazy(() => import('./components/rehber/MakineKatalogu.tsx'));
 import './atkas-ana7.css';
+import TarimHaberleri from './components/TarimHaberleri.tsx';
 export function Anasayfa({oturumVar,onGiris,onPanel,onHarita}:{onPanel:()=>void;onHarita:()=>void;oturumVar:boolean;onGiris:()=>void}){
 const [makinelerAcik, setMakinelerAcik] = useState(false);
 const [pdfDurum, setPdfDurum] = useState<'hazir'|'bekle'|'hata'>('hazir');
@@ -38,19 +39,7 @@ return (<div className="ak7" id="ak-bas">
 <div className="heroBody"><h1><img src="/ak7/logo.webp" alt="ATKAS – Akıllı Tarım Karar Destek Sistemi"/></h1>
 <button className="login cta" type="button" onClick={onGiris}>{oturumVar?"Sisteme geç":"Sisteme giriş"} <span aria-hidden="true">→</span></button>
 </div></section>
-<section className="wrap section" id="ak-haber">
-<div className="title"><h2>Tarımdan Haberler</h2><a className="link" href="https://www.tarimorman.gov.tr/Sayfalar/Arsiv.aspx?Liste=Haber" target="_blank" rel="noopener noreferrer">Bakanlık haberleri ↗︎</a></div>
-<div className="news">
-<a href="https://www.fao.org/asiapacific/news/news-detail/fao-and-thailand-urge-action-to-tackle-soil-compaction-and-protect-food-production/en" target="_blank" rel="noopener noreferrer">
-<div className="pic"><img src="/ak7/h2.webp" alt="Avuç içinde toprak ve filiz"/><b>Toprak sağlığı</b></div>
-<div className="text"><small>5 Aralık 2026 · FAO</small><h3>Toprağın sıkışması neden önemli?</h3><p>FAO, Dünya Toprak Günü’nde üretimi korumak için toprak sıkışmasını önlemenin yollarını anlattı.</p><strong>Haberi oku (İngilizce) ↗︎</strong></div></a>
-<a href="https://www.fao.org/turkiye/news/newsdetails/fao-food-price-index-declines-in-november--led-by-maize-and-sugar-prices/tr" target="_blank" rel="noopener noreferrer">
-<div className="pic"><img src="/ak7/h0.webp" alt="Olgun buğday başakları"/><b>Piyasalar</b></div>
-<div className="text"><small>4 Aralık 2026 · FAO Türkiye</small><h3>Küresel gıda fiyatları kasımda geriledi</h3><p>Uluslararası piyasalarda mısır ve şeker fiyatlarının düşmesi, FAO Gıda Fiyat Endeksi’ni aşağı çekti.</p><strong>Haberi oku ↗︎</strong></div></a>
-<a href="https://canakkale.tarimorman.gov.tr/Haber/852/Canakkalede-Kadin-Ureticilere-Yonelik-Sofralik-Zeytin-Isleme-Teknikleri-Egitimi-Duzenlendi" target="_blank" rel="noopener noreferrer">
-<div className="pic"><img src="/ak7/h1.webp" alt="Dalında yeşil zeytinler"/><b>Çanakkale</b></div>
-<div className="text"><small>14 Şubat 2026 · Çanakkale İl Tarım ve Orman Müdürlüğü</small><h3>Çanakkale’de sofralık zeytin eğitimi</h3><p>Kadın üreticiler sofralık zeytin işleme tekniklerini ve zeytinyağının besin değerini koruyan saklama yöntemlerini öğrendi.</p><strong>Haberi oku ↗︎</strong></div></a>
-</div><small className="caption">Seçilmiş haberler · Görseller temsilidir.</small></section>
+<TarimHaberleri/>
 <section id="ak-makineler" className="wrap section">
   <div className="katalog-indir">
     <button type="button" onClick={indir} disabled={pdfDurum==='bekle'} title="Tüm kategorileri A4 biçiminde indir">

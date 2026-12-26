@@ -435,3 +435,20 @@ export const AtkasSaglikService = {
   sil: (id: number, obs: string) => panelIstek('/atkas-saglik/'+id+'/'+encodeURIComponent(obs), undefined, 'DELETE'),
   incele: (id: number, obs: string) => panelIstek('/atkas-saglik/'+id+'/'+encodeURIComponent(obs)+'/incele', {onay:true}),
 };
+
+export interface HaberAkisi {
+  haberler: {baslik:string; kaynak:string; url:string; tarih:string}[];
+  sonBasari: string | null;
+  kesinti: boolean;
+}
+export interface HaberBulteni { turkiye:HaberAkisi; dunya:HaberAkisi }
+
+export async function haberleriGetir(signal:AbortSignal): Promise<HaberBulteni | null> {
+  const yanit = await fetch(API_BASE + '/haberler', { signal, cache:'no-cache' });
+  if (yanit.status === 202) return null;
+  if (!yanit.ok) throw Error('Haber servisine ulaşılamadı.');
+  const veri = await yanit.json();
+  if (!Array.isArray(veri?.turkiye?.haberler) || !Array.isArray(veri?.dunya?.haberler))
+    throw Error('Haber yanıtı geçersiz.');
+  return veri;
+}
