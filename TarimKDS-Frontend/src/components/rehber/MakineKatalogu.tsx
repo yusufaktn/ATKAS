@@ -1,50 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { kategoriler, makineler, makineAra, type Makine } from '../../data/makineler.ts';
-import { fotografBul, kaynakAdresi } from '../../services/makineFotografi.ts';
 import MakineCizimi from './MakineCizimi.tsx';
 import './makineKatalogu.css';
 
-function Fotograf({ terim }: { terim: string }) {
-  const [sonuc, setSonuc] = useState<Awaited<ReturnType<typeof fotografBul>>>();
-  useEffect(() => {
-    const istek = new AbortController();
-    const sure = setTimeout(() => istek.abort(), 8000);
-    fotografBul(terim, istek.signal)
-      .then(setSonuc)
-      .catch(() => setSonuc(null))
-      .finally(() => clearTimeout(sure));
-    return () => {
-      clearTimeout(sure);
-      istek.abort();
-    };
-  }, [terim]);
+const sayfalar = import.meta.glob<string>('../../data/makine-gorselleri/*.jpg', {
+  eager: true, query: '?url', import: 'default'
+});
 
-  return (
-    <figure className="mt-2 text-sm">
-      {sonuc ? (
-        <>
-          <img className="w-full rounded-lg" alt="Wikimedia Commons arama sonucu" src={sonuc.resim}
-            onError={() => setSonuc(null)} />
-          <figcaption>
-            <a className="underline" href={sonuc.kaynak} target="_blank" rel="noreferrer">
-              {sonuc.yazar} · {sonuc.lisans}
-            </a>
-          </figcaption>
-        </>
-      ) : <p role="status">{sonuc === null ? 'Fotoğraf bulunamadı.' : 'Fotoğraf aranıyor…'}</p>}
-      <a className="underline" href={kaynakAdresi(terim)} target="_blank" rel="noreferrer">
-        Wikimedia Commons üzerinde ara ↗
-      </a>
-    </figure>
-  );
+// Her dosyada iki sütun ve üç satır var. Kenarlardan küçük bir pay bırak.
+function Gorsel({ makine, hata }: { makine: Makine; hata: () => void }) {
+  const [dosya, hucre] = makine.gorsel;
+  return <span className="mk-gorsel">
+    <img loading="lazy" decoding="async" alt={makine.ad + ' · Temsili görsel'}
+      src={sayfalar['../../data/makine-gorselleri/'+dosya+'.jpg']}
+      style={{left: (-1-102*(hucre%2))+'%', top: (-1-102*Math.floor(hucre/2))+'%'}}
+      onError={hata}/>
+  </span>;
 }
 
 const adet = kategoriler.map(k => makineler.filter(m => m.kategori === k).length);
 
 function MakineKarti({ makine: m }: { makine: Makine }) {
-  const [foto, goster] = useState(false);
+  const [sema, setSema] = useState(false);
+  const [hata, setHata] = useState(false);
+  const pencere = useRef<HTMLDialogElement>(null);
+  const gorsel = <Gorsel makine={m} hata={()=>setHata(true)}/>;
   return <article className="mk-kart">
-    <MakineCizimi makine={m}/>
+    {sema || hata ? <MakineCizimi makine={m}/> :
+      <button className="mk-buyut" type="button" aria-label={m.ad + ' görselini büyüt'}
+        onClick={()=>pencere.current?.showModal()}>
+        {gorsel}
+        <span className="mk-etiket">Büyüt ↗</span>
+      </button>}
+    <dialog ref={pencere} className="mk-modal" aria-label={m.ad}>
+      <form method="dialog"><strong>{m.ad}</strong><button type="submit">Kapat ×</button></form>
+      {gorsel}
+      <p>Yapay zekâ ile hazırlanmış temsili görsel</p>
+    </dialog>
     {m.akis && <ol className="mk-akis" aria-label="Çalışma sırası">
       {m.akis.map(asama=><li key={asama}>{asama}</li>)}
     </ol>}
@@ -54,12 +46,11 @@ function MakineKarti({ makine: m }: { makine: Makine }) {
       <div className="mk-parca">{m.parca}</div>
       <p>{m.kullanim}</p>
       {m.ornek && <div className="mk-ornek"><b>Sahada ne anlama gelir?</b>{m.ornek}</div>}
-      <div className="mk-foto">
-        <button type="button" aria-expanded={foto} onClick={()=>goster(!foto)}>
-          {foto?'Fotoğrafı kapat':'Temsili fotoğraf ara'} <span aria-hidden="true">{foto?'−':'+'}</span>
+      {!hata && <div className="mk-foto">
+        <button type="button" onClick={()=>setSema(!sema)}>
+          {sema?'Makine görselini göster':'Teknik çizimi göster'}
         </button>
-        {foto && <Fotograf terim={m.ara}/>}
-      </div>
+      </div>}
     </div>
   </article>;
 }
@@ -76,7 +67,7 @@ export default function MakineKatalogu() {
     <div className="mk-ust">
       <div>
         <h2>Makine rehberi</h2>
-        <p>{kategoriler.length} kategori · {makineler.length} ekipman</p>
+        <p>{kategoriler.length} kategori · {makineler.length} ekipman · Görseller yapay zekâ ile hazırlanmıştır.</p>
       </div>
       <input type="search" aria-label="Makine ara" placeholder="Makine veya kullanım amacı ara"
         value={sorgu} onChange={e=>setSorgu(e.target.value)}/>
@@ -103,7 +94,7 @@ export default function MakineKatalogu() {
     })}
     <details className="mk-kaynak">
       <summary>Teknik kaynaklar ve görseller</summary>
-      <p>Şemalar ATKAS için çizildi ve ölçekli değildir. İsteğe bağlı fotoğraflar Wikimedia Commons arama sonuçlarıdır. Model ve donanım farklı olabilir.</p>
+      <p>Şemalar ATKAS için çizildi ve ölçekli değildir. Görseller temsilidir. Belirli bir marka veya modeli göstermez.</p>
       <a target="_blank" rel="noreferrer" href="https://tarimmakinalari.cu.edu.tr/storage/Serdar%20%C3%B6ztekin%20ders%20notu/Tarmek2%20hasat%20harman.pdf">Çukurova Üniversitesi · Hasat ve harman</a>
       <a target="_blank" rel="noreferrer" href="https://extension.psu.edu/planter-and-drill-maintenance">Penn State · Ekim düzenleri</a>
       <a target="_blank" rel="noreferrer" href="https://www.aef-online.org/aef-tour/">AEF · ISOBUS işlevleri</a>

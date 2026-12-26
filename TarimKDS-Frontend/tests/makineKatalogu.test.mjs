@@ -3,12 +3,20 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { makineler, kategoriler, makineAra } from '../src/data/makineler.ts';
 
-test('her ekipmanın ayrı çizimi, açıklaması ve fotoğraf sorgusu var',()=>{
+test('her ekipmanın ayrı çizimi, açıklaması ve yerel görseli var',()=>{
   const kaynak = readFileSync(new URL('../src/components/rehber/MakineCizimi.tsx',import.meta.url),'utf8');
   const kimlikler = Array.from(kaynak.matchAll(/case '([a-z]+)':/g), eslesme=>eslesme[1]);
   assert.deepEqual(kimlikler.sort(), makineler.map(m=>m.id).sort());
   assert.equal(new Set(makineler.map(m=>m.ad)).size, makineler.length);
-  assert.ok(makineler.every(m=>m.ara && m.parca && m.kullanim && m.amac));
+  const konumlar = new Set();
+  for (const {gorsel:[dosya,hucre]} of makineler) {
+    assert.ok(Number.isInteger(hucre) && hucre>=0 && hucre<6);
+    konumlar.add(dosya+'-'+hucre);
+    const jpg = readFileSync(new URL('../src/data/makine-gorselleri/'+dosya+'.jpg',import.meta.url));
+    assert.equal(jpg.readUInt16BE(0),0xffd8);
+  }
+  assert.equal(konumlar.size,makineler.length);
+  assert.ok(makineler.every(m=>m.parca && m.kullanim && m.amac));
 });
 test('kategori sırası, kapsamı ve akıllı tarım açıklamaları',()=>{
   assert.equal(kategoriler.length,10);
