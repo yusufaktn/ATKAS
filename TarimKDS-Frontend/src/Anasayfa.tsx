@@ -1,10 +1,20 @@
 // ATKAS_PRO_9
 // ATKAS_ANA_V7
-import {lazy, Suspense, useState} from 'react';
+import {lazy, Suspense, useState, useEffect} from 'react';
 const MakineKatalogu = lazy(() => import('./components/rehber/MakineKatalogu.tsx'));
 import './atkas-ana7.css';
 export function Anasayfa({oturumVar,onGiris,onPanel,onHarita}:{onPanel:()=>void;onHarita:()=>void;oturumVar:boolean;onGiris:()=>void}){
 const [makinelerAcik, setMakinelerAcik] = useState(false);
+useEffect(()=>{
+  function kataloguAc() {
+    if (window.location.hash !== '#ak-makineler') return;
+    setMakinelerAcik(true);
+    document.getElementById('ak-makineler')?.scrollIntoView();
+  }
+  kataloguAc();
+  window.addEventListener('hashchange', kataloguAc);
+  return () => window.removeEventListener('hashchange', kataloguAc);
+},[]);
 const [uzman,sec]=useState(false);
 return (<div className="ak7" id="ak-bas">
 <header><div className="wrap head"><a className="word" href="#ak-bas" aria-label="ATKAS ana sayfa"><img src="/ak7/logo.webp" alt="ATKAS"/></a>

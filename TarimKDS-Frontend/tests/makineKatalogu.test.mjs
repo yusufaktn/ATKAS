@@ -1,14 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makineler, makineAra } from '../src/data/makineler.ts';
+import { readFileSync } from 'node:fs';
+import { makineler, kategoriler, makineAra } from '../src/data/makineler.ts';
 
-test('26 makinenin adı tekil ve fotoğraf sorgusu var', () => {
-  assert.equal(new Set(makineler.map(m => m.ad)).size, 26);
-  assert.ok(makineler.every(m => m.fotografAramalari.length > 0));
+test('her ekipmanın ayrı çizimi, açıklaması ve fotoğraf sorgusu var',()=>{
+  const kaynak = readFileSync(new URL('../src/components/rehber/MakineCizimi.tsx',import.meta.url),'utf8');
+  const kimlikler = Array.from(kaynak.matchAll(/case '([a-z]+)':/g), eslesme=>eslesme[1]);
+  assert.deepEqual(kimlikler.sort(), makineler.map(m=>m.id).sort());
+  assert.equal(new Set(makineler.map(m=>m.ad)).size, makineler.length);
+  assert.ok(makineler.every(m=>m.ara && m.parca && m.kullanim && m.amac));
 });
-
-test('Türkçe metin ile kategori birlikte süzülür', () => {
-  assert.equal(makineAra(' MAKARASI ', 'Taşıma ve sulama')[0].ad, 'Sulama makarası');
-  assert.deepEqual(makineAra('pulluk', 'Taşıma ve sulama'), []);
-  assert.equal(makineAra('', '').length, 26);
+test('kategori sırası, kapsamı ve akıllı tarım açıklamaları',()=>{
+  assert.equal(kategoriler.length,10);
+  assert.equal(kategoriler.at(-1),'Akıllı tarım');
+  const enAz=[10,8,6,6,12,8,8,6,6,10];
+  kategoriler.forEach((k,i)=>assert.ok(makineAra('',k).length>=enAz[i],k));
+  assert.ok(makineAra('','Akıllı tarım').every(m=>m.akis.length===3 && m.ornek));
+});
+test('ad, kullanım ve Türkçe yazım çeşitleri aranır',()=>{
+  assert.equal(makineAra(' MAKARASI ', 'Sulama')[0].ad,'Sulama makarası');
+  assert.equal(makineAra('doner kulakli','')[0].id,'reverse');
+  assert.equal(makineAra('biçer döver','Hasat').filter(m=>m.ad.endsWith('biçerdöver')).length,3);
+  assert.equal(makineAra('hassas ekim makinası','Akıllı tarım')[0].id,'smartseed');
+  assert.deepEqual(makineAra('pulluk','Sulama'),[]);
 });

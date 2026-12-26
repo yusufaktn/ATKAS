@@ -1,307 +1,151 @@
-export const makineler = [
-  {
-    "ad": "Pulluk",
-    "kategori": "Toprak işleme",
-    "turler": "Kulaklı, döner kulaklı, diskli",
-    "amac": "Toprağı kesip devirerek bitki artıklarını gömer.",
-    "kullanim": "Toprak tavındayken sürüm yapılır; derinlik ve çekiş ayarı modele göre belirlenir.",
-    "fotografAramalari": [
-      "mouldboard plough",
-      "reversible plough",
-      "disc plough"
-    ]
-  },
-  {
-    "ad": "Kültivatör",
-    "kategori": "Toprak işleme",
-    "turler": "Yaylı, sabit ayaklı, kazayağı",
-    "amac": "Toprağı devirmeden gevşetir ve yabancı ot kontrolüne yardımcı olur.",
-    "kullanim": "Ayak aralığı ve derinlik toprak koşullarına göre seçilir.",
-    "fotografAramalari": [
-      "spring tine cultivator",
-      "rigid tine cultivator",
-      "duckfoot cultivator"
-    ]
-  },
-  {
-    "ad": "Diskaro",
-    "kategori": "Toprak işleme",
-    "turler": "Ofset, tandem, bağımsız diskli",
-    "amac": "Kesekleri parçalar ve yüzey artıklarını karıştırır.",
-    "kullanim": "Disk açısı ve çalışma derinliği üretici kılavuzuna göre ayarlanır.",
-    "fotografAramalari": [
-      "offset disc harrow",
-      "tandem disc harrow",
-      "compact disc harrow"
-    ]
-  },
-  {
-    "ad": "Dipkazan",
-    "kategori": "Toprak işleme",
-    "turler": "Tek ayaklı, çok ayaklı",
-    "amac": "Sıkışmış alt toprak katmanını kırmaya yardımcı olur.",
-    "kullanim": "Sıkışma derinliği belirlenmeden kullanılmamalıdır.",
-    "fotografAramalari": [
-      "single tine subsoiler",
-      "multi tine subsoiler"
-    ]
-  },
-  {
-    "ad": "Çizel",
-    "kategori": "Toprak işleme",
-    "turler": "Yaylı, rijit ayaklı",
-    "amac": "Toprağı devirmeden derin gevşetir.",
-    "kullanim": "Toprak nemi ve traktör çekiş kapasitesi değerlendirilir.",
-    "fotografAramalari": [
-      "spring tine chisel plow",
-      "rigid chisel plow"
-    ]
-  },
-  {
-    "ad": "Rotovatör",
-    "kategori": "Toprak işleme",
-    "turler": "Yatay milli, kaydırmalı",
-    "amac": "Dönen bıçaklarla toprağı parçalar.",
-    "kullanim": "Kuyruk mili devri ve koruyucular model kılavuzuna uygun olmalıdır.",
-    "fotografAramalari": [
-      "rotary tiller tractor",
-      "side shift rotary tiller"
-    ]
-  },
-  {
-    "ad": "Tırmık",
-    "kategori": "Toprak işleme",
-    "turler": "Dişli, yaylı, döner",
-    "amac": "Yüzeyi düzeltir ve küçük kesekleri dağıtır.",
-    "kullanim": "Tohum yatağı hazırlığında uygun yüzey koşullarında kullanılır.",
-    "fotografAramalari": [
-      "tooth harrow",
-      "spring tine harrow",
-      "rotary harrow"
-    ]
-  },
-  {
-    "ad": "Merdane",
-    "kategori": "Toprak işleme",
-    "turler": "Düz, halkalı, kafesli",
-    "amac": "Tohum yatağını bastırır ve düzeltir.",
-    "kullanim": "Aşırı nemli toprakta sıkışma riski değerlendirilir.",
-    "fotografAramalari": [
-      "smooth agricultural roller",
-      "cambridge roller",
-      "cage roller"
-    ]
-  },
-  {
-    "ad": "Havalı ekim makinesi",
-    "kategori": "Ekim ve dikim",
-    "turler": "Vakumlu, basınçlı hassas ekim",
-    "amac": "Tohumları sıra üzerinde belirli aralıklarla bırakır.",
-    "kullanim": "Tohum diski, sıra arası ve ekim normu ürüne göre kalibre edilir.",
-    "fotografAramalari": [
-      "vacuum precision planter",
-      "positive pressure precision planter"
-    ]
-  },
-  {
-    "ad": "Hububat mibzeri",
-    "kategori": "Ekim ve dikim",
-    "turler": "Mekanik, pnömatik",
-    "amac": "Hububat tohumunu sıralara dağıtır.",
-    "kullanim": "Ekim normu deneme kalibrasyonuyla doğrulanır.",
-    "fotografAramalari": [
-      "mechanical seed drill",
-      "pneumatic seed drill"
-    ]
-  },
-  {
-    "ad": "Patates dikim makinesi",
-    "kategori": "Ekim ve dikim",
-    "turler": "Kaşıklı, bantlı",
-    "amac": "Yumruları açılan sıralara yerleştirir.",
-    "kullanim": "Yumru boyutu ve sıra aralığı modele göre seçilir.",
-    "fotografAramalari": [
-      "cup potato planter",
-      "belt potato planter"
-    ]
-  },
-  {
-    "ad": "Fide dikim makinesi",
-    "kategori": "Ekim ve dikim",
-    "turler": "Yarı otomatik, otomatik",
-    "amac": "Fideleri düzenli aralıklarla toprağa yerleştirir.",
-    "kullanim": "Fide boyutu ve dikim derinliği kontrol edilir.",
-    "fotografAramalari": [
-      "semi automatic transplanter",
-      "automatic transplanter"
-    ]
-  },
-  {
-    "ad": "Gübre serpme makinesi",
-    "kategori": "Gübreleme ve bakım",
-    "turler": "Tek diskli, çift diskli, sarkaçlı",
-    "amac": "Granül gübreyi yüzeye dağıtır.",
-    "kullanim": "Dağılım genişliği ve doz kalibrasyonu gübreye göre yapılır.",
-    "fotografAramalari": [
-      "single disc fertilizer spreader",
-      "twin disc fertilizer spreader",
-      "pendulum fertilizer spreader"
-    ]
-  },
-  {
-    "ad": "Çiftlik gübresi dağıtıcı",
-    "kategori": "Gübreleme ve bakım",
-    "turler": "Yatay tamburlu, dikey tamburlu",
-    "amac": "Katı organik gübreyi araziye dağıtır.",
-    "kullanim": "Yük kapasitesi ve dağılım ayarı kontrol edilir.",
-    "fotografAramalari": [
-      "horizontal beater manure spreader",
-      "vertical beater manure spreader"
-    ]
-  },
-  {
-    "ad": "Tarla pülverizatörü",
-    "kategori": "Gübreleme ve bakım",
-    "turler": "Asılır, çekilir",
-    "amac": "Bitki koruma ürünlerini püskürtür.",
-    "kullanim": "Etiket, meme kalibrasyonu, hava koşulları ve kişisel koruma şartları izlenir.",
-    "fotografAramalari": [
-      "mounted field sprayer",
-      "trailed field sprayer"
-    ]
-  },
-  {
-    "ad": "Atomizör",
-    "kategori": "Gübreleme ve bakım",
-    "turler": "Asılır, çekilir, kuleli",
-    "amac": "Hava akımıyla bahçe bitkilerine püskürtme yapar.",
-    "kullanim": "Sürüklenme riski ve ürün etiketi dikkate alınır.",
-    "fotografAramalari": [
-      "mounted orchard sprayer",
-      "trailed orchard sprayer",
-      "tower orchard sprayer"
-    ]
-  },
-  {
-    "ad": "Ara çapa makinesi",
-    "kategori": "Gübreleme ve bakım",
-    "turler": "Mekanik, kameralı",
-    "amac": "Sıra aralarında yabancı ot kontrolü sağlar.",
-    "kullanim": "Bitki sıralarına uygun ayar ve güvenli mesafe gerekir.",
-    "fotografAramalari": [
-      "row crop cultivator",
-      "camera guided hoe"
-    ]
-  },
-  {
-    "ad": "Ot biçme makinesi",
-    "kategori": "Hasat ve yem",
-    "turler": "Diskli, tamburlu, parmaklı",
-    "amac": "Yem bitkilerini biçer.",
-    "kullanim": "Koruyucular ve biçim yüksekliği kontrol edilir.",
-    "fotografAramalari": [
-      "disc mower",
-      "drum mower",
-      "sickle bar mower"
-    ]
-  },
-  {
-    "ad": "Ot toplama tırmığı",
-    "kategori": "Hasat ve yem",
-    "turler": "Yıldızlı, döner",
-    "amac": "Biçilmiş otu namlu halinde toplar.",
-    "kullanim": "Ot nemi ve toplama yüksekliği değerlendirilir.",
-    "fotografAramalari": [
-      "wheel hay rake",
-      "rotary hay rake"
-    ]
-  },
-  {
-    "ad": "Balya makinesi",
-    "kategori": "Hasat ve yem",
-    "turler": "Yuvarlak, kare",
-    "amac": "Kuru ot veya samanı balyalar.",
-    "kullanim": "Nem ve balya yoğunluğu modele göre kontrol edilir.",
-    "fotografAramalari": [
-      "round baler",
-      "square baler"
-    ]
-  },
-  {
-    "ad": "Silaj makinesi",
-    "kategori": "Hasat ve yem",
-    "turler": "Tek sıralı, çok sıralı",
-    "amac": "Yem bitkisini parçalayarak silaj hazırlığı yapar.",
-    "kullanim": "Hasat olgunluğu ve parçalama ayarı kontrol edilir.",
-    "fotografAramalari": [
-      "single row forage harvester",
-      "multi row forage harvester"
-    ]
-  },
-  {
-    "ad": "Patates söküm makinesi",
-    "kategori": "Hasat ve yem",
-    "turler": "Elekli, bantlı",
-    "amac": "Yumruları topraktan ayırır.",
-    "kullanim": "Yumru hasarını azaltacak derinlik ve hız seçilir.",
-    "fotografAramalari": [
-      "potato spinner digger",
-      "potato conveyor harvester"
-    ]
-  },
-  {
-    "ad": "Dal parçalama makinesi",
-    "kategori": "Hasat ve yem",
-    "turler": "Çekiçli, bıçaklı",
-    "amac": "Budama artıklarını parçalar.",
-    "kullanim": "İzin verilen dal çapı ve koruyucular kontrol edilir.",
-    "fotografAramalari": [
-      "flail mulcher",
-      "knife wood chipper"
-    ]
-  },
-  {
-    "ad": "Römork",
-    "kategori": "Taşıma ve sulama",
-    "turler": "Tek dingilli, çift dingilli, damperli",
-    "amac": "Ürün ve malzeme taşır.",
-    "kullanim": "Yük sınırı, fren ve bağlantı uygunluğu kontrol edilir.",
-    "fotografAramalari": [
-      "single axle farm trailer",
-      "tandem axle farm trailer",
-      "tipping farm trailer"
-    ]
-  },
-  {
-    "ad": "Su tankeri",
-    "kategori": "Taşıma ve sulama",
-    "turler": "Çekilir, pompalı",
-    "amac": "Su taşır ve uygun donanımla dağıtır.",
-    "kullanim": "Tank kapasitesi, bağlantılar ve frenler kontrol edilir.",
-    "fotografAramalari": [
-      "tractor agricultural water tanker trailer",
-      "tractor agricultural water tanker trailer pump"
-    ]
-  },
-  {
-    "ad": "Sulama makarası",
-    "kategori": "Taşıma ve sulama",
-    "turler": "Tamburlu, yağmurlama tabancalı",
-    "amac": "Hortumu kontrollü sararak sulama yapar.",
-    "kullanim": "Basınç ve uygulama miktarı üretici kılavuzuna göre belirlenir.",
-    "fotografAramalari": [
-      "irrigation hose reel",
-      "irrigation rain gun reel"
-    ]
-  }
-];
+export const kategoriler = [
+  "Toprak işleme",
+  "Ekim ve dikim",
+  "Gübreleme",
+  "İlaçlama ve bitki koruma",
+  "Hasat",
+  "Yem bitkileri ve hayvancılık",
+  "Bahçe ve bağ",
+  "Taşıma ve yükleme",
+  "Sulama",
+  "Akıllı tarım"
+] as const;
+
+interface Kayit {
+  id: string;
+  ad: string;
+  kategori: typeof kategoriler[number];
+  parca: string;
+  amac: string;
+  kullanim: string;
+  ara: string;
+  akis?: readonly [string,string,string];
+  ornek?: string;
+}
+
+const liste = [
+  // Toprak işleme
+  {id: "plow", ad: "Kulaklı pulluk", kategori: "Toprak işleme", parca: "Kavisli kulak", amac: "Anız ve bitki kalıntılarını toprağa karıştırır.", kullanim: "Uç demiri toprağı alttan keser. Eğri kulak, kesilmiş toprak şeridini yana çevirir.", ara: "mouldboard plough"},
+  {id: "discplow", ad: "Diskli pulluk", kategori: "Toprak işleme", parca: "İçbükey diskler", amac: "Sert veya bitki artığı bulunan zeminde sürüm yapar.", kullanim: "Açılı diskler ilerledikçe döner, toprağı kesip yana taşır. Diskaroya göre daha büyük ve ayrı gövdeleri vardır.", ara: "disc plough"},
+  {id: "reverse", ad: "Döner kulaklı pulluk", kategori: "Toprak işleme", parca: "Karşılıklı gövdeler", amac: "Gidiş ve dönüşte toprağı aynı yana yatırır.", kullanim: "Parsel sonunda şasi çevrilir ve karşı sıradaki gövdeler devreye girer. Böylece ortada sırt veya açık karık oluşumu azalır.", ara: "reversible mouldboard plough"},
+  {id: "cult", ad: "Kültivatör", kategori: "Toprak işleme", parca: "Yaylı ayak", amac: "Yüzeyi gevşetir ve genç yabancı otları söker.", kullanim: "Esneyen ayakların uçları üst katmanı kabartır. Geniş uçlu tipler ot köklerini yüzeye yakın keser.", ara: "spring tine cultivator"},
+  {id: "harrow", ad: "Diskaro", kategori: "Toprak işleme", parca: "Ortak milli disk grupları", amac: "Sürümden kalan kesekleri ufalar ve anızı yüzeyde karıştırır.", kullanim: "Aynı mile dizilen diskler zeminde yuvarlanır. Karşı açılı ikinci grup ilk grubun işlediği toprağı yeniden keser.", ara: "disc harrow"},
+  {id: "ripper", ad: "Dipkazan", kategori: "Toprak işleme", parca: "Derin çalışan tek ayak", amac: "Kökleri sınırlayan sıkışmış alt tabakayı çatlatır.", kullanim: "Dar uç sert tabakanın altından geçer ve toprağı devirmeden kaldırır. Kullanım kararı sıkışma derinliğine göre verilir.", ara: "subsoiler single leg"},
+  {id: "chisel", ad: "Çizel", kategori: "Toprak işleme", parca: "Sağlam kavisli ayaklar", amac: "Toprağı tamamen çevirmeden kabartır.", kullanim: "Aralıklı ayaklar ilerlerken toprakta çatlaklar oluşturur. Yüzeydeki anızın bir bölümü yerinde kalır.", ara: "chisel plough"},
+  {id: "tiller", ad: "Rotovatör", kategori: "Toprak işleme", parca: "Yatay bıçak rotoru", amac: "Sebze ve fide yataklarında toprağı ufalar.", kullanim: "Traktörün kuyruk mili yatay rotoru çevirir. L biçimli bıçaklar toprağı keser, arka kapak yüzeyi düzeltir.", ara: "rotary tiller tractor"},
+  {id: "tooth", ad: "Dişli tırmık", kategori: "Toprak işleme", parca: "Sık dişli çerçeve", amac: "Ekim öncesi küçük kesekleri dağıtır ve yüzeyi düzler.", kullanim: "Sıralı dişler sığ çalışır. Çıkıntılı yerlerden aldıkları gevşek toprağı küçük çukurlara taşır.", ara: "spike tooth harrow"},
+  {id: "roller", ad: "Halkalı merdane", kategori: "Toprak işleme", parca: "Döküm halkalar", amac: "Tohum ile toprak temasını artırır.", kullanim: "Halkalar yüzeyi bastırır ve gevşek kesekleri kırar. Çok ıslak zeminde sıkışma riski artar.", ara: "Cambridge roller agriculture"},
+
+  // Ekim ve dikim
+  {id: "drill", ad: "Hububat mibzeri", kategori: "Ekim ve dikim", parca: "Oluklu makara", amac: "Buğday, arpa ve benzeri küçük tohumları sıralara dağıtır.", kullanim: "Uzun sandığın altındaki makaralar döndükçe tohumlar borulara düşer. Her boru bir ekici ayağa ulaşır.", ara: "grain seed drill"},
+  {id: "vacuum", ad: "Havalı hassas ekim makinesi", kategori: "Ekim ve dikim", parca: "Vakumlu delikli disk", amac: "Mısır ve ayçiçeği gibi iri tohumları tek tek yerleştirir.", kullanim: "Vakum her deliğe bir tohum tutar. Disk bırakma noktasına gelince emiş kesilir ve tohum çizinin içine düşer.", ara: "pneumatic precision planter"},
+  {id: "plate", ad: "Mekanik tek dane ekim makinesi", kategori: "Ekim ve dikim", parca: "Hücreli plaka", amac: "İri tohumları belirli sıra üzeri aralıklarla eker.", kullanim: "Tohum boyuna uygun hücreler dolup boşalır. Hareketi yer tekerinden alan düzen, ilerleme ile bırakma sıklığını eşler.", ara: "mechanical plate planter"},
+  {id: "notill", ad: "Doğrudan ekim mibzeri", kategori: "Ekim ve dikim", parca: "Anız kesici disk", amac: "Önceden sürülmemiş zeminde dar bir ekim çizisi açar.", kullanim: "Öndeki disk anızı keser. Arkadaki açıcı tohumu yerleştirir, baskı tekeri çiziyi kapatır.", ara: "no till seed drill"},
+  {id: "potatoplant", ad: "Patates dikim makinesi", kategori: "Ekim ve dikim", parca: "Kaşıklı zincir", amac: "Tohumluk yumruları sıra halinde diker.", kullanim: "Zincirdeki kaşıklar depodan yumru alır. Yumru açılmış karığa düşer, kapatıcı diskler üzerinde sırt oluşturur.", ara: "potato planter cups"},
+  {id: "seedling", ad: "Fide dikim makinesi", kategori: "Ekim ve dikim", parca: "Döner fide yuvaları", amac: "Domates, biber ve lahana fidelerini sıraya taşır.", kullanim: "Yuvaya yerleştirilen köklü fide açıcıya bırakılır. Yan tekerler kök çevresindeki toprağı sıkıştırır.", ara: "vegetable seedling transplanter"},
+  {id: "bulb", ad: "Sarımsak dikim makinesi", kategori: "Ekim ve dikim", parca: "Dişli taşıyıcı bant", amac: "Sarımsak dişlerini çoklu sıralara paylaştırır.", kullanim: "Hazneden alınan dişler küçük taşıma cepleriyle açıcı borulara aktarılır. Diş boyunun benzer olması akışı düzenler.", ara: "garlic planter machine"},
+  {id: "mulch", ad: "Malç serme ve fide dikim makinesi", kategori: "Ekim ve dikim", parca: "Film rulosu ve delici", amac: "Sebze sırtını örter ve örtüden fide diker.", kullanim: "Rulo filmi yatağa yayar. Delici başlık eşit aralıklı boşluklar açar, fide kökleri bu boşluklardan toprağa girer.", ara: "plastic mulch transplanter"},
+  {id: "tray", ad: "Viyol ekim makinesi", kategori: "Ekim ve dikim", parca: "Vakumlu iğne sırası", amac: "Fidelikte her viyol gözüne tohum bırakır.", kullanim: "Vakumlu uçlar küçük tohumları alır. Tabla ilerleyince uçlar gözlerin üzerinde tohumu bırakır. Tohumlar önce burada fideye dönüşür.", ara: "nursery tray seeder"},
+
+  // Gübreleme
+  {id: "single", ad: "Tek diskli gübre serpme makinesi", kategori: "Gübreleme", parca: "Tek savurucu disk", amac: "Granül gübreyi yüzeye yayar.", kullanim: "Hazneden inen taneler tek döner diskin kanatlarına çarpar. Kanatlar gübreyi yelpaze biçiminde savurur.", ara: "single disc fertilizer spreader"},
+  {id: "double", ad: "Çift diskli gübre serpme makinesi", kategori: "Gübreleme", parca: "İki savurucu disk", amac: "Geniş şeritlerde sağa ve sola dağıtım yapar.", kullanim: "İki disk ayrı dağılım desenleri oluşturur. Geçişlerin örtüşme miktarı, şerit boyunca gübrenin eşitliğini belirler.", ara: "twin disc fertilizer spreader"},
+  {id: "band", ad: "Sıra arası gübreleme makinesi", kategori: "Gübreleme", parca: "Bant açıcı ayaklar", amac: "Gübreyi tüm alana yaymadan bitki sıralarının yanına verir.", kullanim: "Ölçülü besleme boruları granülleri ayaklara iletir. Her ayak bitki sırasının yanında dar bir gübre bandı açar.", ara: "fertilizer side dresser"},
+  {id: "manure", ad: "Katı çiftlik gübresi dağıtıcı", kategori: "Gübreleme", parca: "Taban zinciri ve parçalayıcı", amac: "Katı hayvan gübresini tarla yüzeyine dağıtır.", kullanim: "Kasanın hareketli tabanı yükü arkaya iter. Döner tamburlar yığınları parçalayarak dışarı atar.", ara: "manure spreader beaters"},
+  {id: "slurry", ad: "Sıvı gübre tankeri", kategori: "Gübreleme", parca: "Sürüklenen hortumlar", amac: "Sıvı çiftlik gübresini toprağa yakın şeritler halinde bırakır.", kullanim: "Tanker çıkışındaki dağıtıcı akışı çok sayıda hortuma böler. Her hortum kendi şeridine boşalır.", ara: "slurry tanker trailing hose"},
+  {id: "inject", ad: "Sıvı gübre enjektörü", kategori: "Gübreleme", parca: "Yarık açıcı disk", amac: "Sıvı gübreyi yüzey altına yerleştirir.", kullanim: "Ön diskler dar yarıklar açar. Arkadaki borular sıvıyı bu yarıklara iletir, kapatıcılar toprağı üzerine toplar.", ara: "slurry injector discs"},
+  {id: "fertigate", ad: "Gübreleme ünitesi", kategori: "Gübreleme", parca: "Venturi ve dozaj hattı", amac: "Suda çözünmüş besinleri sulama ağına katar.", kullanim: "Daralan kesitteki basınç farkı tanktan çözelti çeker. Filtre ve geri akış koruması bulunan hat karışımı dağıtır.", ara: "fertigation venturi injector"},
+
+  // İlaçlama ve bitki koruma
+  {id: "boom", ad: "Tarla tipi pülverizatör", kategori: "İlaçlama ve bitki koruma", parca: "Yatay püskürtme kolları", amac: "Alçak tarla bitkilerinin üzerinde geniş bir şeridi kaplar.", kullanim: "Pompa sıvıyı yatay boruya yollar. Düzenli aralıklı memelerden çıkan yelpazeler yan yana örtüşür.", ara: "tractor field boom sprayer"},
+  {id: "mist", ad: "Bahçe tipi atomizör", kategori: "İlaçlama ve bitki koruma", parca: "Eksenel fan", amac: "Damlacıkları meyve ağaçlarının taç bölgesine taşır.", kullanim: "Fan, çevresindeki memelerden çıkan damlacıkları hava akımıyla iki yana yöneltir. Hedef ağacın yapraklı kısmıdır.", ara: "orchard airblast sprayer"},
+  {id: "tower", ad: "Kule tipi bağ pülverizatörü", kategori: "İlaçlama ve bitki koruma", parca: "Dikey hava çıkışları", amac: "Asma ve dar meyve duvarlarının farklı yüksekliklerine ulaşır.", kullanim: "Dikey kule üzerindeki çıkışlar hava ve damlacıkları yatay yollar. Üst ve alt bölümler taç yüksekliğine göre ayrılabilir.", ara: "vineyard tower sprayer"},
+  {id: "back", ad: "Sırt pülverizatörü", kategori: "İlaçlama ve bitki koruma", parca: "Pompalı depo ve el lansı", amac: "Küçük alanlar ve tekil bitkiler için taşınabilir uygulama sağlar.", kullanim: "Sırtta taşınan tankı el pompası veya elektrikli pompa besler. Lansın ucundaki tek meme sıvıyı damlalara ayırır.", ara: "knapsack sprayer"},
+  {id: "selfspray", ad: "Kendi yürür pülverizatör", kategori: "İlaçlama ve bitki koruma", parca: "Yüksek açıklıklı şasi", amac: "Boylanmış bitkilerin üzerinde kollarını taşıyarak ilerler.", kullanim: "Motor, depo ve kabin aynı araçtadır. Yüksek gövde sıraların üzerinden geçerken tekerlekler sıra aralarında kalır.", ara: "self propelled crop sprayer"},
+  {id: "hoe", ad: "Sıra arası çapa makinesi", kategori: "İlaçlama ve bitki koruma", parca: "Kazayağı bıçakları", amac: "Sıralar arasındaki yabancı otları mekanik olarak keser.", kullanim: "Koruyucular kültür bitkisini ayırır. Yatay bıçaklar iki bitki sırası arasından geçerek yabancı ot köklerini keser.", ara: "inter row cultivator"},
+  {id: "trap", ad: "Feromon tuzağı", kategori: "İlaçlama ve bitki koruma", parca: "Cezbedici kapsül ve yapışkan taban", amac: "Hedef zararlının uçuş dönemini izlemeye yardım eder.", kullanim: "Türe özel koku belirli böcekleri tuzağa çeker. Tarihli yakalama sayıları karşılaştırılır. Tek bir sayım uygulama kararı vermez.", ara: "delta pheromone trap"},
+
+  // Hasat
+  {id: "walker", ad: "Sarsaklı biçerdöver", kategori: "Hasat", parca: "Batör ve basamaklı sarsak", amac: "Buğday ve arpa gibi ürünlerde biçme, harman ve temizlemeyi birleştirir.", kullanim: "Tabla sapları içeri alır. Enine batör başaktan daneyi ayırır. Basamaklı sarsaklar samanı ilerletirken kalan daneler aşağı düşer.", ara: "straw walker combine harvester"},
+  {id: "axial", ad: "Aksiyal rotorlu biçerdöver", kategori: "Hasat", parca: "Boyuna rotor", amac: "Harman ve ayırmayı uzun bir rotor boyunca yapar.", kullanim: "Ürün rotor ile kafes arasında spiral biçimde ilerler. Daneler kafesin açıklıklarından alta geçer, sap arkadan çıkar.", ara: "axial flow rotary combine"},
+  {id: "hybrid", ad: "Hibrit biçerdöver", kategori: "Hasat", parca: "Ön batör ve ayırıcı rotorlar", amac: "İki farklı harman ve ayırma düzenini tek gövdede birleştirir.", kullanim: "Önce enine batör harman yapar. Arkadaki boyuna rotorlar sap içindeki daneyi ayırmayı sürdürür.", ara: "hybrid combine harvester rotors"},
+  {id: "cornhead", ad: "Mısır hasat tablası", kategori: "Hasat", parca: "Sıra ayırıcı burunlar", amac: "Biçerdöverin önünde dane mısır hasadı için koçanları toplar.", kullanim: "Sivri burunlar sapları sıralara ayırır. Merdaneler sapı aşağı çeker, koçanlar harman ünitesine gider. Tabla farklı gövdelere takılabilir.", ara: "combine harvester corn header"},
+  {id: "sunhead", ad: "Ayçiçeği hasat tablası", kategori: "Hasat", parca: "Uzun toplama tavaları", amac: "Olgun ayçiçeği başlarını biçerdövere aktarır.", kullanim: "Saplar dar aralıklardan geçer. Bıçak başı keser, tavalar dökülen taneleri tutar ve helezona yönlendirir.", ara: "sunflower header combine"},
+  {id: "potatodig", ad: "Patates sökme makinesi", kategori: "Hasat", parca: "Sökücü bıçak ve elek bandı", amac: "Toprak altındaki yumruları çıkarıp topraktan ayırır.", kullanim: "Geniş bıçak sırtı alttan kaldırır. Aralıklı çubukların arasından toprak dökülürken yumrular bant üzerinde ilerler.", ara: "potato digger web elevator"},
+  {id: "onion", ad: "Soğan sökme makinesi", kategori: "Hasat", parca: "Sığ kesici ve namlu düzeni", amac: "Soğanları yüzeye kaldırıp kuruma için şerit halinde bırakır.", kullanim: "Kesici soğanın altından geçer. Elek köklerdeki toprağı ayırır, çıkış kılavuzları başları bir şeritte toplar.", ara: "onion windrower harvester"},
+  {id: "bean", ad: "Taze fasulye toplama makinesi", kategori: "Hasat", parca: "Taraklı toplama tamburu", amac: "Yeşil baklaları bitkilerden tarayarak alır.", kullanim: "Esnek parmaklar bitki örtüsünün içinden geçer. Bant baklaları taşırken fan hafif yaprakları ayırır. Kuru fasulye harmanı ayrı bir işlemdir.", ara: "green bean harvester"},
+  {id: "silage", ad: "Kendi yürür silaj makinesi", kategori: "Hasat", parca: "Besleme merdanesi ve kıyıcı", amac: "Mısır veya biçilmiş yem bitkilerini kıyarak römorka üfler.", kullanim: "Ön tabla materyali toplar. Merdaneler sapları sıkıştırıp bıçak tamburuna verir. Kıyılmış yem yüksek borudan yan araca gider.", ara: "self propelled forage harvester maize"},
+  {id: "beet", ad: "Pancar hasat makinesi", kategori: "Hasat", parca: "Baş kesici ve sökücü", amac: "Şeker pancarının yapraklarını ayırır ve kökü çıkarır.", kullanim: "Ön düzen yaprakları alır. Kaldırıcılar kökü yüzeye çıkarır, yıldız biçimli temizleme çarkları toprağı ayırır.", ara: "sugar beet harvester"},
+  {id: "tomato", ad: "Sanayi domatesi hasat makinesi", kategori: "Hasat", parca: "Sarsıcı ve renk ayırıcı", amac: "Toplu olgunlaşan domatesleri bitkiden ayırır.", kullanim: "Kesilen bitki sarsıcıya taşınır. Ayrılan meyveler bant üzerinde ilerler, optik seçicili modellerde renk farkı ile ayıklama yapılır.", ara: "processing tomato harvester"},
+  {id: "cotton", ad: "Pamuk toplama makinesi", kategori: "Hasat", parca: "Dönen iğler", amac: "Açılmış kozalardaki lifli pamuğu toplar.", kullanim: "İğler bitki sıralarının içine girer ve lifi sarar. Sıyırıcı diskler lifi iğden alır, hava akımı depoya taşır.", ara: "cotton picker spindles"},
+  {id: "binder", ad: "Biçerbağlar", kategori: "Hasat", parca: "Kesici ve bağlama düzeneği", amac: "Tahılı sapıyla biçip demet haline getirir.", kullanim: "Parmaklı bıçak sapları keser. Taşıyıcı sapları biriktirir, düğümleyici bağlar. Daneler sonraki harman için başakta kalır.", ara: "reaper binder"},
+
+  // Yem bitkileri ve hayvancılık
+  {id: "mower", ad: "Diskli ot biçme makinesi", kategori: "Yem bitkileri ve hayvancılık", parca: "Döner kesici diskler", amac: "Çayır otu ve yoncayı keserek zemine yatırır.", kullanim: "Yan yana dönen disklerdeki serbest bıçaklar sapı dipten keser. Kesilen yem sonraki kurutma işlemine hazır olur.", ara: "disc mower hay tractor"},
+  {id: "tedder", ad: "Ot çevirme makinesi", kategori: "Yem bitkileri ve hayvancılık", parca: "Dağıtıcı yıldız rotorlar", amac: "Biçilmiş ot tabakasını havalandırır.", kullanim: "Yaylı parmaklar alttaki nemli otu kaldırıp geniş alana dağıtır. Daha fazla yüzey havayla temas eder.", ara: "rotary hay tedder"},
+  {id: "rake", ad: "Ot toplama tırmığı", kategori: "Yem bitkileri ve hayvancılık", parca: "Tırmık kolları ve namlu perdesi", amac: "Kuruyan otu balya makinesinin alacağı uzun şeride toplar.", kullanim: "Dönen kollar otu yana süpürür. Parmaklar belirli noktada kalkar ve otu aynı çizgi üzerinde bırakır.", ara: "rotary windrow hay rake"},
+  {id: "square", ad: "Küçük kare balya makinesi", kategori: "Yem bitkileri ve hayvancılık", parca: "Piston ve bağlayıcı", amac: "Kuru otu veya samanı köşeli balyalara sıkıştırır.", kullanim: "Toplayıcı otu hazneye alır. Piston ileri geri hareket ederek yemi sıkıştırır, düğümleyici ipi bağlar.", ara: "small square hay baler"},
+  {id: "round", ad: "Rulo balya makinesi", kategori: "Yem bitkileri ve hayvancılık", parca: "Dairesel sıkıştırma odası", amac: "Ot ve samanı silindirik balyalara dönüştürür.", kullanim: "Kemerler veya merdaneler gelen otu döndürür. Büyüyen rulo ağla sarılır ve arka kapaktan bırakılır.", ara: "round baler tractor"},
+  {id: "wrap", ad: "Balya sarma makinesi", kategori: "Yem bitkileri ve hayvancılık", parca: "Film taşıyıcı kol", amac: "Silajlık balyanın havayla temasını sınırlar.", kullanim: "Tabla balyayı kendi ekseninde çevirirken film kolu çevresinde dolaşır. Üst üste binen film katları balyayı kapatır.", ara: "silage bale wrapper"},
+  {id: "mixer", ad: "Yem karma ve dağıtma makinesi", kategori: "Yem bitkileri ve hayvancılık", parca: "Dikey helezon", amac: "Kaba ve yoğun yemleri aynı rasyonda karıştırır.", kullanim: "Konik helezon yemi yukarı kaldırır. Kenarlardan geri inen yem yeniden karışır ve yan banttan yemliğe aktarılır.", ara: "vertical feed mixer wagon"},
+  {id: "chopper", ad: "Çekilir silaj makinesi", kategori: "Yem bitkileri ve hayvancılık", parca: "Yan sıra ünitesi", amac: "Traktörle tek veya birkaç sıradaki silajlık mısırı biçer.", kullanim: "Sıra ağzı sapları çeker. Kuyruk milinden güç alan bıçaklar sapları kıyar ve borudan römorka gönderir.", ara: "tractor mounted maize forage harvester"},
+  {id: "milk", ad: "Seyyar sağım makinesi", kategori: "Yem bitkileri ve hayvancılık", parca: "Pulsatör ve sağım başlıkları", amac: "Sütü kapalı hatla güğüme taşır.", kullanim: "Pulsatör başlığın iç lastiği çevresindeki basıncı değiştirir. Emme ve dinlenme evreleri birbirini izler, süt hortumdan kaba ulaşır.", ara: "portable milking machine"},
+
+  // Bahçe ve bağ
+  {id: "prune", ad: "Akülü budama makası", kategori: "Bahçe ve bağ", parca: "Motorlu hareketli ağız", amac: "Bağ çubuklarını ve ince dalları keser.", kullanim: "Bataryadan beslenen motor hareketli bıçağı karşı ağza yaklaştırır. Dal iki ağız arasında kesilir.", ara: "electric pruning shears orchard"},
+  {id: "hedge", ad: "Bağ tepe alma makinesi", kategori: "Bahçe ve bağ", parca: "Dikey ve yatay kesici çubuklar", amac: "Asma sırasından dışarı uzayan sürgünleri kısaltır.", kullanim: "Taşıyıcı kolun yan ve üst bıçakları yaprak duvarını iki yönden izler. Sıranın dışına taşan uçlar kesilir.", ara: "vineyard hedge trimmer"},
+  {id: "leaf", ad: "Bağ yaprak alma makinesi", kategori: "Bahçe ve bağ", parca: "Emişli yaprak başlığı", amac: "Salkım çevresindeki yaprak yoğunluğunu azaltır.", kullanim: "Fan yaprağı ızgaraya yaklaştırır. Döner elemanlar seçilen bölgede yaprak ayasını ayırır ve salkım çevresini açar.", ara: "vineyard leaf remover"},
+  {id: "shred", ad: "Dal parçalama makinesi", kategori: "Bahçe ve bağ", parca: "Çekiçli rotor", amac: "Budama artıklarını küçük parçalara ayırır.", kullanim: "Dönen çekiçler dalları gövde içindeki karşı bıçaklara taşır. Küçülen parçalar zemine yayılır.", ara: "orchard flail mulcher pruning"},
+  {id: "intervine", ad: "Sıra üzeri bağ çapası", kategori: "Bahçe ve bağ", parca: "Gövde algılayan kol", amac: "Asma diplerindeki yabancı otları mekanik işler.", kullanim: "Yoklayıcı kol gövdeye değince bıçak yana çekilir. Gövdeyi geçince sıra içine tekrar döner.", ara: "vineyard inter vine weeder"},
+  {id: "shake", ad: "Ağaç gövde sarsıcısı", kategori: "Bahçe ve bağ", parca: "Kavrama çenesi ve örtü", amac: "Zeytin veya sert kabuklu meyveleri dalından düşürür.", kullanim: "Yastıklı çene gövdeyi kavrar. Kontrollü titreşim meyveyi ayırır, ters şemsiye biçimli örtü ürünü toplar.", ara: "olive trunk shaker umbrella"},
+  {id: "platform", ad: "Meyve hasat platformu", kategori: "Bahçe ve bağ", parca: "Yükselen çalışma tablası", amac: "Toplayıcıların farklı yükseklikteki meyvelere ulaşmasını sağlar.", kullanim: "Yükseltici düzen platformu taç seviyesine getirir. Bantlı modellerde meyve toplama noktasından kasaya taşınır.", ara: "orchard fruit picking platform"},
+  {id: "grape", ad: "Üzüm hasat makinesi", kategori: "Bahçe ve bağ", parca: "Sıra üstü tünel", amac: "Uygun terbiye sistemindeki bağ sırasını iki yandan kavrar.", kullanim: "Tünel içindeki esnek çubuklar asmayı sarsar. Alt toplama yüzeylerine düşen taneler yan bantlarla depoya çıkar.", ara: "grape harvester vineyard"},
+  {id: "auger", ad: "Fidan çukuru açma burgusu", kategori: "Bahçe ve bağ", parca: "Dikey helezon", amac: "Dikim noktalarında silindirik çukurlar açar.", kullanim: "Dönen uç toprağı keser. Spiral kanatlar çıkan toprağı yukarı ve çukur kenarına taşır.", ara: "tractor post hole digger orchard"},
+
+  // Taşıma ve yükleme
+  {id: "wagon", ad: "Tarım römorku", kategori: "Taşıma ve yükleme", parca: "Sabit platform ve kapaklar", amac: "Kasa, çuval ve tarım ürünlerini taşır.", kullanim: "Çeki oku traktöre bağlanır. Yük tabandan şasiye ve akslara aktarılır, yan kapaklar kasanın sınırını oluşturur.", ara: "agricultural farm trailer"},
+  {id: "tipper", ad: "Damperli römork", kategori: "Taşıma ve yükleme", parca: "Hidrolik kaldırma silindiri", amac: "Tahıl ve benzeri dökme ürünleri kasayı yatırarak boşaltır.", kullanim: "Silindir uzayınca kasa arka mafsal çevresinde döner. Eğim arttıkça yük açık arka kapaktan kayar.", ara: "tipping farm trailer"},
+  {id: "scoop", ad: "Arka kepçe", kategori: "Taşıma ve yükleme", parca: "Üç nokta bağlantısı", amac: "Kısa mesafede toprak ve dökme malzeme taşır.", kullanim: "Traktörün arka kaldırma kolları kepçeyi yükseltir. Devirme mafsalı haznenin ucunu aşağı indirerek yükü boşaltır.", ara: "tractor rear transport scoop"},
+  {id: "fork", ad: "Balya taşıma aparatı", kategori: "Taşıma ve yükleme", parca: "Uzun taşıma şişleri", amac: "Balya yükünü kaldırıcıya aktarır.", kullanim: "Şişler kuru balya gövdesine girer ve balyayı çerçeveye dayar. Film sarılı balyalarda delmeyen kıskaç kullanılır.", ara: "tractor bale spear"},
+  {id: "loader", ad: "Traktör ön yükleyici", kategori: "Taşıma ve yükleme", parca: "Çift kaldırma kolu", amac: "Gübre, silaj ve toprak gibi malzemeleri yüksek kasalara yükler.", kullanim: "Bir hidrolik devre kolları kaldırır, diğeri kepçenin açısını değiştirir. Böylece yükseklik ve boşaltma ayrı kontrol edilir.", ara: "tractor front loader bucket"},
+  {id: "tele", ad: "Teleskopik yükleyici", kategori: "Taşıma ve yükleme", parca: "İç içe uzayan bom", amac: "Paletleri ve balyaları ileriye veya yukarıya taşır.", kullanim: "Hidrolik bom içindeki bölümler uzar. Erişim mesafesi değiştikçe izin verilen yük de makinenin yük çizelgesine göre değişir.", ara: "agricultural telehandler forks"},
+  {id: "grain", ad: "Helezonlu tahıl aktarma arabası", kategori: "Taşıma ve yükleme", parca: "Katlanır boşaltma helezonu", amac: "Biçerdöverden tahılı alır ve nakliye aracına aktarır.", kullanim: "Alt helezon tahılı çıkışa besler. Eğik boru içindeki spiral, daneleri yukarı taşıyarak yandaki kasaya boşaltır.", ara: "grain cart auger wagon"},
+
+  // Sulama
+  {id: "pump", ad: "Kuyruk milli su pompası", kategori: "Sulama", parca: "Kardan mili ve çark", amac: "Traktörün dönme hareketini su akışına dönüştürür.", kullanim: "Kuyruk mili pompa çarkını döndürür. Su çarkın merkezinden girer, çevreye hızlanır ve çıkış hattına basılır.", ara: "tractor PTO irrigation water pump"},
+  {id: "water", ad: "Su tankeri", kategori: "Sulama", parca: "Silindirik depo ve çıkış vanası", amac: "Sabit su hattının olmadığı noktalara su taşır.", kullanim: "Depo suyu taşıma sırasında tutar. Alt çıkıştan yerçekimiyle veya pompa yardımıyla dağıtım yapılabilir.", ara: "farm water bowser"},
+  {id: "ditch", ad: "Kanal açma makinesi", kategori: "Sulama", parca: "Döner kazıcı çark", amac: "Yüzey suyunu iletecek veya uzaklaştıracak kanal açar.", kullanim: "Açılı döner çarkın kepçeleri topraktan parça alır. Çıkan malzeme yana atılır, arkada açık kanal kalır.", ara: "rotary ditcher tractor"},
+  {id: "reel", ad: "Sulama makarası", kategori: "Sulama", parca: "Hortum tamburu ve araba", amac: "Yağmurlama başlığını bir şerit boyunca hareket ettirir.", kullanim: "Açılmış hortum tambura yavaşça sarılırken başlık arabası geri çekilir. Hareket hızı aynı yere düşen su miktarını değiştirir.", ara: "hose reel irrigator"},
+  {id: "drip", ad: "Damla sulama hattı", kategori: "Sulama", parca: "Labirentli damlatıcı", amac: "Suyu bitki köklerinin yakınına küçük debilerle verir.", kullanim: "Filtrelenmiş su boruda ilerler. Damlatıcının iç kanalı basıncı düşürür ve çıkıştan damlalar halinde su bırakır.", ara: "drip irrigation emitter"},
+  {id: "sprinkler", ad: "Yağmurlama başlığı", kategori: "Sulama", parca: "Darbeli döner kol", amac: "Basınçlı suyu dairesel bir alana dağıtır.", kullanim: "Su jeti kola çarpar. Yayla dönen kol başlığı küçük adımlarla çevirir ve su farklı yönlere yayılır.", ara: "impact sprinkler agriculture"},
+  {id: "pivot", ad: "Merkez pivot sulama sistemi", kategori: "Sulama", parca: "Sabit merkez ve hareketli kuleler", amac: "Geniş alanı merkez çevresinde dönerek sular.", kullanim: "Su ortadaki sabit noktadan boru hattına girer. Tekerlekli kuleler ilerlerken sarkıt başlıklar dairesel bir iz oluşturur.", ara: "center pivot irrigation"},
+
+  // Akıllı tarım
+  {id: "gps", ad: "GPS ile paralel sürüş", kategori: "Akıllı tarım", parca: "Uydu konumu", amac: "Geçişler arasındaki boşlukları ve üst üste binmeyi azaltmaya yardımcı olur.", kullanim: "İlk geçişte iki nokta ile A–B doğrusu tanımlanır. Alıcı konumu bildirir, ekran ekipmanın iş genişliğine göre yan yana kılavuz çizgileri üretir. Sürücü sapma göstergesini izler.", ara: "tractor GPS guidance", akis: ["Uydu sinyali","Konum ve A–B hattı","Sürücüye yön"],ornek: "Kılavuz ekranı direksiyonu kendiliğinden çevirmez. Otomatik dümenleme için ayrıca uyumlu bir kumanda sistemi gerekir."},
+  {id: "rtk", ad: "RTK düzeltmeli otomatik dümenleme", kategori: "Akıllı tarım", parca: "Baz istasyonu ve alıcı", amac: "Aynı ekim izine farklı günlerde yeniden dönmeyi kolaylaştırır.", kullanim: "Konumu bilinen istasyon veya ağ, düzeltme verisini traktöre yollar. Alıcı bu veriyi uydu ölçümleriyle birleştirir. Dümenleme kontrolü hedef çizgiyle gerçek konum arasındaki farkı azaltır.", ara: "RTK GPS tractor base station", akis: ["Baz veya ağ","Düzeltilmiş konum","Direksiyon komutu"],ornek: "Sabit RTK çözümünde santimetre düzeyi mümkün olabilir. Bağlantı kesilirse veya ekipman yamaçta kayarsa aynı doğruluk garanti edilemez."},
+  {id: "smartseed", ad: "Akıllı hassas ekim makinesi", kategori: "Akıllı tarım", parca: "Elektrikli sıra motoru", amac: "Her ekim sırasını ayrı yönetir ve düzensiz tohum akışını fark ettirir.", kullanim: "Hız verisi ve hedef sıklık her sıranın motor devrini belirler. Tohum borusundaki optik sensör geçen taneleri sayar. Beklenen sayı ile ölçülen sayı farklıysa ekranda ilgili sıra işaretlenir.", ara: "electric precision seed planter", akis: ["Hız ve hedef sıklık","Sıra motoru","Tohum sayımı"],ornek: "Örneğin bir sırada akış durursa operatör bütün mibzeri incelemeden önce o sıradaki hazne ve boruya bakabilir. Sayım çimlenmeyi ölçmez."},
+  {id: "spot", ad: "Sensörlü noktasal ilaçlama sistemi", kategori: "Akıllı tarım", parca: "Kamera ve tekil meme valfleri", amac: "Hedef algılanan konumda ilgili memeyi çalıştırır.", kullanim: "Kamera makinenin önündeki zemini tarar. Kontrolcü hedefin hangi memenin hizasında olduğunu hesaplar. İlerleme hızı ve kamera mesafesi kullanılarak valfin açılma anı belirlenir.", ara: "camera spot spraying weed sensor", akis: ["Kamera tarar","Hedef konumu","İlgili meme açılır"],ornek: "Nadas alanında yeşil bitkiyi ayırmak ile ürün içinde yabancı otu tanımak farklı yeteneklerdir. Her sistem iki işi de yapamaz."},
+  {id: "isobus", ad: "ISOBUS kontrollü tarım makineleri", kategori: "Akıllı tarım", parca: "Ortak veri hattı", amac: "Traktör ekranının farklı uyumlu ekipmanlarla haberleşmesini sağlar.", kullanim: "Ekipmanın elektronik kontrol ünitesi kablo üzerinden traktör terminaline bağlanır. Uyumlu Evrensel Terminal ekipmanın kendi kumanda ekranını gösterir. Verilen komut ekipmana, ölçülen durum tekrar ekrana gider.", ara: "ISOBUS tractor terminal implement", akis: ["Terminal","ISOBUS veri hattı","Ekipman kontrolü"],ornek: "Örneğin mibzerden gübre dağıtıcıya geçince ekran aynı kalabilir. Otomatik bölüm kontrolü ve haritalı uygulama için iki tarafta da ilgili AEF işlevi bulunmalıdır."},
+  {id: "vra", ad: "Değişken oranlı gübreleme", kategori: "Akıllı tarım", parca: "Reçete haritası ve doz motoru", amac: "Tarlanın farklı bölgelerinde farklı hedef miktarlar uygular.", kullanim: "Toprak analizine göre hazırlanmış reçete haritası bölgelere hedef değerler atar. Konum alıcısı hangi bölgeye girildiğini söyler. Kontrolcü hız ve iş genişliğini de kullanarak besleme açıklığını değiştirir.", ara: "variable rate fertiliser spreader", akis: ["Reçete haritası","Konum eşleşmesi","Ayarlı gübre akışı"],ornek: "Renkler örnek bölgeleri gösterir. Miktarları sensör kendiliğinden belirlemez. Reçete doğruluğu ve makinenin kalibrasyonu birlikte önemlidir."},
+  {id: "section", ad: "Otomatik bölüm kontrolü", kategori: "Akıllı tarım", parca: "Kapsama haritası", amac: "Daha önce işlenmiş alanlarda ekim veya püskürtme bölümlerini kapatır.", kullanim: "Kontrolcü ekipmanın kapladığı şeritleri kaydeder. Yeni geçişte her bölümün izi geçmiş kayıt ve parsel sınırıyla karşılaştırılır. Örtüşen bölümler kapanırken diğerleri açık kalır.", ara: "tractor automatic section control", akis: ["İşlenmiş alan","Örtüşme hesabı","Bölüm kapanır"],ornek: "Üçgen tarla köşesinde kolun yalnız bir ucu eski geçişe girebilir. O uç kapanırken diğer uç işlenmemiş şeritte çalışır."},
+  {id: "yield", ad: "Biçerdöver verim haritalama sistemi", kategori: "Akıllı tarım", parca: "Dane akış ve nem sensörleri", amac: "Tarlanın hangi kesiminden ne kadar ürün çıktığını konuma bağlar.", kullanim: "Dane akışı, nem, hareket hızı ve etkin tabla genişliği ölçülür. Hasat edilen alan ve nem düzeltmesi kullanılarak birim alan verimi hesaplanır. Sonuç konumla eşleştirilir.", ara: "combine yield monitor grain sensor", akis: ["Dane ve nem","Alan hesabı","Verim haritası"],ornek: "Dane tabladan ölçüm noktasına gecikmeyle ulaşır. Bu gecikme ile kalibrasyon düzeltilmezse düşük verimli bölge haritada kayabilir."},
+  {id: "soil", ad: "Sensörlü akıllı sulama", kategori: "Akıllı tarım", parca: "Kök bölgesi nem probları", amac: "Sulama ihtiyacını farklı derinliklerde izler.", kullanim: "Problar kök bölgesindeki nem değişimini kontrolcüye yollar. Ölçümler toprak ve ürüne göre tanımlanmış sınırlarla karşılaştırılır. Sistem bildirim verir veya yetkili otomasyonda vanayı yönetir.", ara: "soil moisture sensors automated irrigation", akis: ["Nem ölçümü","Eşik kontrolü","Vana veya uyarı"],ornek: "Üst prob hızla ıslanırken alt prob kuru kalabilir. Tek ölçümü tüm tarlaya yaymak yerine farklı toprak bölgeleri ayrı izlenir."},
+  {id: "drone", ad: "Multispektral tarım dronu", kategori: "Akıllı tarım", parca: "Çok bantlı kamera", amac: "Parselde yakından incelenecek bitki gelişim farklarını gösterir.", kullanim: "Kamera görünür ışığın yanında yakın kızılötesi yansımayı da kaydeder. Konumlu görüntüler birleştirilir. Kırmızı ve yakın kızılötesi bantlardan NDVI gibi göstergeler üretilebilir.", ara: "multispectral agricultural drone", akis: ["Bant görüntüleri","Harita birleştirme","Saha kontrol noktası"],ornek: "Düşük yeşillik su stresi, hasat, gölge veya seyrek çıkıştan kaynaklanabilir. Haritadaki işaret doğrudan hastalık teşhisi değildir."},
+] as const satisfies readonly Kayit[];
+
+export type MakineId = typeof liste[number]['id'];
+export type Makine = Kayit & { id: MakineId };
+export const makineler: readonly Makine[] = liste;
+
+function sade(s: string) {
+  return s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu,'')
+    .replaceAll('ı','i').replace(/[^a-z0-9]+/g,' ').trim()
+    .replaceAll('bicer dover','bicerdover').replaceAll('makina','makine');
+}
+const dizin = makineler.map(m=>sade([m.ad,m.kategori,m.parca,m.amac,m.kullanim,m.ornek,m.akis?.join(' ')].join(' ')));
 
 export function makineAra(sorgu: string, kategori: string) {
-  const aranan = sorgu.trim().toLocaleLowerCase('tr');
-  return makineler.filter(m =>
-    (!kategori || m.kategori === kategori) &&
-    [m.ad, m.kategori, m.turler, m.amac, m.kullanim].some(alan =>
-      alan.toLocaleLowerCase('tr').includes(aranan)
-    )
-  );
+  const kelimeler = sade(sorgu).split(' ');
+  return makineler.filter((m,i) => (!kategori || m.kategori === kategori) &&
+    kelimeler.every(k=>dizin[i].includes(k)));
 }
