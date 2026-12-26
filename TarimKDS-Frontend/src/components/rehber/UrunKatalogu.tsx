@@ -1,22 +1,19 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {ArrowLeft, ChevronRight, Search, X} from 'lucide-react';
 import {KatalogAyrinti, type KatalogV4Kayit} from '../../AtkasSaglikPaneli.tsx';
+import logo from '../../assets/ana-sayfa/logo.webp';
 import './urunKatalogu.css';
 
 type Alan = 'ilac'|'tohum'|'gubre';
 type Tur = 'firma'|'kategori'|'bitki'|'etken'|'zararli';
-type Grup = {tur:Tur; ad:string; resim?:string; belgeler?:{ad:string;id:number}[]};
+type Grup = {tur:Tur; ad:string; resim?:string; belgeler?:{ad:string;dosya:string}[]};
 type Urun = {id:number; ad:string; gruplar:number[]; resim?:string; bitkiler?:string[]; etiket?:string};
 type Veri = {dizin:Grup[]; urunler:Urun[]};
-const kaynak = 'https://agroplanett.com';
-const mobil = kaynak+'/mobil/index.php?id=';
 const bku = 'https://bku.tarimorman.gov.tr/';
 const klasor = '/src/assets/katalog/';
 const adlar = {ilac:'Zirai ilaç',tohum:'Tohum',gubre:'Gübre'};
 const secenekler = {firma:'Firmalar',kategori:'Kategoriler',bitki:'Bitkiye göre',etken:'Etken madde',zararli:'Zararlıya göre',hepsi:'Tüm ürünler'};
 const sade = (s:string)=>s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ı','i').replace(/[^a-z0-9]+/g,' ').trim();
-const kod = (alan:Alan)=>alan==='ilac'?'zilac':alan;
-const adres = (alan:Alan,id:number)=>mobil+kod(alan)+'_urun_ac&hid='+id;
 const yerel = (g:Grup)=>g.resim ? klasor+g.resim+'.jpg' : undefined;
 
 function Simge({grup}:{grup:Grup}) {
@@ -26,35 +23,73 @@ function Simge({grup}:{grup:Grup}) {
   </span>;
 }
 
-function Fotograf({alan,u,firma}:{alan:Alan;u:Urun;firma:Grup}) {
+function Fotograf({u,firma}:{u:Urun;firma:Grup}) {
   const [eksik, hata] = useState(false);
   const paket = u.resim && !eksik;
   return <span className="uk-paket">
-    {paket ? <img src={kaynak+'/'+kod(alan)+'resim/'+u.resim} alt={u.ad}
+    {paket ? <img src={klasor+'urunler/'+u.resim} alt={u.ad}
       referrerPolicy="no-referrer" loading="lazy" onError={()=>hata(true)}/> :
       <><Simge grup={firma}/><small>Ürün görseli yok</small></>}
   </span>;
 }
 
+type Hucre = {metin:string; baslik?:boolean; satir?:number; sutun?:number};
+type Bolum = string | Hucre[][] | {resim:string};
+
+function UrunBilgileri({alan,id}:{alan:Alan;id:number}) {
+  const [bilgiler,yukle]=useState<Bolum[]>();
+  const [hata,setHata]=useState(false);
+  const [deneme,dene]=useState(0);
+  useEffect(()=>{
+    const iptal=new AbortController();
+    setHata(false);
+    fetch(klasor+'detay/'+alan+'-'+Math.floor(id/100)+'.json',{signal:iptal.signal})
+      .then(async r=>{
+        if(!r.ok) throw Error();
+        const veri=await r.json();
+        if(!Array.isArray(veri[id])) throw Error();
+        if(!iptal.signal.aborted) yukle(veri[id]);
+      })
+      .catch(()=>{if(!iptal.signal.aborted) setHata(true)});
+    return ()=>iptal.abort();
+  },[alan,id,deneme]);
+  if(hata) return <p role="alert">Ayrıntılar yüklenemedi. <button type="button" onClick={()=>dene(deneme+1)}>Tekrar dene</button></p>;
+  if(!bilgiler) return <p role="status">Ürün bilgileri yükleniyor…</p>;
+  if(!bilgiler.length) return <p>Bu ürün için ek açıklama bulunmuyor.</p>;
+  return <section className="uk-bilgi">
+    <h4>Ürün bilgileri</h4>
+    {bilgiler.map((bolum,i)=>{
+      if(typeof bolum==='string') return <p key={i}>{bolum}</p>;
+      if(!Array.isArray(bolum)) return <img key={i} src={klasor+'urunler/'+bolum.resim} loading="lazy" alt="Ek ürün bilgisi"/>;
+      return <div className="uk-tablo" tabIndex={0} key={i}>
+        <table><tbody>{bolum.map((satir,j)=><tr key={j}>
+          {satir.map((hucre,k)=>{
+            const Alan=hucre.baslik?'th':'td';
+            return <Alan key={k} rowSpan={hucre.satir} colSpan={hucre.sutun}>{hucre.metin}</Alan>;
+          })}
+        </tr>)}</tbody></table>
+      </div>;
+    })}
+  </section>;
+}
+
 function Ayrinti({alan,u,dizin,kapat,not}:{alan:Alan;u:Urun;dizin:Grup[];kapat:()=>void;not?:KatalogV4Kayit}) {
   const pencere = useRef<HTMLDialogElement>(null);
-  const [ac,goster] = useState(alan!=='ilac');
   const gruplar = u.gruplar.map(i=>dizin[i]);
   const firma = gruplar.find(g=>g.tur==='firma')!;
   const liste = (tur:Tur)=>gruplar.filter(g=>g.tur===tur).map(g=>g.ad).join(', ');
-  const url = adres(alan,u.id);
   useEffect(()=>{
     const el=pencere.current!;
     el.showModal();
     return ()=>el.close();
   },[]);
   return <dialog ref={pencere} className="uk-dialog" aria-labelledby="uk-ad" onCancel={kapat}>
-    <div className="uk-ust"><b>{adlar[alan]} · {firma.ad}</b>
+    <div className="uk-ust"><img src={logo} alt="ATKAS"/><b>{adlar[alan]} · {firma.ad}</b>
       <button type="button" onClick={kapat} aria-label="Ürünü kapat"><X size={22}/></button>
     </div>
     <div className="uk-ic">
       <div className="uk-detay">
-        <Fotograf alan={alan} u={u} firma={firma}/>
+        <Fotograf u={u} firma={firma}/>
         <div><h3 id="uk-ad">{u.ad}</h3>
           {liste('kategori') && <p>{liste('kategori')}</p>}
           {liste('etken') && <p><b>Etken madde</b> · {liste('etken')}</p>}
@@ -64,12 +99,8 @@ function Ayrinti({alan,u,dizin,kapat,not}:{alan:Alan;u:Urun;dizin:Grup[];kapat:(
         </div>
       </div>
       {alan==='ilac' && <p className="uk-uyari">Arşivdeki bitki ve zararlı listeleri tek başına kullanım izni göstermez. Uygulama öncesinde güncel ruhsatı, etiketi ve bitki–zararlı eşleşmesini kontrol edin. <a href={bku} target="_blank" rel="noreferrer">BKÜ sorgusu ↗</a></p>}
-      <div className="uk-linkler">
-        <button type="button" aria-expanded={ac} onClick={()=>goster(!ac)}>{ac?'Ayrıntıları gizle':'Ürün ayrıntılarını göster'}</button>
-        {u.etiket?.startsWith('https://') && <a href={u.etiket} target="_blank" rel="noreferrer">Etiket bilgisi ↗</a>}
-        <a href={url} target="_blank" rel="noreferrer">Agroplanett’te aç ↗</a>
-      </div>
-      {ac && <iframe src={url} title={u.ad+' · Kaynak ürün bilgisi'} sandbox="" referrerPolicy="no-referrer"/>}
+      {u.etiket?.startsWith('https://') && <a className="uk-etiket" href={u.etiket} target="_blank" rel="noreferrer">Üretici etiketi ↗</a>}
+      <UrunBilgileri alan={alan} id={u.id}/>
     </div>
   </dialog>;
 }
@@ -135,7 +166,7 @@ function Katalog({alan,veri,notlar}:{alan:Alan;veri:Veri;notlar:KatalogV4Kayit[]
     </div>
     {ana && <div className="uk-yol"><button type="button" onClick={()=>git(tur)}><ArrowLeft size={17}/>{secenekler[tur]}</button>
       <strong>{ana.ad}</strong>
-      {ana.belgeler?.map(doc=><a key={doc.id} href={mobil+'dergiac&did='+doc.id} target="_blank" rel="noreferrer">{doc.ad} ↗</a>)}
+      {ana.belgeler?.map(doc=><a key={doc.dosya} href={klasor+doc.dosya} target="_blank" rel="noreferrer">{doc.ad} (PDF) ↗</a>)}
     </div>}
     <label className="uk-ara"><Search size={18}/>
       <input type="search" value={sorgu} onChange={e=>{ara(e.target.value);artir(24);filtrele(undefined)}}
@@ -156,19 +187,19 @@ function Katalog({alan,veri,notlar}:{alan:Alan;veri:Veri;notlar:KatalogV4Kayit[]
       </div>
       {kelime && <button className="uk-devam" type="button" onClick={()=>{gec('hepsi');artir(24)}}>“{sorgu}” için tüm ürünlerde ara</button>}
     </> : <>
-      {!sonuc.length && <p>{kelime?'Aramaya uygun ürün bulunamadı.':'Agroplanett bu seçim için ürün listelemiyor.'}</p>}
+      {!sonuc.length && <p>{kelime?'Aramaya uygun ürün bulunamadı.':'Bu seçim için kayıtlı ürün bulunamadı.'}</p>}
       <div className="uk-urunler">
         {sonuc.slice(0,adet).map(u=><button type="button" key={u.id} onClick={()=>incele(u)}>
-          <Fotograf alan={alan} u={u} firma={dizin[u.gruplar[0]]}/>
+          <Fotograf u={u} firma={dizin[u.gruplar[0]]}/>
           <strong>{u.ad}</strong><small>{dizin[u.gruplar[0]].ad}</small>
         </button>)}
       </div>
       {adet<sonuc.length && <button className="uk-devam" type="button" onClick={()=>artir(adet+24)}>Daha fazla ürün göster</button>}
     </>}
-    <footer>Kaynak · <a href={mobil+'tgz&pg='+(alan==='ilac'?'zirai_ilac':alan)} target="_blank" rel="noreferrer">Agroplanett ↗</a> · 26 Aralık 2026 arşivi. Ürün görselleri ve kaynak belgeleri için internet bağlantısı gerekir.
+    <footer>ATKAS · 26 Aralık 2026 katalog arşivi.
       {alan==='ilac' && <> Katalog reçete değildir. <a href={bku} target="_blank" rel="noreferrer">Güncel BKÜ kaydı ↗</a></>}
     </footer>
     {aktif && <Ayrinti alan={alan} u={aktif} dizin={dizin} kapat={()=>incele(undefined)}
-      not={notlar.find(n=>n.kategori===alan && new URL(n.kaynakUrl).searchParams.get('hid')===String(aktif.id))}/>}
+      not={notlar.find(n=>n.kategori===alan && n.urunId===aktif.id)}/>}
   </section>;
 }

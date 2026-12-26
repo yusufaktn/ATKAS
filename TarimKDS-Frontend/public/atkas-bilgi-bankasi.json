@@ -7,13 +7,14 @@
         "Buğday",
         "Şeker pancarı"
       ],
-      "kaynak": "AgroPlanet",
-      "kaynakUrl": "https://agroplanett.com/mobil/index.php?hid=759&id=zilac_urun_ac",
+      "urunId": 759,
+      "kaynak": "Bakanlık BKÜ",
+      "kaynakUrl": "https://bku.tarimorman.gov.tr/BKURuhsat/Details/9568",
       "firma": "Ferbis",
       "etkenMadde": "250 g/L Flutriafol",
       "ruhsatNo": "12395",
       "bkuUrl": "https://bku.tarimorman.gov.tr/BKURuhsat/Details/9568",
-      "gorselUrl": "https://agroplanett.com/zilacresim/20240320201446.jpg",
+      "gorselUrl": "/src/assets/katalog/urunler/873da452acd48699e178.webp",
       "not": "Fungisit. Firma etiketi ve indekslenmiş BKÜ ruhsat bilgisi karşılaştırıldı; canlı ruhsat ve tam kullanım kaydı yeniden kontrol edilmeli.",
       "eslesmeler": [
         {
@@ -44,8 +45,9 @@
         "Patlıcan",
         "Pamuk"
       ],
-      "kaynak": "AgroPlanet",
-      "kaynakUrl": "https://www.agroplanett.com/mobil/index.php?hid=2193&id=zilac_urun_ac",
+      "urunId": 2193,
+      "kaynak": "Bakanlık BKÜ",
+      "kaynakUrl": "https://bku.tarimorman.gov.tr/BKURuhsat/Details/4100",
       "firma": "Agrotez",
       "etkenMadde": "100 g/L Pyriproxyfen",
       "bkuUrl": "https://bku.tarimorman.gov.tr/BKURuhsat/Details/4100",
@@ -71,13 +73,14 @@
         "Karpuz",
         "Patates"
       ],
-      "kaynak": "AgroPlanet",
-      "kaynakUrl": "https://agroplanett.com/mobil/index.php?hid=375&id=zilac_urun_ac",
+      "urunId": 375,
+      "kaynak": "Bakanlık BKÜ",
+      "kaynakUrl": "https://bku.tarimorman.gov.tr/BKURuhsat/Details/5023",
       "firma": "Hektaş",
       "etkenMadde": "%20 Acetamiprid",
       "ruhsatNo": "3959",
       "bkuUrl": "https://bku.tarimorman.gov.tr/BKURuhsat/Details/5023",
-      "gorselUrl": "https://agroplanett.com/zilacresim/20240222102157.jpg",
+      "gorselUrl": "/src/assets/katalog/urunler/6253aabf0314272ee6a7.webp",
       "not": "İnsektisit. Görsel katalog marka kartıdır; ambalaj fotoğrafı değildir. Canlı ruhsat ve bitki-hedef kaydı uzman tarafından yeniden doğrulanmalı.",
       "eslesmeler": [
         {

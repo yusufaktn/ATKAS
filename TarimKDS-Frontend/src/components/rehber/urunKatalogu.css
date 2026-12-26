@@ -5,7 +5,7 @@
 .uk-baslik {text-align:center;margin:8px 0 18px}
 .uk-baslik h2,.uk-dialog h3 {font-weight:750;font-size:clamp(22px,3vw,30px);letter-spacing:-.6px}
 .uk-baslik span,.uk small,.uk footer,.uk [role=status] {font-size:13px;color:#496352}
-.uk-tabs,.uk-yol,.uk-linkler,.uk-ust {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.uk-tabs,.uk-yol,.uk-ust {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .uk-tabs {justify-content:center;margin-bottom:18px}
 .uk-tabs button,.uk-yol button,.uk-ust button,.uk-serit button {padding:9px 14px;border-radius:12px;background:white;border:1px solid #d6dfd6;font-weight:600}
 .uk-tabs button[aria-pressed=true],.uk .uk-devam,.uk-linkler button {background:#10543d;color:white;border-radius:12px;padding:10px 16px;font-weight:650}
@@ -47,8 +47,19 @@
 .uk-detay {display:grid;grid-template-columns:27% 1fr;align-items:center;gap:20px}
 .uk-detay p {margin-top:10px}
 .uk-uyari {padding:14px;background:#fff5dc;border-radius:10px;font-size:14px;margin-top:12px}
-.uk-linkler {gap:15px;margin-top:16px}
-.uk-dialog iframe {width:100%;height:62dvh;border:1px solid #d5dfd7;border-radius:10px;margin-top:14px}
+.uk-ust {flex-wrap:nowrap;gap:14px}
+.uk-ust img {width:68px;height:42px;object-fit:contain}
+.uk-ust b {flex:1}
+.uk-etiket {display:inline-block;margin-top:12px}
+.uk-bilgi {margin-top:20px;padding-top:16px;border-top:1px solid #dce6dc}
+.uk-bilgi h4 {font-size:18px;font-weight:700}
+.uk-bilgi p {margin:9px 0;line-height:1.65;white-space:pre-line}
+.uk-bilgi img {max-width:100%;margin:12px auto}
+.uk-tablo {overflow:auto;margin:14px 0;border:1px solid #dce6dc;border-radius:10px}
+.uk-tablo table {width:100%;text-align:left;font-size:14px}
+.uk-tablo :is(th,td) {min-width:120px;padding:10px;vertical-align:top;border:1px solid #e6ede4;white-space:pre-line}
+.uk-tablo tr:nth-child(even) {background:#f6f9f6}
+.uk-tablo th {background:#e4f0e4}
 @media(max-width:610px){
  .uk-gruplar button,.uk-urunler button {padding:6px;font-size:13px}
  .uk-firmalar button {padding:0}
