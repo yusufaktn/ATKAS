@@ -42,3 +42,11 @@
 
 .ak7 #ak-makineler { scroll-margin-top: 120px; padding-top: 0; }
 .ak7 #ak-makineler img { max-width: 100%; }
+
+.ak7 .katalog-indir { float:right; margin:10px 14px 0 8px; }
+.ak7 .katalog-indir button { background:#115238; color:white; border-radius:12px; padding:12px 16px; }
+.ak7 .katalog-indir button:disabled { opacity:.75; cursor:wait; }
+@media(max-width:680px) {
+  .ak7 .katalog-indir { float:none; margin:0 0 10px; }
+  .ak7 .katalog-indir button { width:100%; }
+}

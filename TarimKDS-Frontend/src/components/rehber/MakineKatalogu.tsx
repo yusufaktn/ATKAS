@@ -3,9 +3,7 @@ import { kategoriler, makineler, makineAra, type Makine } from '../../data/makin
 import MakineCizimi from './MakineCizimi.tsx';
 import './makineKatalogu.css';
 
-const sayfalar = import.meta.glob<string>('../../data/makine-gorselleri/*.jpg', {
-  eager: true, query: '?url', import: 'default'
-});
+import { sayfalar } from './makineGorselleri.ts';
 
 // Her dosyada iki sütun ve üç satır var. Kenarlardan küçük bir pay bırak.
 function Gorsel({ makine, hata }: { makine: Makine; hata: () => void }) {

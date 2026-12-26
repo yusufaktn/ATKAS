@@ -5,6 +5,17 @@ const MakineKatalogu = lazy(() => import('./components/rehber/MakineKatalogu.tsx
 import './atkas-ana7.css';
 export function Anasayfa({oturumVar,onGiris,onPanel,onHarita}:{onPanel:()=>void;onHarita:()=>void;oturumVar:boolean;onGiris:()=>void}){
 const [makinelerAcik, setMakinelerAcik] = useState(false);
+const [pdfDurum, setPdfDurum] = useState<'hazir'|'bekle'|'hata'>('hazir');
+async function indir() {
+  setPdfDurum('bekle');
+  try {
+    const { katalogIndir } = await import('./components/rehber/katalogPdf.ts');
+    await katalogIndir();
+    setPdfDurum('hazir');
+  } catch {
+    setPdfDurum('hata');
+  }
+}
 useEffect(()=>{
   function kataloguAc() {
     if (window.location.hash !== '#ak-makineler') return;
@@ -41,9 +52,15 @@ return (<div className="ak7" id="ak-bas">
 <div className="text"><small>14 Şubat 2026 · Çanakkale İl Tarım ve Orman Müdürlüğü</small><h3>Çanakkale’de sofralık zeytin eğitimi</h3><p>Kadın üreticiler sofralık zeytin işleme tekniklerini ve zeytinyağının besin değerini koruyan saklama yöntemlerini öğrendi.</p><strong>Haberi oku ↗︎</strong></div></a>
 </div><small className="caption">Seçilmiş haberler · Görseller temsilidir.</small></section>
 <section id="ak-makineler" className="wrap section">
+  <div className="katalog-indir">
+    <button type="button" onClick={indir} disabled={pdfDurum==='bekle'} title="Tüm kategorileri A4 biçiminde indir">
+      {pdfDurum==='bekle' ? 'PDF hazırlanıyor…' : '↓ PDF olarak indir'}
+    </button>
+  </div>
+  {pdfDurum==='hata' && <p role="alert">Katalog indirilemedi. Lütfen tekrar deneyin.</p>}
   <details open={makinelerAcik} onToggle={e=>setMakinelerAcik(e.currentTarget.open)}>
     <summary className="cursor-pointer rounded-2xl bg-[#edf4eb] px-6 py-5 text-xl font-bold text-[#0b472c]">
-      Tarım makineleri
+      Tarım makineleri kataloğu
     </summary>
     {makinelerAcik && <Suspense fallback={<p role="status">Katalog yükleniyor…</p>}>
       <MakineKatalogu />

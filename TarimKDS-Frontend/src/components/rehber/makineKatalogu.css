@@ -32,8 +32,9 @@
 .mk-modal::backdrop { background:#071b16bd; }
 .mk-modal form { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:14px; }
 .mk-modal p { padding:12px; font-size:13px; }
-.ak7 .mk-akis { list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:0 0 12px; background:#ecf5fa; }
-.mk-akis li { text-align:center; color:#184453; font-weight:650; font-size:13px; line-height:1.28; padding:0 3px; overflow-wrap:anywhere; }
+.ak7 .mk-akis { list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:12px 0; margin:0; background:#ecf5fa; }
+.ak7 .mk-akis li::before { position:static; display:block; width:26px; line-height:26px; margin:0 auto 6px; background:#16563b; color:white; }
+.ak7 .mk-akis li { text-align:center; color:#184453; font-weight:650; font-size:13px; line-height:1.28; padding:0 3px; overflow-wrap:anywhere; }
 .mk-ornek { padding:12px; font-size:14px; background:#f2f6ed; border-radius:10px; margin-bottom:16px; }
 .mk-ornek b { display:block; margin-bottom:4px; }
 .mk-kaynak { padding:16px; border:1px solid #d4e0d3; border-radius:12px; font-size:14px; }
