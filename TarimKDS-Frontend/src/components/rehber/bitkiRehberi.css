@@ -1,0 +1,40 @@
+.br-filtre,.br-kartlar,.br-detay {display:grid;gap:16px}
+.br-filtre {grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.br-filtre select {border:1px solid #d8e2d7;border-radius:12px;background:white;padding:12px;min-width:0;font-size:16px}
+.br-durum,.br-alt,.br-gecis {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.br-durum {margin:14px 0;min-height:25px}
+.br-durum button {font-weight:600;text-decoration:underline;font-size:14px}
+.br-kartlar {grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))}
+.br-kartlar button {display:flex;flex-direction:column;min-width:0;text-align:left;border-radius:16px;border:1px solid #dce4db;background:white;overflow:hidden}
+.br-kartlar button:hover {box-shadow:0 5px 18px #183c2414;border-color:#94b59e}
+.br-resim {position:relative;display:block;width:100%;aspect-ratio:1.6;background:#e4eae1;overflow:hidden}
+.br-resim img {width:100%;height:100%;object-fit:cover}
+.br-resim>span:not(.br-eksik) {position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:5px;background:#102617d9;color:white;font-size:12px;padding:4px 9px;border-radius:20px}
+.br-eksik {display:grid;place-items:center;height:100%;font-size:14px}
+.br-yazi {width:100%;display:flex;flex:1;flex-direction:column;padding:15px;gap:6px}
+.br-yazi strong {font-size:18px;line-height:1.24}
+.br-yazi i,.br-metin i {color:#50705e}
+.br-ozet {color:#455448;font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:4px 0 10px}
+.br-alt {border-top:1px solid #e5ede5;margin-top:auto;padding-top:11px;color:#176040;font-size:13px;font-weight:650}
+.br-alt svg {flex-shrink:0}
+.br-detay {grid-template-columns:minmax(0,42%) minmax(0,1fr);padding:20px;align-items:start;gap:22px}
+.br-galeri {position:sticky;top:84px}
+.br-buyuk {display:grid;place-items:center;background:#edf1eb;border-radius:14px;overflow:hidden;min-height:140px}
+.br-buyuk img {width:100%;height:auto;max-height:50dvh;object-fit:contain}
+.br-gecis {margin:10px auto;font-size:14px;font-weight:600}
+.br-gecis button {padding:11px;border-radius:50%;background:#e6f0e3}
+.br-metin h3 {line-height:1.2;margin-bottom:5px}
+.br-metin h4 {font-weight:700;font-size:16px;margin-top:18px;margin-bottom:7px}
+.br-metin p {line-height:1.65;margin-top:9px}
+.br-metin aside {background:#f1f6ee;padding:16px;border-radius:12px;margin-top:18px}
+.br-bitkiler {display:flex;flex-wrap:wrap;gap:6px}
+.br-bitkiler span {background:#e5f1df;border-radius:14px;padding:4px 10px;color:#215932;font-size:14px}
+.br-grup {font-size:14px;color:#57705e}
+.br-dialog .uk-uyari {margin:0 20px 20px}
+@media(max-width:680px){
+ .br-filtre,.br-detay {grid-template-columns:minmax(0,1fr)}
+ .br-detay {padding:14px;gap:10px}
+ .br-galeri {position:static}
+ .br-buyuk img {max-height:34dvh}
+ .br-dialog .uk-uyari {margin:0 14px 14px}
+}
