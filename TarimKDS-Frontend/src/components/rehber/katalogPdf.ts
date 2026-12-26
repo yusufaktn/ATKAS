@@ -1,3 +1,4 @@
+import logoUrl from '../../assets/ana-sayfa/logo.webp';
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { kategoriler, makineler, type Makine } from '../../data/makineler.ts';
 import { sayfalar } from './makineGorselleri.ts';
@@ -33,6 +34,18 @@ async function kart(m: Makine, resim: HTMLImageElement): Promise<Content> {
   };
 }
 
+// pdfmake için ana sayfadaki WebP logoyu bir kez PNG olarak kodla.
+async function logoPng() {
+  const logo = new Image();
+  logo.src = logoUrl;
+  await logo.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = 504;
+  canvas.height = Math.round(canvas.width * logo.naturalHeight / logo.naturalWidth);
+  canvas.getContext('2d')!.drawImage(logo, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/png');
+}
+
 export async function katalogIndir() {
   const pdf = (await import('pdfmake/build/pdfmake')).default;
   const fonts = (await import('pdfmake/build/vfs_fonts')).default;
@@ -55,13 +68,15 @@ export async function katalogIndir() {
     }
   }
   const doc: TDocumentDefinitions = {
-    info:{title:baslik,author:'ATKAS'}, pageSize:'A4', pageMargins:[36,54,36,50],
+    info:{title:baslik,author:'ATKAS'}, pageSize:'A4', pageMargins:[36,54,36,76],
+    images:{atkas:await logoPng()},
     defaultStyle:{fontSize:11,lineHeight:1.15,color:'#233831'},
     header:{text:'ATKAS     /     '+baslik,margin:[36,24,36,0],bold:true,color:yesil},
     footer:(sayfa,toplam)=>({
-      columns:[{text:'Görseller yapay zekâ ile üretilmiştir ve temsilidir.'},
-        {text:sayfa+' / '+toplam,alignment:'right',width:80}],
-      margin:[36,14,36,0],fontSize:9,color:'#435b50'
+      columns:[{image:'atkas',width:84},
+        {alignment:'center',margin:[0,22,0,0],text:'Görseller yapay zekâ ile üretilmiştir ve temsilidir.'},
+        {text:sayfa+' / '+toplam,alignment:'right',margin:[0,22,0,0],width:84}],
+      margin:[36,4,36,0],fontSize:9,color:'#435b50'
     }), content
   };
   await pdf.createPdf(doc).download('ATKAS-Tarim-Makineleri-Katalogu.pdf');
