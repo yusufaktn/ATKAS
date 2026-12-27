@@ -434,7 +434,7 @@ async function panelIstek(yol: string, body?: unknown, method = body === undefin
     body: JSON.stringify(body),
   });
   if (res.status === 404) throw Error(await hataMesajiCoz(res, 'Gözlem hizmeti bu sunucuda etkin değil.'));
-  if (!res.ok) throw Error(await hataMesajiCoz(res, 'Panel iste?i tamamlanamadı.'));
+  if (!res.ok) throw Error(await hataMesajiCoz(res, 'Panel isteği tamamlanamadı.'));
   if (method !== 'DELETE') return res.json();
 }
 
@@ -445,7 +445,6 @@ export const AtkasSaglikService = {
   oku: (id: number) => panelIstek('/atkas-saglik/'+id),
   ekle: (id: number, data: unknown) => panelIstek('/atkas-saglik/'+id, data),
   sil: (id: number, obs: string) => panelIstek('/atkas-saglik/'+id+'/'+encodeURIComponent(obs), undefined, 'DELETE'),
-  incele: (id: number, obs: string) => panelIstek('/atkas-saglik/'+id+'/'+encodeURIComponent(obs)+'/incele', {onay:true}),
 };
 
 export interface HaberAkisi {
