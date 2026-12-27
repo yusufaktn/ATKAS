@@ -11,7 +11,8 @@ public static class ParselEsleme
         return new(p.Id, p.ParselAdi, p.KoyMahalle, p.MerkezEnlem, p.MerkezBoylam, p.PoligonKoordidantJson,
             p.AlanDekar, t is null ? null : new(t.PhDegeri, t.OrganikMaddeYuzdesi, t.ToprakTeksturu, t.TahlilYok,
                 t.EcDegeri, t.Sulanabilir, t.OncekiUrun, t.EcYontemi, t.EkiliUrun, t.EkiliYil,
-                t.AraziKullanimi, t.EkimDonemi),
+                t.AraziKullanimi, t.EkimDonemi, t.UretimAmaci, t.EkimTarihi, t.BeklenenVerim,
+                t.BitkiSagligi, t.HastalikRiski, t.GozlemTarihi),
             p.OrnekMi, DateOnly.FromDateTime(p.CreatedDate), p.SahipEposta, IncelemeDto(p.MuhendisIncelemesi));
     }
 
@@ -38,7 +39,13 @@ public static class ParselEsleme
             analiz.EcDegeri = toprak.TahlilYok ? null : toprak.EcDegeri;
             analiz.EcYontemi = toprak.TahlilYok ? null : toprak.EcYontemi;
             analiz.EkiliUrun = toprak.EkiliUrun?.Trim();
-            analiz.EkiliYil = toprak.EkiliYil;
+            analiz.EkiliYil = toprak.EkimTarihi?.Year ?? toprak.EkiliYil;
+            analiz.UretimAmaci = toprak.UretimAmaci;
+            analiz.EkimTarihi = toprak.EkimTarihi;
+            analiz.BeklenenVerim = toprak.BeklenenVerim;
+            analiz.BitkiSagligi = toprak.BitkiSagligi;
+            analiz.HastalikRiski = toprak.HastalikRiski;
+            analiz.GozlemTarihi = toprak.GozlemTarihi;
             analiz.AraziKullanimi = toprak.AraziKullanimi;
             analiz.EkimDonemi = toprak.EkimDonemi;
             analiz.Sulanabilir = toprak.Sulanabilir;

@@ -83,7 +83,7 @@ export function RehberPaneli({
         <div className="grid grid-cols-2 gap-1.5 md:grid-cols-3">
           {[
             { no: 1 as const, baslik: 'Tarla Yeri' },
-            { no: 2 as const, baslik: 'Toprak' },
+            { no: 2 as const, baslik: 'Ürün / Toprak' },
             { no: 3 as const, baslik: 'Sonuçlar', sadeceMasaustu: true },
           ].map((adim) => {
             const aktif = aktifAdim === adim.no;
@@ -117,7 +117,7 @@ export function RehberPaneli({
       </div>
 
       {/* Kaydırılabilir İçerik */}
-      <div className="field-scroll min-h-0 flex-1 overflow-y-auto overscroll-y-contain scroll-pb-28 px-4 py-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:px-5 md:py-5 md:pb-6">
+      <div key={String(parsel.id)+'-'+aktifAdim} className="field-scroll min-h-0 flex-1 overflow-y-auto overscroll-y-contain scroll-pb-28 px-4 py-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:px-5 md:py-5 md:pb-6">
         {adim1Gorunur && mobilSekme !== 'sonuclar' && (
           <AdimTarlaYeri
             parsel={parsel}

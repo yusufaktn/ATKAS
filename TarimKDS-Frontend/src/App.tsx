@@ -1,3 +1,4 @@
+import { ekimHatasi } from './engine/tarlaIkizi.ts';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { KayitliTarlalarCekmecesi } from './components/harita/KayitliTarlalarCekmecesi.tsx';
 import { TarlaHaritasi } from './components/harita/TarlaHaritasi.tsx';
@@ -87,6 +88,7 @@ export default function App() {
   }
 
   function handleAdimDegistir(adim: 1 | 2 | 3) {
+    if (adim===3 && ekimHatasi(alan.aktifToprak)) adim=2;
     setAktifAdim(adim);
     setMobilSekme(adim === 3 ? 'sonuclar' : 'giris');
     if (adim === 3 && alan.aktifPoligon && !alan.sonuc && !alan.yukleniyor) {
@@ -95,6 +97,7 @@ export default function App() {
   }
 
   function handleMobilSekmeDegistir(sekme: MobilSekme) {
+    if (sekme==='sonuclar' && ekimHatasi(alan.aktifToprak)) return handleAdimDegistir(2);
     setMobilSekme(sekme);
     if (sekme === 'giris' && aktifAdim === 3) {
       setAktifAdim(1);

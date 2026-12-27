@@ -1,3 +1,4 @@
+import {ekimHatasi,takip} from './engine/tarlaIkizi.ts';
 import {EkimAlanlari} from './components/ortak/EkimAlanlari.tsx';
 import {useState} from 'react';
 import type {ParselDto,ToprakAnaliziDto} from './types/tarim.ts';
@@ -26,28 +27,27 @@ export type Uygula8=(p:ParselDto,t:ToprakAnaliziDto,save:boolean)=>Promise<void>
 export function Panel8({parsel,toprak,uygula,busy}:{parsel:ParselDto;toprak:ToprakAnaliziDto;uygula:Uygula8;busy:boolean}){
  const [p,P]=useState<ParselDto>({...parsel,
    sulamaDurumu:toprak.sulanabilir==null?'bilinmiyor':toprak.sulanabilir?'var':'yok',
-   ekiliUrun:toprak.ekiliUrun??'', ekiliYil:toprak.ekiliYil??(toprak.ekiliUrun?new Date().getFullYear():undefined), gecmisUrun:toprak.oncekiUrun??''}),
+   gecmisUrun:toprak.oncekiUrun??''}),
    [t,T]=useState<ToprakAnaliziDto>({...toprak,tahlilYok:false}),[msg,M]=useState(''),[wait,W]=useState(false);
- const reset=()=>{M('Değişiklikleri ürün listesine yansıtmak için aşağıdaki düğmeyi kullanın.')};
+ const reset=()=>{M('Değişiklikleri tarlaya yansıtmak için aşağıdaki düğmeyi kullanın.')};
  const set=(v:Partial<ToprakAnaliziDto>)=>{T(x=>({...x,...v}));reset()};
  const update=(v:Partial<ParselDto>)=>{P(x=>({...x,...v}));reset()};
  const saved=typeof p.id==='number'&&!p.ornekMi;
  async function run(){
  if(wait||busy)return;
  const x={...t,sulanabilir:p.sulamaDurumu==='var'?true:p.sulamaDurumu==='yok'?false:null,
-   ekiliUrun:p.ekiliUrun?.trim()||null,ekiliYil:p.ekiliUrun?.trim()?p.ekiliYil:null,
    oncekiUrun:p.gecmisUrun?.trim()||null,tahlilYok:t.phDegeri==null&&t.ecDegeri==null&&t.organikMaddeYuzdesi==null&&!t.toprakTeksturu};
- if(p.ekiliUrun?.trim()&&(!p.ekiliYil||p.ekiliYil<2000||p.ekiliYil>new Date().getFullYear()+1||!Number.isInteger(p.ekiliYil))){M('Üretim yılını kontrol edin.');return}
+ if(ekimHatasi(x)){M(ekimHatasi(x));return}
  if((x.phDegeri!=null&&(!Number.isFinite(x.phDegeri)||x.phDegeri<0||x.phDegeri>14))||(x.ecDegeri!=null&&(!Number.isFinite(x.ecDegeri)||x.ecDegeri<0))||(x.organikMaddeYuzdesi!=null&&(!Number.isFinite(x.organikMaddeYuzdesi)||x.organikMaddeYuzdesi<0||x.organikMaddeYuzdesi>100))){M('pH 0–14, organik madde 0–100 arasında olmalı. EC negatif olamaz.');return}
  W(true);M('Bilgiler kontrol ediliyor…');
- try{await uygula(p,x,saved);M(saved?'Tarla bilgileri kaydedildi. Ürün listesi güncellendi.':'Ön değerlendirme güncellendi. Kalıcı kayıt için haritadan tarlayı kaydedin.')}catch(e){M(e instanceof Error?e.message:'İşlem tamamlanamadı.')}finally{W(false)}
+ try{await uygula({...p,toprak:x,ekiliUrun:x.ekiliUrun??undefined,ekiliYil:x.ekiliYil??undefined},x,saved);M(saved?'Tarla bilgileri kaydedildi. Dijital ikiz güncellendi.':'Ön değerlendirme güncellendi. Kalıcı kayıt için haritadan tarlayı kaydedin.')}catch(e){M(e instanceof Error?e.message:'İşlem tamamlanamadı.')}finally{W(false)}
  }
  return <section className="my-4 rounded-2xl border border-[#cedbc9] bg-white p-4 text-sm sm:p-6">
  <h2 className="text-xl font-bold text-[#174526]">Arazi ve ürün doğrulaması</h2>
  <p className="mt-2">Bildiğiniz bilgileri girin. Çiftçi beyanı resmî arazi onayı sağlamaz.</p>
  <p className="mt-1 font-semibold">Arazi kaydı · {parsel.araziDurumu==='onayli'?'Tarım katmanında':'Taslak / doğrulanmadı'}</p>
  <Kaynak8 p={parsel} t={toprak}/>
- <a href="#ak8-sonuc" className="inline-block rounded-lg border border-green-800 px-4 py-2 font-bold text-green-900">Yeni bilgi girmeden ürünleri gör ↓</a>
+ {!takip(t) && <a href="#ak8-sonuc" className="inline-block rounded-lg border border-green-800 px-4 py-2 font-bold text-green-900">Yeni bilgi girmeden ürünleri gör ↓</a>}
  <fieldset disabled={wait||busy} className="mt-4 min-w-0">
  <EkimAlanlari toprak={t} degistir={set}/>
  <div className="grid gap-4 lg:grid-cols-2"><TarlaKosullari parsel={p} onChange={update}/>
@@ -55,7 +55,7 @@ export function Panel8({parsel,toprak,uygula,busy}:{parsel:ParselDto;toprak:Topr
  <Ec8 t={t} set={set}/>
  <label className="block">Organik madde (%)<input className={inp} type="number" step="any" min="0" max="100" value={t.organikMaddeYuzdesi??''} onChange={e=>set({organikMaddeYuzdesi:e.target.value===''?null:Number(e.target.value)})}/></label>
  <label className="block">Toprak yapısı<select className={inp} value={t.toprakTeksturu||''} onChange={e=>set({toprakTeksturu:e.target.value||null})}><option value="">Bilmiyorum</option>{TOPRAK_CINSLERI.map(x=><option key={x.deger} value={x.deger}>{x.baslik}</option>)}</select></label></div></div>
- <button type="button" onClick={()=>void run()} className="mt-4 rounded-xl bg-[#174526] px-5 py-3 font-bold text-white disabled:opacity-50">{wait?'Güncelleniyor…':saved?'Kaydet ve ürünleri güncelle':'Ön değerlendirmeyi güncelle'}</button>
+ <button type="button" onClick={()=>void run()} className="mt-4 rounded-xl bg-[#174526] px-5 py-3 font-bold text-white disabled:opacity-50">{wait?'Güncelleniyor…':saved?'Kaydet ve tarlayı güncelle':'Ön değerlendirmeyi güncelle'}</button>
  </fieldset><p role="status" className="mt-2 font-semibold">{msg}</p>
  </section>
 }

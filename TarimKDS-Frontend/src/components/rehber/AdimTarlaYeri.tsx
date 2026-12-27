@@ -188,7 +188,7 @@ export function AdimTarlaYeri({
         onClick={onDevamEt}
         className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1E4620] px-5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#153317]"
       >
-        <span>Devam Et: Toprak Bilgileri</span>
+        <span>Devam Et · Ürün ve Toprak</span>
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>

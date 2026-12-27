@@ -23,6 +23,27 @@ internal static class TarimDogrulama
             return "EC ölçüm yöntemi geçersiz.";
         if (toprak.EkiliUrun?.Length > 100 || toprak.EkiliYil is < 1000 or > 9999)
             return "Ekili ürün veya yıl geçersiz.";
+        var bugun = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(3));
+        if (toprak.UretimAmaci is not (null or "ekili" or "oneri"))
+            return "Üretim amacını kontrol edin.";
+        if (toprak.UretimAmaci == "ekili")
+        {
+            if (string.IsNullOrWhiteSpace(toprak.EkiliUrun) || toprak.EkimTarihi is not { } ekim ||
+                ekim > bugun || ekim.Year < 1000 || toprak.EkimDonemi != null ||
+                (toprak.EkiliYil.HasValue && toprak.EkiliYil != ekim.Year))
+                return "Ekili ürün adını ve gerçek ekim tarihini kontrol edin.";
+            if (toprak.BeklenenVerim is double verim && (!double.IsFinite(verim) || verim <= 0 || verim > 1000000))
+                return "Beklenen verimi kg/da cinsinden kontrol edin.";
+            if (toprak.BitkiSagligi is not (null or "iyi" or "belirti" or "zayif") ||
+                toprak.HastalikRiski is not (null or "dusuk" or "orta" or "yuksek") ||
+                (toprak.BitkiSagligi != null || toprak.HastalikRiski != null) != toprak.GozlemTarihi.HasValue ||
+                toprak.GozlemTarihi < ekim || toprak.GozlemTarihi > bugun)
+                return "Gözlem bilgilerini ve tarihini kontrol edin.";
+        }
+        else if (toprak.EkimTarihi != null || toprak.BeklenenVerim != null || toprak.BitkiSagligi != null ||
+            toprak.HastalikRiski != null || toprak.GozlemTarihi != null ||
+            (toprak.UretimAmaci == "oneri" && (!string.IsNullOrWhiteSpace(toprak.EkiliUrun) || toprak.EkiliYil != null)))
+            return "Ekili ürüne ait bilgiler yalnızca ürün takibinde kullanılabilir.";
         if (toprak.AraziKullanimi is not (null or "tarla" or "bahce" or "nadas" or "diger"))
             return "Arazi kullanımını kontrol edin.";
         if (toprak.EkimDonemi != null && !DateOnly.TryParseExact(toprak.EkimDonemi + "-01", "yyyy-MM-dd",

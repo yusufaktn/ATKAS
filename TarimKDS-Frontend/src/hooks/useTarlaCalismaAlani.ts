@@ -178,6 +178,7 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
   const cizimTamamlandi = useCallback(
     (cizim: HaritaCizimSonucu) => {
       const noktalar = parselPoligonuCoz(cizim.poligonKoordinatJson);
+      setCizimIstegiTetik(0);
       setAktifPoligon(noktalar);
       setSeciliBolge(cizim.koyMahalle);
       analiziTemizle();
@@ -230,6 +231,7 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
         tahlilYok: true,
       };
 
+      setCizimIstegiTetik(0);
       setAktifParsel(parsel);
       setAktifToprak(toprakVerisi);
       setAktifPoligon(poligon);

@@ -1,3 +1,4 @@
+import { ekimHatasi, takip } from '../../engine/tarlaIkizi.ts';
 import { EkimAlanlari } from '../ortak/EkimAlanlari.tsx';
 import { lazy, Suspense, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Info, Minus, Plus } from 'lucide-react';
@@ -61,6 +62,7 @@ export function AdimToprakTahlili({
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
+      <EkimAlanlari toprak={toprak} degistir={onToprakGuncelle}/>
       <div>
         <h2 className="font-display text-xl font-bold tracking-tight text-[#1C261D]">
           Toprak Tahlil Bilgileri
@@ -326,7 +328,7 @@ export function AdimToprakTahlili({
 
       <fieldset className="space-y-3 rounded-xl border border-stone-200 p-4">
         <legend className="font-bold">Tarla koşulları ve ekim planı</legend>
-        <EkimAlanlari toprak={toprak} degistir={onToprakGuncelle}/>
+
         <label className="block">
           EC ölçüm yöntemi
           <select disabled={toprak.tahlilYok} className="block w-full rounded-lg border p-2"
@@ -357,18 +359,6 @@ export function AdimToprakTahlili({
           </select>
         </label>
         <label className="block">
-          Ekili ürün
-          <input type="text" maxLength={100} className="block w-full rounded-lg border p-2"
-            value={toprak.ekiliUrun ?? ''} onFocus={onInputFocus}
-            onChange={e => onToprakGuncelle({ ekiliUrun: e.target.value, ekiliYil: e.target.value ? toprak.ekiliYil ?? new Date().getFullYear() : null })} />
-        </label>
-        <label className="block">
-          Ekim yılı
-          <input type="number" min="1000" max="9999" className="block w-full rounded-lg border p-2"
-            value={toprak.ekiliYil ?? ''} onFocus={onInputFocus}
-            onChange={e => onToprakGuncelle({ ekiliYil: e.target.value ? e.target.valueAsNumber : null })} />
-        </label>
-        <label className="block">
           Önceki ürün
           <input type="text" maxLength={100} className="block w-full rounded-lg border p-2"
             value={toprak.oncekiUrun ?? ''} onFocus={onInputFocus}
@@ -376,6 +366,7 @@ export function AdimToprakTahlili({
         </label>
       </fieldset>
 
+      {!toprak.uretimAmaci && !takip(toprak) && <p role="status" className="text-sm text-amber-900">Devam etmek için yukarıdan ürün önerisini veya ekili ürün takibini seçin.</p>}
       <div className="flex items-center gap-2.5 pt-1">
         <button
           type="button"
@@ -387,10 +378,11 @@ export function AdimToprakTahlili({
         </button>
         <button
           type="button"
+          disabled={!!ekimHatasi(toprak) || (!toprak.uretimAmaci && !takip(toprak))}
           onClick={onAnalizBaslat}
-          className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1E4620] px-4 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#153317]"
+          className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg disabled:opacity-50 bg-[#1E4620] px-4 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#153317]"
         >
-          <span>Uygun Ürünleri Göster</span>
+          <span>{takip(toprak)?'Tarla ikizini göster':'Uygun Ürünleri Göster'}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

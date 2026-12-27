@@ -36,7 +36,7 @@ export function besinDongusuVerisiOlustur(
         toprak.organikMaddeYuzdesi === undefined) &&
       (!toprak.toprakTeksturu || toprak.toprakTeksturu.trim() === ''));
 
-  const hedefUrun = sonuc?.sonuclar.find(
+  const hedefUrun = toprak.ekiliUrun?.trim() || sonuc?.sonuclar.find(
     (urun) => puanVar(sonuc, urun) && (urun.tasfiyeDurumu === 'Yuksek' || urun.tasfiyeDurumu === 'Orta')
   )?.urunAdi;
 

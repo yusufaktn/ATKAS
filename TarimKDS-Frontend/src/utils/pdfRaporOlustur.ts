@@ -1,3 +1,4 @@
+import { ikizHesapla, takip, tarlaKodu } from '../engine/tarlaIkizi.ts';
 import { onInceleme, puanVar } from '../engine/onInceleme.ts';
 import { alanMetni } from './haritaGeometri.ts';
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -110,6 +111,15 @@ export async function tarlaRaporuPdfIndir(params: {
   sonuc: DegerlendirmeYanitiDto;
 }): Promise<void> {
   const { parsel, toprak, sonuc } = params;
+  const ikiz = ikizHesapla(toprak, parsel.alanDekar);
+  const ekili = takip(toprak);
+  const takipBilgisi: Content[] = ekili ? [
+    {text:'Tarla dijital ikizi · '+ tarlaKodu(parsel.id), bold:true, margin:[0,12,0,5]},
+    {text:'Ekili ürün (beyan) · '+toprak.ekiliUrun+' · '+(toprak.ekimTarihi || toprak.ekiliYil || 'Tarih yok')},
+    {text:ikiz ? 'Ekimden beri '+ikiz.gun+' gün · '+(ikiz.evre ? 'FAO 56 takvim tahmini · '+ikiz.evre : 'Dönem tahmini yok') : 'Tam ekim tarihi girilmedi.'},
+    {text:ikiz?.verim ? 'Verim beklentiniz · '+ikiz.verim.toLocaleString('tr-TR')+' kg/da'+
+      (ikiz.uretim?' · Tahmini üretim '+ikiz.uretim.toLocaleString('tr-TR',{maximumFractionDigits:2})+' kg':'') : 'Verim beklentisi girilmedi.'},
+  ] : [];
   const logoDataUrl = await logoDataUrlGetir();
   const bugun = new Date().toLocaleDateString('tr-TR', {
     day: '2-digit',
@@ -506,11 +516,10 @@ export async function tarlaRaporuPdfIndir(params: {
       },
       bilgiGridi,
       { text: [sonuc.hesapKaynak, onInceleme(toprak)].filter(Boolean).join(' · '), fontSize: 9 },
-      ...(sonuc.plan ? [{ text: sonuc.plan.donem + ' · ' + sonuc.plan.aciklama, fontSize: 9 }] : []),
+      ...(!ekili && sonuc.plan ? [{ text: sonuc.plan.donem + ' · ' + sonuc.plan.aciklama, fontSize: 9 }] : []),
       ...eksikVeriKutusu,
       ...muhendisKutusu,
-      gubrelemeTablosu,
-      urunTablosu,
+      ...(ekili ? takipBilgisi : [gubrelemeTablosu, urunTablosu]),
     ],
     footer: (currentPage: number, pageCount: number) => ({
       columns: [

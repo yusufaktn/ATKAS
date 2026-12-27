@@ -1,3 +1,5 @@
+import { TarlaIkizi } from './components/ortak/TarlaIkizi.tsx';
+import { takip } from './engine/tarlaIkizi.ts';
 import { EkimOnerisi, useEkimGozlemi } from './components/ortak/EkimOnerisi.tsx';
 import { AylikIklimGrafigi } from './components/ortak/AylikIklimGrafigi.tsx';
 import {useState,useEffect,useRef} from 'react';
@@ -62,7 +64,7 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  },[allow,ready,id,refresh,p.merkezEnlem,p.merkezBoylam]);
  const weather=w&&w.days[0]?.date===day()&&Date.now()-w.at<3600000?w:undefined;
  const risks=weather?alerts(weather):[],curr=d?.past[0],book=d?.book;
- const crop=book?.urun||(p.ekiliYil===year?p.ekiliUrun:'')||'';
+ const crop=book?.urun||((p.ekiliYil===year || (year===yearNow() && takip(p.toprak??{})))?p.ekiliUrun:'')||'';
  const todo=book?.plan9?.filter(t=>!t.done).sort((a,b)=>a.date.localeCompare(b.date))||[];
  const save=async(b:Book)=>{
  if(working||!owns||!d)return false;
@@ -127,8 +129,9 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  {note&&<p role="status" className="a9warn">{note}</p>}
  {[0,4,5,7].includes(tab)&&(loadError?<p className="a9warn">{loadError}</p>:!d?<p role="status">Defterler okunuyor…</p>:null)}
  {tab===0&&<>
+ <TarlaIkizi parsel={p} toprak={p.toprak??{}}/>
  <div className="a9cards">{metric('Tüm tarlalar · '+year,d?.all.count?tl(d.all.gider):'—','Kayıtlı gider')}{metric('Seçili tarla',curr?.count?tl(curr.net):'—',curr?.closed?'Kapalı sezon farkı':'Gelir − gider')}{metric('Açık işler',d?String(todo.length):'—',d?'Tüm tarlalarda '+d.all.open+' iş':'Defter yükleniyor')}{metric('Son görüntü',shot?tr(shot.date):'—','Bu oturum • Sentinel-2')}</div>
- {!busy && <EkimOnerisi key={id} parsel={p} sonuc={r}/>}
+ {!busy && !takip(p.toprak??{}) && <EkimOnerisi key={id} parsel={p} sonuc={r}/>}
  {busy ? <div role="status">Parsel iklimi yükleniyor…</div> :
    <AylikIklimGrafigi key={id} iklim={r.iklim} konum={p.parselAdi || p.koyMahalle || 'Seçili parsel'} />}
  <div className="a9split"><section><div className="a9line"><h2>Bugün ve önümüzdeki hafta</h2><CloudSun size={28}/></div>

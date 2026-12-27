@@ -65,6 +65,7 @@ export function ekimPlani(p: ParselDto, t: ToprakAnaliziDto, ham: DegerlendirmeY
   const bos = (aciklama: string): DegerlendirmeYanitiDto => ({
     ...ham, sonuclar: [], plan: { donem, aciklama, bahce: agac, bekle: true },
   });
+  if (t.uretimAmaci === 'ekili') return bos('Ekili ürün takibi açık. Yeni ekim planlamak için Ürün önerisi istiyorum seçeneğini kullanın.');
   if (kullanim === 'diger') return bos('Tarım dışı alan için ekim önerilmez.');
   if (!kullanim) return bos('Tarla mı, meyve bahçesi mi? Arazi kullanımını veya bilinen son ürünü girin.');
   if (mevcut && bahce.includes(mevcut) !== agac && kullanim !== 'nadas')

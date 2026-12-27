@@ -55,6 +55,12 @@ export interface ToprakAnaliziDto {
   toprakTeksturu?: string | null;
   tahlilYok?: boolean;
   ecYontemi?: 'ece' | '25' | '5' | 'yok' | null;
+  uretimAmaci?: 'ekili' | 'oneri' | null;
+  ekimTarihi?: string | null;
+  beklenenVerim?: number | null;
+  bitkiSagligi?: 'iyi' | 'belirti' | 'zayif' | null;
+  hastalikRiski?: 'dusuk' | 'orta' | 'yuksek' | null;
+  gozlemTarihi?: string | null;
   ekiliUrun?: string | null;
   ekiliYil?: number | null;
   ecDegeri?: number | null;

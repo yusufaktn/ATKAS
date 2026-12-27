@@ -262,6 +262,13 @@ namespace Data.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<double?>("BeklenenVerim")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("BitkiSagligi")
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -280,6 +287,16 @@ namespace Data.Migrations
                     b.Property<string>("EkimDonemi")
                         .HasMaxLength(7)
                         .HasColumnType("character varying(7)");
+
+                    b.Property<DateOnly?>("EkimTarihi")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("GozlemTarihi")
+                        .HasColumnType("date");
+
+                    b.Property<string>("HastalikRiski")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
 
                     b.Property<double?>("KirecYuzdesi")
                         .HasColumnType("double precision");
@@ -316,6 +333,10 @@ namespace Data.Migrations
 
                     b.Property<DateTime>("UpdateDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UretimAmaci")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
 
                     b.HasKey("Id");
 

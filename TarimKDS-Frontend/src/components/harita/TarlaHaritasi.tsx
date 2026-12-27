@@ -1,3 +1,4 @@
+import { tarlaKodu } from '../../engine/tarlaIkizi.ts';
 import L from 'leaflet';
 import { useSinirCizimi } from './useSinirCizimi.ts';
 import {
@@ -160,7 +161,7 @@ export function TarlaHaritasi({
         });
 
         const etiket = document.createElement('span');
-        etiket.textContent = parsel.parselAdi + (parsel.alanDekar ? ' · ' + alanMetni(parsel.alanDekar) : '');
+        etiket.textContent = tarlaKodu(parsel.id) + ' · ' + parsel.parselAdi + (parsel.alanDekar ? ' · ' + alanMetni(parsel.alanDekar) : '');
         poly.bindTooltip(etiket, { direction: 'top', sticky: true });
 
         poly.on('click', () => {
@@ -183,6 +184,8 @@ export function TarlaHaritasi({
     if (cizimModu || !aktifPoligon || aktifPoligon.length < 3) return;
 
     const poly = L.polygon(aktifPoligon, {
+      // Vurgunun altındaki kayıtlı parsel tekrar seçilebilsin.
+      interactive: false,
       color: '#C2591A',
       weight: 3,
       fillColor: '#E07A33',

@@ -30,6 +30,15 @@ namespace Entity
         public string? AraziKullanimi { get; set; }
         [MaxLength(7)]
         public string? EkimDonemi { get; set; }
+        [MaxLength(8)]
+        public string? UretimAmaci { get; set; }
+        public DateOnly? EkimTarihi { get; set; }
+        public double? BeklenenVerim { get; set; }
+        [MaxLength(12)]
+        public string? BitkiSagligi { get; set; }
+        [MaxLength(8)]
+        public string? HastalikRiski { get; set; }
+        public DateOnly? GozlemTarihi { get; set; }
         public bool? Sulanabilir { get; set; }
         [MaxLength(100)]
         public string? OncekiUrun { get; set; }
