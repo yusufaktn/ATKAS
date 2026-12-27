@@ -32,6 +32,7 @@ internal static class KatmanKayitlari
             }
             return new SinirServisi(veri);
         });
+        services.AddScoped<IUyduService, UyduManager>();
         services.AddScoped<IParselService, ParselManager>();
         services.AddScoped<IZiraatService, ZiraatManager>();
         services.AddScoped<IAnalizService, AnalizManager>();
