@@ -1,3 +1,4 @@
+import {TarlaKatalogu} from './components/ortak/TarlaKatalogu.tsx';
 import { TarlaIkizi } from './components/ortak/TarlaIkizi.tsx';
 import { takip } from './engine/tarlaIkizi.ts';
 import { EkimOnerisi } from './components/ortak/EkimOnerisi.tsx';
@@ -131,6 +132,7 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  {[0,4,5,7].includes(tab)&&(loadError?<p className="a9warn">{loadError}</p>:!d?<p role="status">Defterler okunuyor…</p>:null)}
  {tab===0&&<>
  <TarlaIkizi parsel={p} toprak={p.toprak??{}}/>
+ {takip(p.toprak??{}) && <TarlaKatalogu parsel={p} toprak={p.toprak??{}}/>}
  <div className="a9cards">{metric('Tüm tarlalar · '+year,d?.all.count?tl(d.all.gider):'—','Kayıtlı gider')}{metric('Seçili tarla',curr?.count?tl(curr.net):'—',curr?.closed?'Kapalı sezon farkı':'Gelir − gider')}{metric('Açık işler',d?String(todo.length):'—',d?'Tüm tarlalarda '+d.all.open+' iş':'Defter yükleniyor')}{metric('Son görüntü',shot?tr(shot.date):'—','Bu oturum • Sentinel-2')}</div>
  {!busy && !takip(p.toprak??{}) && <EkimOnerisi key={id} parsel={p} sonuc={r}/>}
  {busy ? <div role="status">Parsel iklimi yükleniyor…</div> :

@@ -73,7 +73,9 @@ function UrunBilgileri({alan,id}:{alan:Alan;id:number}) {
   </section>;
 }
 
-function Ayrinti({alan,u,dizin,kapat,not}:{alan:Alan;u:Urun;dizin:Grup[];kapat:()=>void;not?:KatalogV4Kayit}) {
+export type KatalogVerisi=Veri;
+
+export function Ayrinti({alan,u,dizin,kapat,not}:{alan:Alan;u:Urun;dizin:Grup[];kapat:()=>void;not?:KatalogV4Kayit}) {
   const pencere = useRef<HTMLDialogElement>(null);
   const gruplar = u.gruplar.map(i=>dizin[i]);
   const firma = gruplar.find(g=>g.tur==='firma')!;

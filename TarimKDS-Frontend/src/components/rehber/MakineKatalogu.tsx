@@ -18,7 +18,7 @@ function Gorsel({ makine, hata }: { makine: Makine; hata: () => void }) {
 
 const adet = kategoriler.map(k => makineler.filter(m => m.kategori === k).length);
 
-function MakineKarti({ makine: m }: { makine: Makine }) {
+export function MakineKarti({ makine: m }: { makine: Makine }) {
   const [sema, setSema] = useState(false);
   const [hata, setHata] = useState(false);
   const pencere = useRef<HTMLDialogElement>(null);

@@ -1,3 +1,4 @@
+import {TarlaKatalogu} from './TarlaKatalogu.tsx';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import type { ParselDto, DegerlendirmeYanitiDto } from '../../types/tarim.ts';
 import { AtkasUyduService } from '../../services/apiServices.ts';
@@ -57,6 +58,7 @@ export function EkimOnerisi({parsel,sonuc}:{parsel:ParselDto;sonuc:Degerlendirme
     </div>
     {plan.ilkAday && !kontrol?.dur && <div>{sonuc.sonuclar[0]?.gerekceler.slice(0,2).join(' ')}</div>}
     <div>{plan.aciklama}</div>
+    <TarlaKatalogu parsel={parsel} toprak={parsel.toprak??{}} sonuc={sonuc}/>
     {takvim.length>0 && <details className="rounded-xl bg-white p-3">
       <summary className="cursor-pointer font-semibold">Önümüzdeki 12 ayın ekim seçenekleri</summary>
       <div className="my-2 text-xs">Açık alanda yaklaşık ekim ve fide dikim ayları. Hasatla çakışan dönemleri eleyin.</div>

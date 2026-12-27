@@ -1,3 +1,4 @@
+import {TarlaKatalogu} from '../ortak/TarlaKatalogu.tsx';
 import { TarlaIkizi } from '../ortak/TarlaIkizi.tsx';
 import { takip, ekimHatasi } from '../../engine/tarlaIkizi.ts';
 import { EkimOnerisi } from '../ortak/EkimOnerisi.tsx';
@@ -170,6 +171,7 @@ export function AdimAnalizSonuclari({
       )}
       </>}
 
+      {ekili && !hata && <TarlaKatalogu parsel={parsel} toprak={toprak}/>}
       {parsel.ornekMi && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#B8DFB9] bg-[#ECF6EC] px-3 py-2">
           <p className="text-xs font-semibold text-[#1E4620]">Örnek tarla sonuçları</p>
@@ -216,7 +218,7 @@ export function AdimAnalizSonuclari({
             {sonuc.hesapKaynak && <strong>{sonuc.hesapKaynak} hesaplama · </strong>}
             {onInceleme(toprak)}
           </p>}
-          {!ekili && <><EkimOnerisi key={parsel.id} parsel={parsel} sonuc={sonuc}/>
+          {!ekili && <><EkimOnerisi key={parsel.id} parsel={{...parsel,toprak}} sonuc={sonuc}/>
           {/* Odak Öneri Kartı (En Uygun Ürün) */}
           {!sonuc.plan && enUygunUrun && (
             <div className="rounded-xl border border-[#B8DFB9] bg-[#ECF6EC] p-4">

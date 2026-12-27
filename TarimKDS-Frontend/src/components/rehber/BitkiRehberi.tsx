@@ -40,7 +40,10 @@ function Gorsel({kayit, sira=0}:{kayit:Kayit; sira?:number}) {
   return <img src={resim(kayit.fotolar[sira])} alt={kayit.ad+' · '+(sira+1)} loading="lazy" onError={()=>setHata(true)}/>;
 }
 
-function Detay({alan,kayit:k,kapat}:{alan:Alan;kayit:Kayit;kapat:()=>void}) {
+export type RehberKaydi=Kayit;
+export type RehberAlani=Alan;
+
+export function Detay({alan,kayit:k,kapat}:{alan:Alan;kayit:Kayit;kapat:()=>void}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [sira,goster]=useState(0);
   const adet=k.fotolar.length;
