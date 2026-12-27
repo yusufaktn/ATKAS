@@ -1,20 +1,5 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# ATKAS Frontend
 
-# Run and deploy your AI Studio app
-
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/3140f6d7-12b9-4fb5-8464-52ada8b4c203
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+React arayüzünü çalıştırmak için önce [C# API ve PostgreSQL](../README.md#yerel-kurulum) kurulumunu tamamlayın.
+Bu klasörde `bun install --frozen-lockfile` ve `bun run dev` çalıştırın.
+Vite varsayılan olarak `/api` isteklerini `http://localhost:5080` adresine yönlendirir.

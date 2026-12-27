@@ -1,0 +1,70 @@
+.uk,.uk-dialog {color:#153327;font:15px/1.5 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+.uk {padding:clamp(12px,2vw,28px);background:#f0f3ef;border:1px solid #d8e3d9;border-radius:20px;scroll-margin:14px}
+.uk button,.uk-dialog button,.uk-ek summary {cursor:pointer}
+.uk :focus-visible {outline:3px solid #bf771e;outline-offset:2px}
+.uk-baslik {text-align:center;margin:8px 0 18px}
+.uk-baslik h2,.uk-dialog h3 {font-weight:750;font-size:clamp(22px,3vw,30px);letter-spacing:-.6px}
+.uk-baslik span,.uk small,.uk footer,.uk [role=status] {font-size:13px;color:#496352}
+.uk-tabs,.uk-yol,.uk-ust {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.uk-tabs {justify-content:center;margin-bottom:18px}
+.uk-tabs button,.uk-yol button,.uk-ust button,.uk-serit button {padding:9px 14px;border-radius:12px;background:white;border:1px solid #d6dfd6;font-weight:600}
+.uk-tabs button[aria-pressed=true],.uk .uk-devam,.uk-linkler button {background:#10543d;color:white;border-radius:12px;padding:10px 16px;font-weight:650}
+.uk-yol {margin:18px auto;gap:12px}
+.uk-yol button,.uk-ara {display:flex;align-items:center;gap:8px}
+.uk-ara {background:white;color:#4b675c;border:1px solid #d8e2d7;border-radius:12px;padding:12px 16px}
+.uk-ara input {font-size:16px;color:#173d2a;width:100%;min-width:0}
+.uk-ara:focus-within {border-color:#166643}
+.uk-ara input:focus {outline:none}
+.uk [role=status] {margin:12px 0}
+.uk-gruplar,.uk-urunler {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,22px)}
+.uk-gruplar button,.uk-urunler button {display:flex;align-items:center;flex-direction:column;background:white;border-radius:14px;border:1px solid #e1e6de;padding:12px;gap:6px;min-width:0;font-weight:600;transition:box-shadow .2s}
+.uk-gruplar button:hover,.uk-urunler button:hover {box-shadow:0 5px 18px #183c2414}
+.uk-simge {display:grid;place-items:center;background:white;color:#175337;font-weight:700;aspect-ratio:1;width:min(100%,175px);border-radius:12px;overflow:hidden}
+.uk-simge img,.uk-paket>img {display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+.uk-firmalar {max-width:520px;margin:22px auto;row-gap:28px}
+.uk-firmalar button {padding:0;gap:3px;background:none;border:none;font-size:14px}
+.uk-firmalar .uk-simge,.uk-serit .uk-simge {width:min(100%,118px);border:1px solid #c3cfc6;padding:6px;border-radius:50%;margin-bottom:5px}
+.uk-firmalar img,.uk-serit img {border-radius:50%}
+.uk-firmalar button:hover .uk-simge {border-color:#297149}
+.uk-liste {display:grid;gap:6px;max-height:62dvh;overflow:auto}
+.uk-liste button {display:flex;align-items:center;gap:12px;text-align:left;background:white;padding:12px 16px;border-radius:10px;font-weight:600}
+.uk-liste small {margin-left:auto;white-space:nowrap}
+.uk-liste button:hover {background:#e1ecda}
+.uk-serit {display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:10px 0}
+.uk-serit button {flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100px;font-size:12px}
+.uk-serit .uk-simge {width:56px;padding:2px}
+.uk-serit button[aria-pressed=true] {background:#dcefdc;border-color:#14613a}
+.uk-paket {display:flex;align-items:center;justify-content:center;flex-direction:column;width:100%;height:clamp(160px,22vw,260px);background:white;overflow:hidden}
+.uk-paket .uk-simge {max-width:105px}
+.uk .uk-devam {display:block;margin:22px auto}
+.uk footer {margin-top:24px;border-top:1px solid #d8e2d7;padding-top:14px}
+.uk a,.uk-dialog a {font-weight:650;text-decoration:underline;color:#18603c}
+.uk-dialog {margin:auto;width:min(960px,95vw);max-height:92dvh;overflow:auto;padding:0;background:white;border-radius:18px;border:none;overscroll-behavior:contain}
+.uk-dialog::backdrop {background:#041e16aa}
+.uk-ust {position:sticky;top:0;justify-content:space-between;padding:10px 20px;background:#f3f7f1;z-index:1}
+.uk-ust button {padding:7px}
+.uk-ic {padding:18px}
+.uk-detay {display:grid;grid-template-columns:27% 1fr;align-items:center;gap:20px}
+.uk-detay p {margin-top:10px}
+.uk-uyari {padding:14px;background:#fff5dc;border-radius:10px;font-size:14px;margin-top:12px}
+.uk-ust {flex-wrap:nowrap;gap:14px}
+.uk-ust img {width:68px;height:42px;object-fit:contain}
+.uk-ust b {flex:1}
+.uk-etiket {display:inline-block;margin-top:12px}
+.uk-bilgi {margin-top:20px;padding-top:16px;border-top:1px solid #dce6dc}
+.uk-bilgi h4 {font-size:18px;font-weight:700}
+.uk-bilgi p {margin:9px 0;line-height:1.65;white-space:pre-line}
+.uk-bilgi img {max-width:100%;margin:12px auto}
+.uk-tablo {overflow:auto;margin:14px 0;border:1px solid #dce6dc;border-radius:10px}
+.uk-tablo table {width:100%;text-align:left;font-size:14px}
+.uk-tablo :is(th,td) {min-width:120px;padding:10px;vertical-align:top;border:1px solid #e6ede4;white-space:pre-line}
+.uk-tablo tr:nth-child(even) {background:#f6f9f6}
+.uk-tablo th {background:#e4f0e4}
+@media(max-width:610px){
+ .uk-gruplar button,.uk-urunler button {padding:6px;font-size:13px}
+ .uk-firmalar button {padding:0}
+ .uk-urunler {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .uk-tabs button,.uk-tabs button[aria-pressed=true] {font-size:13px;padding:8px}
+ .uk-detay {grid-template-columns:1fr;gap:8px}
+ .uk-ic {padding:12px}
+}

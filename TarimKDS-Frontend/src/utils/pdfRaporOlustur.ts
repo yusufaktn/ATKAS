@@ -1,3 +1,6 @@
+import { ikizHesapla, takip, tarlaKodu } from '../engine/tarlaIkizi.ts';
+import { onInceleme, puanVar } from '../engine/onInceleme.ts';
+import { alanMetni } from './haritaGeometri.ts';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
@@ -63,7 +66,8 @@ function organikMaddeYorumuGetir(om?: number | null): string {
 
 function dosyaAdiGuvenli(ad: string): string {
   const temiz = ad
-    .toLowerCase()
+    .normalize('NFC')
+    .toLocaleLowerCase('tr-TR')
     .replace(/ğ/g, 'g')
     .replace(/ü/g, 'u')
     .replace(/ş/g, 's')
@@ -80,7 +84,7 @@ async function logoDataUrlGetir(): Promise<string | null> {
     const res = await fetch(
       '/assets/aistudio/WhatsApp_Image_2026-11-29_at_21.11.21_247e7942.jpeg'
     );
-    if (!res.ok) return null;
+    if (!res.ok || !res.headers.get('content-type')?.startsWith('image/')) return null;
     const blob = await res.blob();
     return await new Promise<string | null>((resolve) => {
       const reader = new FileReader();
@@ -107,6 +111,15 @@ export async function tarlaRaporuPdfIndir(params: {
   sonuc: DegerlendirmeYanitiDto;
 }): Promise<void> {
   const { parsel, toprak, sonuc } = params;
+  const ikiz = ikizHesapla(toprak, parsel.alanDekar);
+  const ekili = takip(toprak);
+  const takipBilgisi: Content[] = ekili ? [
+    {text:'Tarla dijital ikizi · '+ tarlaKodu(parsel.id), bold:true, margin:[0,12,0,5]},
+    {text:'Ekili ürün (beyan) · '+toprak.ekiliUrun+' · '+(toprak.ekimTarihi || toprak.ekiliYil || 'Tarih yok')},
+    {text:ikiz ? 'Ekimden beri '+ikiz.gun+' gün · '+(ikiz.evre ? 'FAO 56 takvim tahmini · '+ikiz.evre : 'Dönem tahmini yok') : 'Tam ekim tarihi girilmedi.'},
+    {text:ikiz?.verim ? 'Verim beklentiniz · '+ikiz.verim.toLocaleString('tr-TR')+' kg/da'+
+      (ikiz.uretim?' · Tahmini üretim '+ikiz.uretim.toLocaleString('tr-TR',{maximumFractionDigits:2})+' kg':'') : 'Verim beklentisi girilmedi.'},
+  ] : [];
   const logoDataUrl = await logoDataUrlGetir();
   const bugun = new Date().toLocaleDateString('tr-TR', {
     day: '2-digit',
@@ -117,9 +130,9 @@ export async function tarlaRaporuPdfIndir(params: {
   const gubrelemeListesi = gubrelemeOnerileriOlustur(toprak, sonuc);
   const tarlaBasligi = parsel.parselAdi?.trim() || 'Seçili Lapseki Tarlası';
   const koyAdi = parsel.koyMahalle?.trim() || 'Lapseki';
-  const alanMetni =
+  const raporAlani =
     typeof parsel.alanDekar === 'number'
-      ? `${parsel.alanDekar.toFixed(1)} Dönüm (Dekar)`
+      ? alanMetni(parsel.alanDekar)
       : 'Ölçülmedi';
 
   const ustBaslikIcerigi: Content = {
@@ -146,7 +159,7 @@ export async function tarlaRaporuPdfIndir(params: {
             margin: [0, 2, 0, 2],
           },
           {
-            text: `${koyAdi} · ${alanMetni} · Rapor Tarihi: ${bugun}`,
+            text: `${koyAdi} · ${raporAlani} · Rapor Tarihi: ${bugun}`,
             style: 'subtitle',
           },
         ],
@@ -454,7 +467,7 @@ export async function tarlaRaporuPdfIndir(params: {
                   fillColor: rozet.dolgu,
                 },
                 {
-                  text: sonuc.eksikToprakVerisi ? '—' : `${urun.ileSkoru}/100`,
+                  text: !puanVar(sonuc, urun) ? '—' : `${urun.ileSkoru}/100`,
                   bold: true,
                   fontSize: 9,
                   alignment: 'center' as const,
@@ -502,10 +515,11 @@ export async function tarlaRaporuPdfIndir(params: {
         margin: [0, 0, 0, 14],
       },
       bilgiGridi,
+      { text: [sonuc.hesapKaynak, onInceleme(toprak)].filter(Boolean).join(' · '), fontSize: 9 },
+      ...(!ekili && sonuc.plan ? [{ text: sonuc.plan.donem + ' · ' + sonuc.plan.aciklama, fontSize: 9 }] : []),
       ...eksikVeriKutusu,
       ...muhendisKutusu,
-      gubrelemeTablosu,
-      urunTablosu,
+      ...(ekili ? takipBilgisi : [gubrelemeTablosu, urunTablosu]),
     ],
     footer: (currentPage: number, pageCount: number) => ({
       columns: [

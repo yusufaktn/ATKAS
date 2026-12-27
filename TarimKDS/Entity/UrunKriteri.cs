@@ -33,6 +33,11 @@ namespace Entity
 
         // Organik Madde (%)
         public double MinOrganikMadde { get; set; }
+        public double IdealOrganikMadde { get; set; }
+        public string[] IdealTopraklar { get; set; } = [];
+        public string[] UygunTopraklar { get; set; } = [];
+        public string DonHassasiyeti { get; set; } = "Düşük";
+        public string NotlarJson { get; set; } = "{}";
 
         // Uygun toprak yapıları virgülle ayrılmış veya JSON olarak tutulabilir: "Tınlı,Kumlu-Tınlı"
         [Required]

@@ -1,3 +1,10 @@
+import {TarlaKatalogu} from '../ortak/TarlaKatalogu.tsx';
+import { TarlaIkizi } from '../ortak/TarlaIkizi.tsx';
+import { takip, ekimHatasi } from '../../engine/tarlaIkizi.ts';
+import { EkimOnerisi } from '../ortak/EkimOnerisi.tsx';
+import { AylikIklimGrafigi } from '../ortak/AylikIklimGrafigi.tsx';
+import { ilkHesaplanan, onInceleme, puanVar } from '../../engine/onInceleme.ts';
+import { alanMetni } from '../../utils/haritaGeometri.ts';
 import {
   AlertTriangle,
   Award,
@@ -13,24 +20,27 @@ import {
 import { useState } from 'react';
 import { gubrelemeOnerileriOlustur } from '../../engine/gubrelemeMotoru.ts';
 import { EKSIK_TOPRAK_UYARISI } from '../../engine/uygunlukMotoru.ts';
+import { TarlaDefteri } from './TarlaDefteri.tsx';
 import type {
   DegerlendirmeYanitiDto,
   ParselDto,
   TasfiyeDurumu,
   ToprakAnaliziDto,
 } from '../../types/tarim.ts';
-import { tarlaRaporuPdfIndir } from '../../utils/pdfRaporOlustur.ts';
-import { BesinDongusuGrafigi } from '../ortak/BesinDongusuGrafigi.tsx';
+import { HavaUyarilari } from './HavaUyarilari.tsx';
+import { BesinTakvimi } from '../ortak/BesinTakvimi.tsx';
 
 interface AdimAnalizSonuclariProps {
   parsel: ParselDto;
   toprak: ToprakAnaliziDto;
   sonuc: DegerlendirmeYanitiDto | null;
   yukleniyor: boolean;
+  analizHatasi: string | null;
   kaydedildiMesaji: string | null;
   onBilgiDuzenle: () => void;
   onAnalizBaslat: () => void;
   onTarlaKaydet: () => void;
+  onKendiTarlamaGec: () => void;
 }
 
 function durumRozetiBilgisi(durum: TasfiyeDurumu) {
@@ -72,10 +82,12 @@ export function AdimAnalizSonuclari({
   toprak,
   sonuc,
   yukleniyor,
+  analizHatasi,
   kaydedildiMesaji,
   onBilgiDuzenle,
   onAnalizBaslat,
   onTarlaKaydet,
+  onKendiTarlamaGec,
 }: AdimAnalizSonuclariProps) {
   const [pdfOlusturuluyor, setPdfOlusturuluyor] = useState(false);
   const [pdfBilgiMesaji, setPdfBilgiMesaji] = useState<string | null>(null);
@@ -85,6 +97,7 @@ export function AdimAnalizSonuclari({
     setPdfOlusturuluyor(true);
     setPdfBilgiMesaji(null);
     try {
+      const { tarlaRaporuPdfIndir } = await import('../../utils/pdfRaporOlustur.ts');
       await tarlaRaporuPdfIndir({ parsel, toprak, sonuc });
       setPdfBilgiMesaji('Tarla analiz raporunuz PDF olarak indirildi.');
     } catch {
@@ -94,10 +107,10 @@ export function AdimAnalizSonuclari({
     }
   }
 
-  const enUygunUrun =
-    sonuc && !sonuc.eksikToprakVerisi && sonuc.sonuclar.length > 0
-      ? sonuc.sonuclar[0]
-      : null;
+  const ekili = takip(toprak);
+  const hata = !parsel.id && !parsel.ornekMi && !toprak.uretimAmaci && !ekili
+    ? 'Ürün önerisini veya ekili ürün takibini seçin.' : ekimHatasi(toprak);
+  const enUygunUrun = sonuc ? ilkHesaplanan(sonuc) : null;
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
@@ -105,11 +118,11 @@ export function AdimAnalizSonuclari({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-display text-xl font-bold tracking-tight text-[#1C261D]">
-            Değerlendirme Sonuçları
+            {ekili?'Ürün takibi':'Değerlendirme Sonuçları'}
           </h2>
           <p className="mt-0.5 truncate text-xs text-[#58635A]">
             {parsel.parselAdi || 'Seçili Tarla'} · {parsel.koyMahalle || 'Lapseki'}
-            {parsel.alanDekar ? ` · ${parsel.alanDekar.toFixed(1)} Dönüm` : ''}
+            {parsel.alanDekar ? ` · ${alanMetni(parsel.alanDekar)}` : ''}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -135,6 +148,50 @@ export function AdimAnalizSonuclari({
         </div>
       </div>
 
+      <TarlaIkizi parsel={parsel} toprak={toprak}/>
+      {hata ? <p role="alert">{hata} Düzenle düğmesiyle bilgileri tamamlayın.</p> : <>
+      {!parsel.ornekMi && (
+        <button
+          type="button"
+          onClick={onTarlaKaydet}
+          className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1E4620] bg-[#FFFFFF] px-4 text-sm font-semibold text-[#1E4620] transition-colors hover:bg-[#ECF6EC]"
+        >
+          <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
+          <span>{parsel.id != null ? 'Tarla Bilgilerini Kaydet' : 'Bu Tarlayı Kayıtlı Tarlalarıma Ekle'}</span>
+        </button>
+      )}
+
+      {kaydedildiMesaji && (
+        <p
+          role="status"
+          className="text-center text-xs font-semibold text-[#175923]"
+        >
+          {kaydedildiMesaji}
+        </p>
+      )}
+      </>}
+
+      {ekili && !hata && <TarlaKatalogu parsel={parsel} toprak={toprak}/>}
+      {parsel.ornekMi && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#B8DFB9] bg-[#ECF6EC] px-3 py-2">
+          <p className="text-xs font-semibold text-[#1E4620]">Örnek tarla sonuçları</p>
+          <button type="button" onClick={onKendiTarlamaGec}
+            className="min-h-10 cursor-pointer rounded-lg border border-[#B8DFB9] bg-white px-3 text-xs font-semibold text-[#1E4620] hover:bg-[#F5F6F3]">
+            Kendi Tarlama Geç
+          </button>
+        </div>
+      )}
+
+      {parsel.id != null && !parsel.ornekMi && (
+        <TarlaDefteri key={parsel.id} parselId={parsel.id} />
+      )}
+
+      {analizHatasi && (
+        <p role="alert" className="rounded-lg border border-[#F2C4BE] bg-[#FDF0EE] p-3 text-sm text-[#9E2A1F]">
+          {analizHatasi}
+        </p>
+      )}
+
       {/* Henüz sonuç yoksa hesapla butonu */}
       {!sonuc && !yukleniyor && (
         <button
@@ -143,7 +200,7 @@ export function AdimAnalizSonuclari({
           className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1E4620] px-4 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#153317]"
         >
           <Sprout className="h-4 w-4" aria-hidden="true" />
-          <span>Tarlama Uygun Ürünleri Hesapla</span>
+          <span>{parsel.ornekMi ? 'Örnek Analizi Çalıştır' : ekili ? 'Tarla verilerini yenile' : 'Tarlama Uygun Ürünleri Hesapla'}</span>
         </button>
       )}
 
@@ -157,8 +214,13 @@ export function AdimAnalizSonuclari({
 
       {sonuc && !yukleniyor && (
         <div className="space-y-4">
+          {!ekili && <p className="rounded-xl bg-stone-100 p-3 text-sm">
+            {sonuc.hesapKaynak && <strong>{sonuc.hesapKaynak} hesaplama · </strong>}
+            {onInceleme(toprak)}
+          </p>}
+          {!ekili && <><EkimOnerisi key={parsel.id} parsel={{...parsel,toprak}} sonuc={sonuc}/>
           {/* Odak Öneri Kartı (En Uygun Ürün) */}
-          {enUygunUrun && (
+          {!sonuc.plan && enUygunUrun && (
             <div className="rounded-xl border border-[#B8DFB9] bg-[#ECF6EC] p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -167,7 +229,7 @@ export function AdimAnalizSonuclari({
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-[#175923]">
-                      Tarlanız İçin En Uygun Ürün
+                      {parsel.ornekMi ? 'Örnek Tarla İçin En Uygun Ürün' : 'Tarlanız İçin En Uygun Ürün'}
                     </p>
                     <h3 className="font-display text-lg font-bold text-[#1C261D]">
                       {enUygunUrun.urunAdi}
@@ -187,7 +249,9 @@ export function AdimAnalizSonuclari({
             </div>
           )}
 
-          {/* İklim Özet Şeridi */}
+          </>}
+          <AylikIklimGrafigi iklim={sonuc.iklim} konum={parsel.parselAdi || parsel.koyMahalle || 'Seçili parsel'} />
+          {!sonuc.iklim.aylikOrtalamalar && (
           <div className="grid grid-cols-3 divide-x divide-[#ECEFE9] rounded-xl border border-[#E0E4DA] bg-[#FFFFFF]">
             <div className="p-3">
               <p className="text-[11px] font-medium text-[#58635A]">Ort. Sıcaklık</p>
@@ -196,18 +260,18 @@ export function AdimAnalizSonuclari({
               </p>
             </div>
             <div className="p-3">
-              <p className="text-[11px] font-medium text-[#58635A]">Yıllık Yağış</p>
+              <p className="text-[11px] font-medium text-[#58635A]">Yıllık Ortalama Yağış</p>
               <p className="font-metric mt-0.5 text-base font-bold text-[#1C261D]">
-                {Math.round(sonuc.iklim.yillikToplamYagisMm)} mm
+                {sonuc.iklim.yillikToplamYagisMm.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} mm
               </p>
             </div>
             <div className="p-3">
-              <p className="text-[11px] font-medium text-[#58635A]">Don Riski</p>
+              <p className="text-[11px] font-medium text-[#58635A]">Mart–nisan don riski</p>
               <p className="font-display mt-0.5 text-base font-bold text-[#1C261D]">
                 {sonuc.iklim.donRiski || 'Düşük'}
               </p>
             </div>
-          </div>
+          </div>)}
 
           {parsel.muhendisIncelemesi && (
             <div className="rounded-xl border border-[#B8DFB9] bg-[#FFFFFF] p-4">
@@ -251,10 +315,11 @@ export function AdimAnalizSonuclari({
             </div>
           )}
 
+          {!ekili && <>
           {/* Tüm Ürün Karşılaştırmaları */}
           <div className="space-y-2.5">
             <h3 className="font-display text-sm font-bold text-[#1C261D]">
-              Ürün Uygunluk Sıralaması
+              Ekim dönemleri ve değerlendirme gerekçeleri
             </h3>
             {sonuc.sonuclar.map((urun) => {
               const rozet = durumRozetiBilgisi(urun.tasfiyeDurumu);
@@ -281,7 +346,7 @@ export function AdimAnalizSonuclari({
                     </span>
                   </div>
 
-                  {!sonuc.eksikToprakVerisi && (
+                  {puanVar(sonuc, urun) && (
                     <div className="mt-2.5 flex items-center gap-2.5">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#ECEFE9]">
                         <div
@@ -305,12 +370,15 @@ export function AdimAnalizSonuclari({
             })}
           </div>
 
+          <HavaUyarilari key={[parsel.merkezEnlem, parsel.merkezBoylam].join(',')}
+            lat={parsel.merkezEnlem} lng={parsel.merkezBoylam} />
+
           {/* Önerilen Gübreleme Programı */}
           <div className="space-y-2.5 pt-1">
             <h3 className="font-display text-sm font-bold text-[#1C261D]">
               Gübreleme ve Toprak Bakımı
             </h3>
-            <BesinDongusuGrafigi toprak={toprak} sonuc={sonuc} />
+            <BesinTakvimi toprak={toprak} sonuc={sonuc} />
             <ul className="divide-y divide-[#ECEFE9] rounded-xl border border-[#E0E4DA] bg-[#FFFFFF]">
               {gubrelemeOnerileriOlustur(toprak, sonuc).map((gubre) => (
                 <li key={gubre.baslik} className="p-3.5">
@@ -330,7 +398,8 @@ export function AdimAnalizSonuclari({
             </ul>
           </div>
 
-          {/* Rapor İndir ve Kaydet */}
+          </>}
+          {/* Rapor İndir */}
           <div className="space-y-2 pt-2">
             <button
               type="button"
@@ -360,23 +429,6 @@ export function AdimAnalizSonuclari({
               </p>
             )}
 
-            <button
-              type="button"
-              onClick={onTarlaKaydet}
-              className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1E4620] bg-[#FFFFFF] px-4 text-sm font-semibold text-[#1E4620] transition-colors hover:bg-[#ECF6EC]"
-            >
-              <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
-              <span>Bu Tarlayı Kayıtlı Tarlalarıma Ekle</span>
-            </button>
-
-            {kaydedildiMesaji && (
-              <p
-                role="status"
-                className="text-center text-xs font-semibold text-[#175923]"
-              >
-                {kaydedildiMesaji}
-              </p>
-            )}
           </div>
         </div>
       )}

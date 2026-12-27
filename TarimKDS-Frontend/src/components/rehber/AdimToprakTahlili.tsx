@@ -1,8 +1,13 @@
+import { ekimHatasi, takip } from '../../engine/tarlaIkizi.ts';
+import { EkimAlanlari } from '../ortak/EkimAlanlari.tsx';
+import { lazy, Suspense, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Info, Minus, Plus } from 'lucide-react';
 import type { FocusEvent } from 'react';
 import { TOPRAK_CINSLERI } from '../../data/lapsekiVerileri.ts';
 import { EKSIK_TOPRAK_UYARISI } from '../../engine/uygunlukMotoru.ts';
 import type { ToprakAnaliziDto } from '../../types/tarim.ts';
+
+const BilgiBankasi = lazy(() => import('./BilgiBankasi.tsx'));
 
 interface AdimToprakTahliliProps {
   toprak: ToprakAnaliziDto;
@@ -32,6 +37,7 @@ export function AdimToprakTahlili({
   onAnalizBaslat,
   onInputFocus,
 }: AdimToprakTahliliProps) {
+  const [acik, setAcik] = useState(false);
   const tumToprakBos =
     (toprak.phDegeri === null || toprak.phDegeri === undefined) &&
     (toprak.organikMaddeYuzdesi === null || toprak.organikMaddeYuzdesi === undefined) &&
@@ -56,6 +62,7 @@ export function AdimToprakTahlili({
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
+      <EkimAlanlari toprak={toprak} degistir={onToprakGuncelle}/>
       <div>
         <h2 className="font-display text-xl font-bold tracking-tight text-[#1C261D]">
           Toprak Tahlil Bilgileri
@@ -75,6 +82,8 @@ export function AdimToprakTahlili({
               tahlilYok: isaretli,
               ...(isaretli
                 ? {
+                    ecDegeri: null,
+                    ecYontemi: null,
                     phDegeri: null,
                     organikMaddeYuzdesi: null,
                     toprakTeksturu: null,
@@ -317,6 +326,47 @@ export function AdimToprakTahlili({
         </div>
       </div>
 
+      <fieldset className="space-y-3 rounded-xl border border-stone-200 p-4">
+        <legend className="font-bold">Tarla koşulları ve ekim planı</legend>
+
+        <label className="block">
+          EC ölçüm yöntemi
+          <select disabled={toprak.tahlilYok} className="block w-full rounded-lg border p-2"
+            value={toprak.ecYontemi ?? 'yok'} onChange={e => onToprakGuncelle({
+              ecYontemi: e.target.value as ToprakAnaliziDto['ecYontemi'],
+            })}>
+            <option value="yok">Bilinmiyor</option>
+            <option value="ece">ECe (doygunluk ekstraktı)</option>
+            <option value="25">1:2,5</option>
+            <option value="5">1:5</option>
+          </select>
+        </label>
+        <label className="block">
+          EC (dS/m)
+          <input type="number" min="0" step="any" disabled={toprak.tahlilYok} inputMode="decimal" value={toprak.ecDegeri ?? ''}
+            className="block w-full rounded-lg border p-2" onFocus={onInputFocus}
+            onChange={e => onToprakGuncelle({
+              ecDegeri: e.target.value === '' || !e.target.validity.valid ? null : e.target.valueAsNumber,
+            })} />
+        </label>
+        <label className="block">
+          Sulama olanağı
+          <select className="block w-full rounded-lg border p-2" value={String(toprak.sulanabilir ?? '')}
+            onChange={e => onToprakGuncelle({ sulanabilir: e.target.value ? e.target.value === 'true' : null })}>
+            <option value="">Belirtilmedi</option>
+            <option value="true">Var</option>
+            <option value="false">Yok</option>
+          </select>
+        </label>
+        <label className="block">
+          Önceki ürün
+          <input type="text" maxLength={100} className="block w-full rounded-lg border p-2"
+            value={toprak.oncekiUrun ?? ''} onFocus={onInputFocus}
+            onChange={e => onToprakGuncelle({ oncekiUrun: e.target.value })} />
+        </label>
+      </fieldset>
+
+      {!toprak.uretimAmaci && !takip(toprak) && <p role="status" className="text-sm text-amber-900">Devam etmek için yukarıdan ürün önerisini veya ekili ürün takibini seçin.</p>}
       <div className="flex items-center gap-2.5 pt-1">
         <button
           type="button"
@@ -328,13 +378,22 @@ export function AdimToprakTahlili({
         </button>
         <button
           type="button"
+          disabled={!!ekimHatasi(toprak) || (!toprak.uretimAmaci && !takip(toprak))}
           onClick={onAnalizBaslat}
-          className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1E4620] px-4 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#153317]"
+          className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg disabled:opacity-50 bg-[#1E4620] px-4 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#153317]"
         >
-          <span>Uygun Ürünleri Göster</span>
+          <span>{takip(toprak)?'Tarla ikizini göster':'Uygun Ürünleri Göster'}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
+      <details onToggle={e => setAcik(e.currentTarget.open)}>
+        <summary className="cursor-pointer py-3 font-bold text-green-900">Tarım bilgi bankası</summary>
+        {acik && (
+          <Suspense fallback={<p role="status">Yükleniyor…</p>}>
+            <BilgiBankasi />
+          </Suspense>
+        )}
+      </details>
     </div>
   );
 }

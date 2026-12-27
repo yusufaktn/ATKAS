@@ -1,3 +1,5 @@
+import { tarlaKodu } from '../../engine/tarlaIkizi.ts';
+import { alanMetni } from '../../utils/haritaGeometri.ts';
 import { ArrowUpRight, Trash2, X } from 'lucide-react';
 import type { ParselDto } from '../../types/tarim.ts';
 
@@ -88,10 +90,13 @@ export function KayitliTarlalarCekmecesi({
                       <h3 className="font-display text-base font-bold text-[#1C261D]">
                         {parsel.parselAdi}
                       </h3>
+                      {!parsel.ornekMi && <p className="break-words text-xs font-bold text-green-800">
+                        {tarlaKodu(parsel.id)}{parsel.toprak?.ekiliUrun && ' · '+parsel.toprak.ekiliUrun}
+                      </p>}
                       <p className="mt-0.5 text-xs font-medium text-[#58635A]">
                         {parsel.koyMahalle || 'Lapseki'}
                         {typeof parsel.alanDekar === 'number'
-                          ? ` · ${parsel.alanDekar.toFixed(1)} Dönüm`
+                          ? ` · ${alanMetni(parsel.alanDekar)}`
                           : ''}
                         {parsel.ornekMi ? ' · Örnek Tarla' : ''}
                       </p>
@@ -138,7 +143,7 @@ export function KayitliTarlalarCekmecesi({
                       }}
                       className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#1E4620] px-3.5 py-1.5 text-xs font-semibold text-[#FFFFFF] transition-colors hover:bg-[#153317]"
                     >
-                      <span>Tarlayı Aç ve İncele</span>
+                      <span>Tarla dijital ikizini aç</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>

@@ -22,6 +22,8 @@ interface YuzenNavbarProps {
   onBolgeSec: (bolge: LapsekiBolge) => void;
   onCekmeceAc: () => void;
   onGorunumDegistir: (gorunum: AktifGorunum) => void;
+  onPanel: () => void;
+  onAnaSayfa: () => void;
   onGirisAc: () => void;
   onCikisYap: () => void;
 }
@@ -47,13 +49,14 @@ export function YuzenNavbar({
   onBolgeSec,
   onCekmeceAc,
   onGorunumDegistir,
+  onPanel,
+  onAnaSayfa,
   onGirisAc,
   onCikisYap,
 }: YuzenNavbarProps) {
   const [logoHata, setLogoHata] = useState(false);
 
-  const muhendisVeyaAdmin =
-    kullanici?.rol === 'ziraat_muhendisi' || kullanici?.rol === 'admin';
+  const muhendisMi = kullanici?.rol === 'ziraat_muhendisi';
   const adminMi = kullanici?.rol === 'admin';
 
   return (
@@ -67,14 +70,14 @@ export function YuzenNavbar({
         <div className="flex w-full flex-col items-center gap-3 px-2">
           <button
             type="button"
-            onClick={() => onGorunumDegistir('harita')}
+            onClick={kullanici ? () => onGorunumDegistir('harita') : onAnaSayfa}
             className="flex w-full cursor-pointer flex-col items-center gap-1 rounded-xl py-1 transition-colors hover:bg-[#F5F6F3]"
-            title="ATKAS — Harita Görünümüne Dön"
+            title={kullanici ? "Haritaya dön" : "Ana sayfaya dön"}
           >
             <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-[#E0E4DA] bg-[#FFFFFF]">
               {!logoHata ? (
                 <img
-                  src="/assets/aistudio/WhatsApp_Image_2026-11-29_at_21.11.21_247e7942.jpeg"
+                  src="/src/assets/ana-sayfa/logo.webp"
                   alt="ATKAS Logosu"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoHata(true)}
@@ -93,6 +96,7 @@ export function YuzenNavbar({
 
           {/* Orta: Birincil Gezinme */}
           <nav className="flex w-full flex-col items-center gap-1.5">
+            {(!kullanici || kullanici.rol === 'ciftci') && <button type="button" className="rounded-lg px-2 py-2 text-xs font-bold text-green-900" onClick={onPanel}>Kontrol paneli</button>}
             <button
               type="button"
               onClick={() => onGorunumDegistir('harita')}
@@ -108,7 +112,7 @@ export function YuzenNavbar({
               </span>
             </button>
 
-            <button
+            {aktifGorunum === 'harita' && <button
               type="button"
               onClick={onCekmeceAc}
               className="relative flex w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2.5 text-center text-[#58635A] transition-colors hover:bg-[#F5F6F3] hover:text-[#1C261D]"
@@ -122,9 +126,9 @@ export function YuzenNavbar({
               <span className="font-display text-[11px] font-semibold leading-none whitespace-nowrap text-[#1C261D]">
                 Tarlalar
               </span>
-            </button>
+            </button>}
 
-            {muhendisVeyaAdmin && (
+            {muhendisMi && (
               <button
                 type="button"
                 onClick={() => onGorunumDegistir('ziraat')}
@@ -234,13 +238,13 @@ export function YuzenNavbar({
         <div className="flex min-h-[calc(3.25rem+env(safe-area-inset-top))] items-center justify-between gap-2 px-3 pt-[env(safe-area-inset-top)]">
           <button
             type="button"
-            onClick={() => onGorunumDegistir('harita')}
+            onClick={kullanici ? () => onGorunumDegistir('harita') : onAnaSayfa}
             className="flex min-w-0 shrink-0 cursor-pointer items-center gap-2 text-left"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E0E4DA] bg-[#FFFFFF]">
               {!logoHata ? (
                 <img
-                  src="/assets/aistudio/WhatsApp_Image_2026-11-29_at_21.11.21_247e7942.jpeg"
+                  src="/src/assets/ana-sayfa/logo.webp"
                   alt="ATKAS Logosu"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoHata(true)}
@@ -290,10 +294,11 @@ export function YuzenNavbar({
           </div>
         </div>
 
-        {muhendisVeyaAdmin && (
+        {(muhendisMi || adminMi) && (
           <div className="no-scrollbar flex items-center justify-between gap-2 overflow-x-auto border-t border-[#E8EBE4] bg-[#F5F6F3] px-3 py-1.5">
             <div className="flex items-center gap-1">
-              <button
+              {(!kullanici || kullanici.rol === 'ciftci') && <button type="button" className="rounded-lg px-2 py-2 text-xs font-bold text-green-900" onClick={onPanel}>Kontrol paneli</button>}
+            <button
                 type="button"
                 onClick={() => onGorunumDegistir('harita')}
                 className={`min-h-[34px] shrink-0 cursor-pointer rounded-md px-2.5 text-xs font-semibold whitespace-nowrap ${
@@ -304,7 +309,7 @@ export function YuzenNavbar({
               >
                 Harita
               </button>
-              <button
+              {muhendisMi && <button
                 type="button"
                 onClick={() => onGorunumDegistir('ziraat')}
                 className={`min-h-[34px] shrink-0 cursor-pointer rounded-md px-2.5 text-xs font-semibold whitespace-nowrap ${
@@ -314,7 +319,7 @@ export function YuzenNavbar({
                 }`}
               >
                 Mühendis
-              </button>
+              </button>}
               {adminMi && (
                 <button
                   type="button"

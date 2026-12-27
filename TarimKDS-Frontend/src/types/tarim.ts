@@ -14,7 +14,19 @@ export type MuhendisIncelemeDurumu =
   | 'Onaylandi'
   | 'TahlilTekrari';
 
+export interface KayitIstegi {
+  firmaAdi: string;
+  telefon: string;
+  adSoyad: string;
+  eposta: string;
+  sifre: string;
+  meslek: 'ciftci' | 'ziraat_muhendisi';
+}
+
 export interface KullaniciProfilDto {
+  firmaAdi?: string | null;
+  telefon?: string | null;
+  muhendisTalebi?: boolean;
   id: string;
   firebaseUid?: string;
   adSoyad: string;
@@ -36,13 +48,41 @@ export interface MuhendisIncelemeDto {
 }
 
 export interface ToprakAnaliziDto {
+  araziKullanimi?: 'tarla' | 'bahce' | 'nadas' | 'diger' | null;
+  ekimDonemi?: string | null;
   phDegeri?: number | null;
   organikMaddeYuzdesi?: number | null;
   toprakTeksturu?: string | null;
   tahlilYok?: boolean;
+  ecYontemi?: 'ece' | '25' | '5' | 'yok' | null;
+  uretimAmaci?: 'ekili' | 'oneri' | null;
+  ekimTarihi?: string | null;
+  beklenenVerim?: number | null;
+  bitkiSagligi?: 'iyi' | 'belirti' | 'zayif' | null;
+  hastalikRiski?: 'dusuk' | 'orta' | 'yuksek' | null;
+  gozlemTarihi?: string | null;
+  ekiliUrun?: string | null;
+  ekiliYil?: number | null;
+  ecDegeri?: number | null;
+  sulanabilir?: boolean | null;
+  oncekiUrun?: string | null;
 }
 
+export type SinirDurumu = 'CizimYok' | 'Iceride' | 'Disarida' | 'Gecersiz' | 'KatmanYok';
+
+export type TakvimIslemi = {
+  id:string; tarih:string; durum:'acik'|'bitti'|'atla'; baslik?:string|null; urun?:string|null;
+};
+export type TakvimVerisi = {surum:number; islemler:TakvimIslemi[]; hatirlatmaGun:number};
+
 export interface ParselDto {
+  takvim?: TakvimVerisi|null;
+  kullanim8?: 'tarla'|'bahce'|'nadas'|'diger'|'';
+  araziDurumu?: 'taslak'|'onayli';
+  sulamaDurumu?: 'var'|'yok'|'bilinmiyor';
+  ekiliUrun?: string;
+  ekiliYil?: number;
+  gecmisUrun?: string;
   id?: number;
   parselAdi: string;
   koyMahalle?: string;
@@ -64,7 +104,28 @@ export interface HaftalikIklimNoktasi {
   yagis: number;
 }
 
+export interface TahminSonucu {
+  durum: 'Guncel' | 'Eski' | 'Eksik' | 'Ulasilamiyor';
+  gunler: {
+    tarih: string;
+    enDusuk: number;
+    enYuksek: number;
+    yagisMm: number;
+    hamleKmh: number;
+    et0Mm: number;
+    uyarilar: string[];
+  }[];
+}
+
+export interface AylikIklim {
+  ay: number;
+  yagisMm: number;
+  sicaklik: number;
+  donluGun: number;
+}
+
 export interface IklimOzetiDto {
+  aylikOrtalamalar?: AylikIklim[] | null;
   yillikOrtalamaSicaklik: number;
   minimumSicaklikOrtalamasi: number;
   yillikToplamYagisMm: number;
@@ -75,6 +136,7 @@ export interface IklimOzetiDto {
 }
 
 export interface UrunUygunlukSonucDto {
+  ekimKisiti?: boolean;
   urunAdi: string;
   kategori: string;
   tasfiyeDurumu: TasfiyeDurumu;
@@ -90,9 +152,12 @@ export interface DegerlendirmeIstegiDto {
 }
 
 export interface DegerlendirmeYanitiDto {
+  plan?: { donem: string; hedef?: string; aciklama: string; ilkAday?: string; bahce: boolean; bekle: boolean };
+  uyduUrun?: {urun:string; yil:number; kaynak:string; tarih:string};
   iklim: IklimOzetiDto;
   sonuclar: UrunUygunlukSonucDto[];
   eksikToprakVerisi: boolean;
+  hesapKaynak?: 'Sunucu' | 'Yerel';
   genelUyari?: string;
 }
 
@@ -126,4 +191,21 @@ export interface UrunKriteriDto {
     toprakOnerisi: string;
     iklimOzeti: string;
   };
+}
+
+export interface DefterIstegi {
+  tarih: string;
+  tur: 'gelir' | 'gider' | 'hasat';
+  kategori: string;
+  miktar: number;
+  birim: string;
+  birimFiyati: number | null;
+  not: string;
+}
+
+export interface DefterOzeti {
+  kayitlar: (DefterIstegi & { id: number; tutar: number | null })[];
+  gelir: number;
+  gider: number;
+  hasatKg: number;
 }

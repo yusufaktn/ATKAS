@@ -1,0 +1,54 @@
+.th-satir,.th-alanlar {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.th-grid,.th-sonuc {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.th-akis,.th-sigorta,.th-tutar {padding:clamp(16px,2vw,26px);border:1px solid #d6e1d3;border-radius:18px;background:white;overflow-wrap:anywhere}
+.ak7 .th-akis button {padding:9px 15px;font-size:14px}
+.th-haber {display:block;line-height:1.4}
+.th-haber strong,.th-sonuc strong,.th-tutar strong {display:block;margin-top:5px;color:#114a30}
+.th-haber:hover strong,.ak7 .th-rehber a {text-decoration:underline;text-underline-offset:3px;color:#17603e}
+.th-rehber {margin-top:46px}
+.th-tutar {background:#edf5e9;font-weight:600}
+.th-tutar strong {font-size:26px}
+.th-sigorta {margin-top:24px}
+.th-sonuc {grid-template-columns:repeat(3,minmax(0,1fr));background:#edf5e9;border-radius:12px;padding:18px}
+.th-alanlar {margin:16px 0;align-items:end}
+.th-alanlar label {display:grid;gap:6px;flex:1 1 190px;min-width:0;font-weight:600;font-size:15px}
+.ak7 #ak-haber :is(input,select) {background:white;border:1px solid #a0b6a5;border-radius:10px;color:#113f2b;padding:10px;max-width:100%;min-width:0;font:inherit}
+.ak7 #ak-haber p {margin:12px 0;line-height:1.5;font-size:16px}
+@media(max-width:760px){.th-grid,.th-sonuc{grid-template-columns:1fr}.th-rehber{margin-top:32px}}
+
+.th-kart {border-top:1px solid #dce4dd;margin:15px 0 22px;padding-top:18px}
+.th-kart details {font-size:14px;color:#43594d;margin-top:8px}
+.th-kart summary {cursor:pointer;font-weight:600}
+.ak7 .th-haber strong {margin-top:6px;font-size:clamp(18px,1.7vw,23px);line-height:1.25;letter-spacing:-.4px;margin-bottom:14px}
+.th-resim {position:relative;display:block;width:100%;aspect-ratio:2.25;overflow:hidden;border-radius:12px;background:#234739}
+.th-fotograf {display:block;position:absolute;inset:0;background-size:204% 306%;background-repeat:no-repeat;transition:transform .65s ease}
+.th-haber:hover .th-fotograf {transform:scale(1.05)}
+.th-etiket {position:absolute;bottom:9px;right:10px;background:#051e16d4;color:white;padding:3px 9px;border-radius:6px;font-size:11px}
+.th-manset {background:#092f25;color:#fff;border-radius:20px;overflow:hidden;margin:22px 0 9px}
+.th-manset>a {display:grid;grid-template-columns:40% 60%;align-items:stretch}
+.th-manset .th-resim {grid-column:2;grid-row:1;border-radius:0;height:100%;aspect-ratio:auto;container-type:size}
+.th-manset .th-fotograf {width:max(100%,225cqh);height:auto;aspect-ratio:2.25;top:50%;left:50%;translate:-50% -50%;animation:th-foto-giris 1s ease-out}
+.th-spot {grid-area:1/1;padding:clamp(20px,2.7vw,38px);display:flex;flex-direction:column;justify-content:center;align-items:start;gap:13px;min-height:clamp(340px,32vw,390px);animation:th-giris .5s ease;overflow-wrap:anywhere}
+.th-spot span {color:#e5f1ed;font-size:14px}
+.th-spot .th-rozet {background:#f9bd55;color:#192a1d;text-transform:uppercase;font-weight:800;letter-spacing:1px;padding:4px 12px;border-radius:5px;font-size:12px}
+.ak7 .th-spot strong {margin:0;color:#fff;font-weight:750;font-size:clamp(23px,2.2vw,34px);line-height:1.16;letter-spacing:-.6px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.th-spot span:last-child {font-weight:600;color:#d0eba8}
+.th-kumanda {display:flex;align-items:center;gap:7px;background:#06251d;padding:11px clamp(14px,2.7vw,38px)}
+.th-kumanda b {font-size:14px;margin-right:8px}
+.ak7 .th-kumanda button {background:#24493e;color:white;height:36px;min-width:36px;font-size:14px}
+.ak7 .th-kumanda button[aria-current=true],.ak7 .th-kumanda button:hover {background:#f9bd55;color:#092f25}
+.ak7 .th-kumanda .th-dur {padding:0 14px;margin-left:auto}
+@keyframes th-giris {from{opacity:.4;transform:translateY(10px)}}
+@keyframes th-foto-giris {from{opacity:.6;transform:scale(1.07)}}
+@media(max-width:760px){
+  .th-manset>a {display:flex;flex-direction:column}
+  .th-manset .th-resim {aspect-ratio:2.25;height:auto}
+  .th-spot {min-height:265px;gap:9px}
+  .ak7 .th-spot strong {-webkit-line-clamp:4}
+  .th-kumanda b {display:none}
+  .th-kumanda {gap:4px;padding:10px}
+  .ak7 .th-kumanda .th-dur {padding:0 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .th-manset .th-fotograf,.th-spot,.th-haber .th-fotograf {animation:none;transition:none;transform:none}
+}
