@@ -30,7 +30,7 @@ internal static class UyduAnalizi
         try
         {
             using var sure = CancellationTokenSource.CreateLinkedTokenSource(iptal);
-            sure.CancelAfter(TimeSpan.FromSeconds(110));
+            sure.CancelAfter(TimeSpan.FromSeconds(istek.Sensor is "s2" or "s3" ? 165 : 110));
             var python = Environment.GetEnvironmentVariable("ATKAS_PYTHON");
             var bilgi = new ProcessStartInfo(python ?? (OperatingSystem.IsWindows() ? "py" : "python3"))
             {

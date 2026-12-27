@@ -16,7 +16,7 @@ public class UyduController(IParselService parseller) : ControllerBase
         if (!istek.Onay || istek.Sensor is not ("s2" or "s1" or "s3" or "ls" or "smap" or "modis" or "modist"))
             return BadRequest(new { hata = "Uydu seçimi ve veri paylaşım onayı gerekli." });
         var gun = istek.End.DayNumber - istek.Start.DayNumber;
-        if (gun < 1 || gun > (istek.Sensor == "s3" ? 31 : 90) || istek.Start.Year < 2013 ||
+        if (gun < 1 || gun > (istek.Sensor == "s3" ? 31 : istek.Sensor == "s2" ? 366 : 90) || istek.Start.Year < 2013 ||
             istek.End > DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1))
             return BadRequest(new { hata = "Geçerli bir tarih aralığı seçin." });
         if (istek.Id is not > 0) return BadRequest(new { hata = "Önce tarlayı kaydedin." });

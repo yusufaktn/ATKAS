@@ -8,3 +8,20 @@
 @media(max-width:560px){.ak9 header img{width:86px;height:63px}.ak9 .a9actions,.ak9 .a9cards{gap:6px}.ak9 button{padding:8px;font-size:13px}.ak9 section,.ak9 article{padding:14px}.ak9 .a9hero{padding:16px}.ak9 .a9form{grid-template-columns:minmax(0,1fr)}.ak9 nav{display:grid;grid-template-columns:1fr 1fr}.ak9 nav button{justify-content:flex-start;font-size:13px;text-align:left}.ak9 nav button svg{flex-shrink:0}.ak9 .a9map{height:290px}.ak9 .a9pick{gap:6px}.ak9 .a9pick select{padding:8px}}
 .ak9 .a9cards article+article{margin-top:0}.ak9 .a9form label input{margin-bottom:0}.ak9 .a9hero .a9pick{min-width:0}.ak9 [hidden]{display:none!important}.ak9 details summary{margin:8px 0}.ak9 .a9legend span{font-size:13px}
 @media(max-width:560px){.ak9 .a9float{bottom:10px;right:12px;padding:10px 15px}.ak9 .a9cards article{padding:12px}.ak9 .a9cards article strong{font-size:17px}}
+
+.ak9 .uydu-izleme button[data-uydu-secim] {
+  display: block;
+  text-align: left;
+}
+.ak9 .uydu-izleme button[aria-pressed="true"] {
+  border-color: #166534;
+  background: #e2f3e7;
+  color: #13432a;
+}
+.ak9 .uydu-izleme .leaflet-container {
+  min-height: 320px;
+  isolation: isolate;
+}
+.ak9 .uydu-izleme fieldset {
+  min-width: 0;
+}

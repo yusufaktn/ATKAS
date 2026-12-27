@@ -1,6 +1,6 @@
 import { TarlaIkizi } from './components/ortak/TarlaIkizi.tsx';
 import { takip } from './engine/tarlaIkizi.ts';
-import { EkimOnerisi, useEkimGozlemi } from './components/ortak/EkimOnerisi.tsx';
+import { EkimOnerisi } from './components/ortak/EkimOnerisi.tsx';
 import { AylikIklimGrafigi } from './components/ortak/AylikIklimGrafigi.tsx';
 import {useState,useEffect,useRef} from 'react';
 import {LayoutDashboard,CalendarDays,CloudSun,Satellite,Droplets,History,ChartColumn,FileDown,MessageCircle,Map,ClipboardList,BookOpen,Leaf,ArrowUpRight,X} from 'lucide-react';
@@ -9,14 +9,15 @@ import {panelOzeti} from './services/panelOzeti.ts';
 import {tarlaDefteri} from './services/apiServices.ts';
 import type {Task} from './logic9.ts';
 import {day,yearNow,tl,nfmt,tr,rotation,alerts,bookText,err,type Book,type Snapshot,type Shot,type Weather} from './logic9.ts';
-import {Satellite as Sat,ndtext,ring} from './Maps9.tsx';
+import {AtkasUyduPaneli} from './AtkasUyduPaneli.tsx';
+import {ndtext,ring} from './Maps9.tsx';
 import {Water,WeatherBox,forecast} from './Water9.tsx';
 import {Plans,Compare,Past,type Scenario} from './Season9.tsx';
 import {deger8} from './Toprak8.ts';
 import './pro9.css';
 export type Hub9={guest?:boolean;initYear?:number;setYear?:(n:number)=>void;fields:ParselDto[];name:string;choose:(p:ParselDto)=>void};
 type Props=Hub9 & {p:ParselDto;r:DegerlendirmeYanitiDto;busy:boolean;map:()=>void;logout:()=>void;open:(s:'ozet'|'muhasebe'|'uydu'|'saglik'|'ekonomi'|'ilac')=>void};
-const tabs=['Genel bakış','Hava ve uyarılar','Uydu · Yeşillik haritası','Sulama','Geçmiş ve münavebe','İş takvimi','Ürün karşılaştır','PDF raporu'];
+const tabs=['Genel bakış','Hava ve uyarılar','Uydu · Tarla sağlığı','Sulama','Geçmiş ve münavebe','İş takvimi','Ürün karşılaştır','PDF raporu'];
 const icons=[LayoutDashboard,CloudSun,Satellite,Droplets,History,CalendarDays,ChartColumn,FileDown];
 const examples=['Geçen yıl ne kazandım?','Gübre giderim ne kadar?','Sıradaki işlerim neler?','Yeşillik nasıl değişti?','Hangi ürünleri inceleyeyim?'];
 function intent(q:string){
@@ -33,7 +34,7 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  useEffect(()=>{Rows(urunler?urunler.split('|').map(name=>({name,y:'',p:'',c:''})):[])},[urunler,p.id]);
  const id=p.id,owns=typeof id==='number'&&fields.some(x=>x.id===id),area=Number(p.alanDekar)||0;
  useEffect(()=>{S(undefined);W(undefined);Allow(false);Share('');Note('')},[id]);
- const gozlem=useEkimGozlemi(p);
+
  const ready=owns&&ring(p).length>=3;
  const root=useRef<HTMLDivElement>(null);
  const go=(t:number)=>{setTab(t);Note('');root.current?.scrollTo(0,0)};
@@ -142,7 +143,7 @@ export function Pro9({guest,initYear,setYear,fields,name,choose,p,r,busy,map,log
  </>}
  {(tab===1||tab===3)&&met}
  {tab===1&&(weather?<WeatherBox w={weather}/>:<section>Tahmin yüklendiğinde uyarılar burada görünür. Veri yokluğu risk olmadığı anlamına gelmez.</section>)}
- {tab===2&&<Sat key={id} p={p} s={shot} set={v=>{S(v);if(v)gozlem.ekle(v)}}/>}
+ {tab===2&&<AtkasUyduPaneli key={id} parsel={p} onShot={S}/>}
  <div hidden={tab!==3}><Water key={year} share={Share} p={p} w={weather} crop={crop}/></div>
  {tab===4&&d&&<Past rows={d.past} area={area}/>}
  {tab===5&&<p>İş planı panelden ayrılınca silinir. Deftere işlenen giderler kalıcıdır.</p>}

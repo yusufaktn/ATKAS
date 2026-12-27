@@ -103,3 +103,9 @@ emülatörü `demo-atkas` projesini, API ise ayrı bir PostgreSQL test veritaban
 Sunucuda `ConnectionStrings__Atkas`, `Auth__AdminEmail` ve `Firebase__WebApiKey`
 ortam değişkenlerini ayarlayın.
 Veritabanı migration’ını uygulayın ve yayın alan adını Firebase Authentication’a ekleyin.
+
+### Uydu işlemcisi
+
+API, kayıtlı parsel sahibinin onayıyla Python işlemcisini çağırır. Sunucuda Earth Engine erişimi olan bir hesapla `earthengine authenticate` çalıştırın ve kayıtlı proje kimliğini `ATKAS_EE_PROJECT` ile tanımlayın. Python ortamında `python -m pip install earthengine-api requests netCDF4 numpy` çalıştırın. API'yi başlatmadan önce `ATKAS_PYTHON` değişkenine bu ortamın Python çalıştırılabilir dosyasının tam yolunu atayın.
+
+Sentinel-3 için `ATKAS_CDSE_CLIENT_ID` ve `ATKAS_CDSE_CLIENT_SECRET` tanımlıysa Copernicus istatistik hizmeti kullanılır. Diğer kurulumlarda Microsoft Planetary Computer arşivindeki NetCDF dosyalarını okumak için netCDF4 ve NumPy gerekir. Bu sürüm yerel testte netCDF4 1.7.6 ile çalıştırıldı. SMAP L3 gözlemi yetersizse ekran L4 model tahminini ayrıca etiketler.

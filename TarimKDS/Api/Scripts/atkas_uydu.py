@@ -1,6 +1,6 @@
 # ATKAS_PRO_9
 """ATKAS: real satellite observations, no fabricated fallback. stdout is JSON."""
-import os, sys, json, math, base64, datetime as dt
+import os, sys, json, math, base64, datetime as dt, time
 
 class UserError(Exception): pass
 
@@ -51,6 +51,36 @@ function evaluatePixel(s){let ok=s.dataMask===1 && s.CLOUD===0 && s.LST>200 && s
     out['notes']=['Bölgesel gündüz yüzey sıcaklığı; hava sıcaklığı veya tek tarla sıcaklığı değildir. Kıyı ve karışık pikseller sonucu etkileyebilir.','Günlük mozaik; tam çekim saati gösterilmez. CLOUD=0, sıcaklık ve belirsizlik sınırları ile muhafazakâr eleme. Geçerli kapsama en az %50.']
     return out
 
+def modeled_soil(ee, region, start, end):
+    collection = 'NASA/SMAP/SPL4SMGP/008'
+    result = base('smap')
+    result.update(name='SMAP L4 · yüzey nemi model tahmini',collection=collection,scale=11000,
+                  source='https://developers.google.com/earth-engine/datasets/catalog/NASA_SMAP_SPL4SMGP_008')
+    result['notes']=['SMAP L3 için yeterli kaliteli gözlem alınamadı. L4, uydu ve kara yüzeyi modelinden elde edilen bölgesel tahmindir. Üst 5 cm için son 24 güne kadar günde bir örnek gösterilir.']
+    images = (ee.ImageCollection(collection).filterDate(start,end)
+              .filter(ee.Filter.calendarRange(6,8,'hour')).sort('system:time_start',False).limit(24))
+    def measure(item):
+        image=ee.Image(item)
+        moisture=image.select('sm_surface')
+        value=moisture.updateMask(moisture.gte(0).And(moisture.lte(0.9)))
+        total=moisture.unmask(0,False).multiply(0).add(1).rename('all')
+        stats=value.addBands(total).reduceRegion(
+            reducer=ee.Reducer.mean().combine(ee.Reducer.count(),sharedInputs=True),
+            geometry=region,scale=11000,maxPixels=200000)
+        return ee.Feature(None,stats.set('ms',image.get('system:time_start')))
+    for offset in range(0,24,6):
+        features=ee.FeatureCollection(images.toList(6,offset).map(measure)).getInfo()['features']
+        for feature in features:
+            data=feature['properties']
+            count=data.get('sm_surface_count',0)
+            total=data.get('all_count',0)
+            if count>=3 and total and count/total>=.7 and finite(data.get('sm_surface_mean')):
+                stamp=date_string(data['ms'])
+                result['rows'].append(dict(date=stamp,id=stamp,pixels=count,coverage=round(100*count/total,1),
+                                           values={'Nem_m3_m3':roundval(data['sm_surface_mean'])}))
+        if len(features)<6: break
+    return result
+
 def ee_analyze(sensor, coords,start,end):
     import ee
     import requests
@@ -93,8 +123,23 @@ def ee_analyze(sensor, coords,start,end):
     if sensor=='s1':
         col=col.filter(ee.Filter.eq('instrumentMode','IW')).filter(ee.Filter.eq('orbitProperties_pass','DESCENDING')).filter(ee.Filter.listContains('transmitterReceiverPolarisation','VV')).filter(ee.Filter.listContains('transmitterReceiverPolarisation','VH')).filter(ee.Filter.eq('resolution_meters',10))
     if sensor=='ls': col=col.filter(ee.Filter.eq('PROCESSING_LEVEL','L2SP'))
-    col=col.sort('system:time_start',False).limit(24)
+    season = sensor=='s2' and (dt.date.fromisoformat(end)-dt.date.fromisoformat(start)).days > 90
+    if season:
+        # Sample the season rather than exhausting the quota on its final month.
+        periods=[]
+        begin=dt.date.fromisoformat(start)
+        until=dt.date.fromisoformat(end)
+        while begin<until:
+            stop=min(begin+dt.timedelta(days=30),until)
+            periods.append(col.filterDate(begin.isoformat(),stop.isoformat()).sort('CLOUDY_PIXEL_PERCENTAGE').limit(2))
+            begin=stop
+        recent=col.sort('system:time_start',False).limit(4)
+        for period in periods: recent=recent.merge(period)
+        col=ee.ImageCollection(recent.distinct(['system:time_start'])).sort('system:time_start',False)
+    else:
+        col=col.sort('system:time_start',False).limit(24)
     n=col.size().getInfo()
+    if not n and sensor=='smap': return modeled_soil(ee,region,start,end)
     if not n: out['notes']=['Seçili dönemde bu veri koleksiyonunda görüntü bulunamadı.'];return out
     if sensor=='s1':
         orbit=ee.Image(col.first()).get('relativeOrbitNumber_start').getInfo();col=col.filter(ee.Filter.eq('relativeOrbitNumber_start',orbit));out['notes'].append('Karşılaştırma: DESCENDING, göreli yörünge '+str(orbit)+'. VV/VH dB; toprak nemi veya hastalık ölçümü değildir.')
@@ -138,12 +183,32 @@ def ee_analyze(sensor, coords,start,end):
         seen.add(day);first=next(iter(quality.values()));out['rows'].append({'date':date_string(p['date_ms']),'id':p['id'],'values':vals,'quality':quality,'coverage':first['coverage'],'pixels':first['pixels']})
     out['rows'].sort(key=lambda r:r['date'],reverse=True)
     out['notes'].append('En yeni en fazla 24 aday sahne tarandı. Geçerli örnek kapsaması ≥%70; genellikle en az 5 piksel (SMAP 3). Boş değer hesaplanmaz. Tarihler UTC; MODIS tarihleri kompozit başlangıcıdır.')
+    if season:
+        out['notes'][-1]='Her 30 günlük dönemde bulut oranı en düşük iki aday ve son dört sahne tarandı. Açık hücre oranı en az %70 olan günler gösterilir.'
     if sensor=='s2':
         out['notes']+=['SCL 4/5: bitki ve çıplak zemin; bulut, gölge, kar, su ve belirsiz sınıflar dışarıda. NDVI/EVI yeşillik, NDMI su içeriği göstergesi, NDRE kırmızı kenar göstergesi, BSI açık zemin göstergesi; hiçbiri hastalık veya gübre dozu değildir.','Tüm sayısal karşılaştırmalar 20 m ortak ızgarada. Renkler indeks büyüklüğüdür, sağlık teşhisi değildir. Mevsim, ekim ve hasat değişimleri etkiler.']
         latest=next((r for r in out['rows'] if 'NDVI' in r['values']),None)
+        def observation(record):
+            millis = round(dt.datetime.fromisoformat(record['date'].replace('Z','+00:00')).timestamp()*1000)
+            return s2(ee.Image(col.filter(ee.Filter.eq('system:time_start',millis)).first()))
+
+        out['grids']=[]
+        for record in out['rows'][:2]:
+            try:
+                indices=observation(record).select(['NDVI','NDRE','NDMI'])
+                samples=ee.Image.pixelLonLat().select(['latitude','longitude']).addBands(indices).reduceRegion(
+                    reducer=ee.Reducer.toList(5), geometry=region, crs=crs, scale=scale,
+                    maxPixels=2000000, tileScale=2)
+                cells=samples.get('list').getInfo() or []
+                valid=[[round(x,6) for x in v] for v in cells if all(finite(x) for x in v)]
+                if not valid: break
+                out['grids'].append({'date':record['date'],'cells':valid})
+            except Exception:
+                out['notes'].append(record['date'][:10]+' için harita hücreleri alınamadı.')
+                break
         if latest:
             try:
-                im=s2(ee.Image(col.filter(ee.Filter.eq('system:index',latest['id'])).first()))
+                im=observation(latest)
                 # ATKAS: one georeferenced image on the same grid as the parcel summary.
                 nd=im.select('NDVI').reproject(crs='EPSG:32635',scale=20).clip(region)
                 zones=nd.gte(.2).add(nd.gte(.4)).add(nd.gte(.6)).toByte()
@@ -155,21 +220,106 @@ def ee_analyze(sensor, coords,start,end):
                 if len(rr.content)<2000000 and rr.content.startswith(b'\x89PNG\r\n\x1a\n'):out['image']='data:image/png;base64,'+base64.b64encode(rr.content).decode();out['imageDate']=latest['date']
             except Exception:out['notes'].append('NDVI görüntüsü alınamadı; sayısal kayıtlar korunuyor.')
     if sensor=='ls':out['notes'].append('NDVI 30 m; yüzey sıcaklığı yaklaşık 100 m doğal termal çözünürlüğe göre hesaplanır. Hava sıcaklığı değildir. Küçük tarlada termal veri çıkmayabilir.')
+    if sensor=='smap' and not out['rows']:return modeled_soil(ee,region,start,end)
     if sensor=='smap':out['notes'].append('9 km bölgesel yüzey nemi, m³/m³; kök bölgesi veya tarlanın sulama ihtiyacı değildir. Kıyı/karışık pikselleri göz önünde bulundurun.')
     if sensor=='modis':out['notes'].append('250 m, 16 günlük bitki örtüsü kompoziti; yalnızca iyi kalite. Bölgesel yeşillik göstergesidir, tek başına kuraklık tanısı değildir.')
     if sensor=='modist':out['notes'].append('1 km, 8 günlük gündüz yüzey sıcaklığı kompoziti; hava sıcaklığı değil. QC_Day iyi kalite ve LST hata sınıfı ≤1 K.')
     return out
 
+
+def archive_s3(coords, start, end):
+    """Daytime Sentinel-3 LST observations from the public Planetary Computer archive."""
+    import requests
+    import netCDF4
+    import numpy as np
+    from concurrent.futures import ThreadPoolExecutor
+    from urllib.parse import urlsplit
+
+    out = base('s3')
+    collection = 'sentinel-3-slstr-lst-l2-netcdf'
+    out.update(collection=collection, source='https://planetarycomputer.microsoft.com/dataset/'+collection)
+    lon = round((min(p[0] for p in coords)+max(p[0] for p in coords))/2, 3)
+    lat = round((min(p[1] for p in coords)+max(p[1] for p in coords))/2, 3)
+    dx = 5/(111.32*math.cos(math.radians(lat)))
+    dy = 5/111.32
+    api = 'https://planetarycomputer.microsoft.com/api/'
+    params = dict(collections=collection, bbox=f'{lon-dx},{lat-dy},{lon+dx},{lat+dy}',
+                  datetime=start+'T00:00:00Z/'+end+'T00:00:00Z', limit=100)
+    response = requests.get(api+'stac/v1/search',params=params,timeout=15)
+    response.raise_for_status()
+    scenes = [f for f in response.json()['features']
+              if f['properties'].get('sat:orbit_state')=='descending'
+              and start<=f['properties']['datetime'][:10]<end]
+    scenes.sort(key=lambda f:f['properties']['datetime'],reverse=True)
+
+    def fetch(href):
+        def allowed(url):
+            parts = urlsplit(url)
+            return parts.scheme=='https' and parts.hostname=='sentinel3euwest.blob.core.windows.net'
+        if not allowed(href): raise UserError('Uydu arşiv adresi tanınmadı.')
+        signed = requests.get(api+'sas/v1/sign',params={'href':href},timeout=8)
+        signed.raise_for_status()
+        url = signed.json()['href']
+        if not allowed(url): raise UserError('Uydu dosya adresi doğrulanamadı.')
+        res = requests.get(url,timeout=14,allow_redirects=False)
+        res.raise_for_status()
+        return res.content
+
+    failures = 0
+    deadline = time.monotonic()+68
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for scene in scenes[:6]:
+            if time.monotonic()>deadline:
+                out['notes'].append('Süre sınırında tamamlanan gözlemler gösteriliyor.')
+                break
+            stamp = scene['properties']['datetime']
+            if any(row['date'][:10]==stamp[:10] for row in out['rows']): continue
+            try:
+                files = [scene['assets'][k]['href'] for k in ('slstr-geodetic-in','slstr-flags-in','lst-in')]
+                geo,flags,temps = pool.map(fetch,files)
+                with netCDF4.Dataset('geo',memory=geo) as ds:
+                    y,x = ds['latitude_in'][:],ds['longitude_in'][:]
+                    area = ((np.abs(y-lat)<=dy)&(np.abs(x-lon)<=dx)).filled(False)
+                total = int(area.sum())
+                if total<50: continue
+                with netCDF4.Dataset('flags',memory=flags) as ds:
+                    band = ds['confidence_in']
+                    mask = dict(zip(band.flag_meanings.split(),band.flag_masks))
+                    flags = band[:][area].filled(0)
+                    clear = (flags & mask['summary_cloud']==0) & (flags & mask['snow']==0)
+                    land = (flags & mask['land']!=0) & (flags & mask['day']!=0)
+                with netCDF4.Dataset('lst',memory=temps) as ds:
+                    kelvin = ds['LST'][:][area].filled(np.nan)
+                    error = ds['LST_uncertainty'][:][area].filled(np.nan)
+                    good = (ds['exception'][:][area].filled(1)==0)
+                valid = clear & land & good & (kelvin>200) & (kelvin<360) & (error>=0) & (error<=5)
+                count = int(valid.sum())
+                if count<total*.5: continue
+                values = dict(LST_C=round(float(kelvin[valid].mean())-273.15,3),
+                              LST_belirsizlik_K=round(float(error[valid].mean()),3))
+                out['rows'].append(dict(id=scene['id'],date=stamp,pixels=count,
+                                        coverage=round(100*count/total,1),values=values))
+            except (requests.RequestException, OSError, KeyError, ValueError, RuntimeError):
+                failures += 1
+    if scenes and failures and not out['rows'] and failures==min(len(scenes),6):
+        raise UserError('Sentinel-3 arşivinden sıcaklık verisi okunamadı. Daha sonra yeniden deneyin.')
+    out['notes']+=['Microsoft Planetary Computer üzerinden en yeni altı gündüz sahnesi taranır. Yaklaşık 10 × 10 km çevrede bulut ve kar elenir. En az %50 geçerli kapsama aranır.']
+    if failures: out['notes'].append('Bazı görüntüler arşivden alınamadı.')
+    return out
+
 def main():
     d=json.load(sys.stdin);sensor=d['sensor'];coords=d['coords'];end=d['end'];start=d['start']
     if sensor not in SOURCES:raise UserError('Uydu seçimi geçersiz.')
-    if sensor=='s3':return cdse_s3(coords,start,end)
+    if sensor=='s3':
+        if os.getenv('ATKAS_CDSE_CLIENT_ID') and os.getenv('ATKAS_CDSE_CLIENT_SECRET'):
+            return cdse_s3(coords,start,end)
+        return archive_s3(coords,start,end)
     return ee_analyze(sensor,coords,start,end)
 
 if __name__=='__main__':
     try: result=main();print(json.dumps({'ok':True,'data':result},ensure_ascii=True,allow_nan=False))
     except UserError as e:print(json.dumps({'ok':False,'error':str(e)},ensure_ascii=True))
-    except ModuleNotFoundError:print(json.dumps({'ok':False,'error':'Python earthengine-api veya requests paketi eksik. Kurulum kılavuzunu uygulayın.'},ensure_ascii=True))
+    except ModuleNotFoundError:print(json.dumps({'ok':False,'error':'Uydu işlemcisi için gerekli Python paketleri eksik. Kurulum kılavuzunu uygulayın.'},ensure_ascii=True))
     except Exception as e:
         # Do not emit tokens, credentials, or provider request details to browser/log.
         print(json.dumps({'ok':False,'error':'Uydu sorgusu tamamlanamadı. Veri servisi, proje yetkisi veya kota kontrol edilmeli. ('+type(e).__name__+')'},ensure_ascii=True))

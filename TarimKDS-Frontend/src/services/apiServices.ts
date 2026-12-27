@@ -427,9 +427,9 @@ export function tarlaDefteri(parselId: number, yil: number) {
   };
 }
 
-async function panelIstek(yol: string, body?: unknown, method = body === undefined ? 'GET' : 'POST') {
+async function panelIstek(yol: string, body?: unknown, method = body === undefined ? 'GET' : 'POST', signal?:AbortSignal) {
   const res = await yetkiliIstek(yol, {
-    method, cache: 'no-store',
+    method, signal, cache: 'no-store',
     headers: body === undefined ? {} : {'Content-Type':'application/json'},
     body: JSON.stringify(body),
   });
@@ -439,7 +439,7 @@ async function panelIstek(yol: string, body?: unknown, method = body === undefin
 }
 
 export const AtkasUyduService = {
-  analiz: (data: unknown) => panelIstek('/atkas-uydu/analiz', data),
+  analiz: (data: unknown, signal?: AbortSignal) => panelIstek('/atkas-uydu/analiz', data, 'POST', signal),
 };
 export const AtkasSaglikService = {
   oku: (id: number) => panelIstek('/atkas-saglik/'+id),
