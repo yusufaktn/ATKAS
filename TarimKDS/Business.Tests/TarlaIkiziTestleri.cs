@@ -46,6 +46,25 @@ public class TarlaIkiziTestleri
         }
     }
 
+    [Fact]
+    public async Task TakvimSadeceSahibineAitVeEskiSurumKaydiEzemez()
+    {
+        var istek = new UretimTakvimiDto(0, [new("el-1", new(2025, 5, 9), "bitti", "Kontrol")]);
+        var yeni = await servis.TakvimKaydet(1, istek, Sahip);
+        Assert.Equal(1, yeni.Surum);
+        Assert.Equal(istek.Islemler, (await servis.Kaydet(Istek(Ekili), Sahip, false)).Takvim!.Islemler);
+        Assert.Null((await servis.Listele("b@example.test")).Single().Takvim);
+        Assert.Equal(IsKuraliHatasi.Yetkisiz, (await Assert.ThrowsAsync<IsKuraliException>(() =>
+            servis.TakvimKaydet(1, yeni, "b@example.test"))).Hata);
+        Assert.Equal(IsKuraliHatasi.Cakisma, (await Assert.ThrowsAsync<IsKuraliException>(() =>
+            servis.TakvimKaydet(1, istek, Sahip))).Hata);
+        foreach (var hatali in new[] { yeni with { HatirlatmaGun = -1 },
+            yeni with { Islemler = [..yeni.Islemler, ..yeni.Islemler] },
+            yeni with { Islemler = [yeni.Islemler[0] with { Tarih = DateOnly.MaxValue }] } })
+            Assert.Equal(IsKuraliHatasi.GecersizIstek, (await Assert.ThrowsAsync<IsKuraliException>(() =>
+                servis.TakvimKaydet(1, hatali, Sahip))).Hata);
+    }
+
     private sealed class Sinir : ISinirServisi
     {
         public SinirSonucu Dogrula(string? poligon) => new("Iceride");

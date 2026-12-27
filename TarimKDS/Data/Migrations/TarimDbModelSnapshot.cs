@@ -239,6 +239,10 @@ namespace Data.Migrations
                     b.Property<string>("SahipEposta")
                         .HasColumnType("text");
 
+                    b.Property<string>("TakvimJson")
+                        .IsConcurrencyToken()
+                        .HasColumnType("jsonb");
+
                     b.Property<DateTime>("UpdateDate")
                         .HasColumnType("timestamp with time zone");
 

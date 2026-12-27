@@ -1,5 +1,6 @@
+import {useTakvimBildirimleri} from './hooks/useTakvimBildirimleri.ts';
 import { ekimHatasi } from './engine/tarlaIkizi.ts';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useMemo, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { KayitliTarlalarCekmecesi } from './components/harita/KayitliTarlalarCekmecesi.tsx';
 import { TarlaHaritasi } from './components/harita/TarlaHaritasi.tsx';
 import {
@@ -55,6 +56,10 @@ export default function App() {
   const { cizimTemizlendi, parselListesiniTemizle, parselleriYenile, setAktifToprak, setCizimIstegiTetik } = alan;
   const oturumlu = Boolean(kullanici);
   const rol = kullanici?.rol;
+  const tarlalar=useMemo(()=>alan.kayitliParseller.filter(p =>
+    kullanici && !p.ornekMi && p.sahipEposta?.toLowerCase()===kullanici.eposta.toLowerCase()
+  ),[alan.kayitliParseller,kullanici]);
+  const bildirim=useTakvimBildirimleri(rol==='ciftci'?oturumUid:null,tarlalar);
 
   useLayoutEffect(() => {
     const onceki = oncekiOturum.current;
@@ -183,7 +188,12 @@ export default function App() {
         hub9={{
           guest: !kullanici,
           name: kullanici?.adSoyad || 'Misafir',
-          fields: alan.kayitliParseller.filter(p => kullanici && !p.ornekMi && p.sahipEposta?.toLowerCase() === kullanici.eposta.toLowerCase()),
+          fields:tarlalar, bildirim, takvimKaydet:alan.takvimKaydet,
+          ekimKaydet:async(p,t)=>{
+            if(!await alan.tarlaKaydet(p,t))throw new Error('Ürün kaydedilemedi. Tarla bilgilerini ve bağlantıyı kontrol edin.');
+            alan.setAktifToprak(t);
+            await alan.analizCalistir(p,t);
+          },
           choose: p => handleParselSec(p, true),
         }}
         parsel={alan.aktifParsel} toprak={alan.aktifToprak} iklim={alan.aktifIklim}

@@ -23,6 +23,7 @@ import type {
   DegerlendirmeYanitiDto,
   IklimOzetiDto,
   TahminSonucu,
+  TakvimVerisi,
   KullaniciProfilDto,
   KayitIstegi,
   KullaniciRolu,
@@ -210,6 +211,11 @@ export const SinirService = {
 };
 
 export const ParselService = {
+  async takvimKaydet(id:number, veri:TakvimVerisi):Promise<TakvimVerisi> {
+    const res = await yetkiliIstek('/parseller/'+id+'/takvim',{method:'PUT',body:JSON.stringify(veri)});
+    if(!res.ok)throw new Error(await hataMesajiCoz(res,'Takvim kaydedilemedi. Sayfayı yenileyip yeniden deneyin.'));
+    return res.json();
+  },
   async listele(oturumlu: boolean): Promise<ParselDto[]> {
     if (!oturumlu) return [];
     try {
@@ -234,7 +240,7 @@ export const ParselService = {
 
     const res = await yetkiliIstek('/parseller', {
       method: 'POST',
-      body: JSON.stringify(hazirParsel),
+      body: JSON.stringify({...hazirParsel,takvim:undefined}),
     });
     if (!res.ok) throw new Error(await hataMesajiCoz(res, 'Tarla kaydedilemedi.'));
     return await res.json();

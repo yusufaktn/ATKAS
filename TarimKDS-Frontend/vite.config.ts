@@ -40,7 +40,7 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
-          for (const dosya of ['atkas-bilgi-bankasi.json', 'ak7/logo.webp']) {
+          for (const dosya of ['atkas-bilgi-bankasi.json', 'ak7/logo.webp', 'takvim-sw.js']) {
             fs.cpSync(path.resolve(import.meta.dirname, 'public', dosya), path.resolve(distDir, dosya));
           }
           const logo = 'assets/aistudio/WhatsApp_Image_2026-11-29_at_21.11.21_247e7942.jpeg';

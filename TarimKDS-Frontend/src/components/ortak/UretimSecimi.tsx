@@ -3,7 +3,7 @@ import type { ToprakAnaliziDto as Toprak } from '../../types/tarim.ts';
 import { ATKAS_URUN_ADLARI } from '../../engine/atkasOnDegerlendirme.ts';
 import { amacSec, bugun, ekimHatasi, gozlemSifirla, ilce, takip } from '../../engine/tarlaIkizi.ts';
 
-const urunler = [...new Set([...ATKAS_URUN_ADLARI, ...Object.keys(ilce), 'Mısır (danelik)', 'Kuru fasulye', 'Kuru soğan','Marul','Bezelye','Ispanak'])].sort((a,b)=>a.localeCompare(b,'tr'));
+export const urunler = [...new Set([...ATKAS_URUN_ADLARI, ...Object.keys(ilce), 'Mısır (danelik)', 'Kuru fasulye', 'Kuru soğan','Marul','Bezelye','Ispanak'])].sort((a,b)=>a.localeCompare(b,'tr'));
 const stil = 'mt-1 block min-h-11 min-w-0 w-full rounded-lg border border-stone-300 bg-white p-2 font-normal';
 export const saglik = {iyi:'İyi', belirti:'Belirti var', zayif:'Zayıf'};
 export const risk = {dusuk:'Düşük', orta:'Orta', yuksek:'Yüksek'};

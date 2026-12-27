@@ -26,6 +26,12 @@ public class ParselController(IParselService servis) : ControllerBase
         StatusCode(201, await servis.Kaydet(istek, Eposta!, User.IsInRole("admin")));
 
     [Authorize(Policy = "Aktif")]
+    [HttpPut("parseller/{id:int}/takvim")]
+    [RequestSizeLimit(524288)]
+    public Task<UretimTakvimiDto> Takvim(int id, UretimTakvimiDto istek) =>
+        servis.TakvimKaydet(id, istek, Eposta!);
+
+    [Authorize(Policy = "Aktif")]
     [HttpDelete("parseller/{id:int}")]
     public async Task<IActionResult> Sil(int id)
     {

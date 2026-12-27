@@ -284,6 +284,13 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
     setKayitliParseller((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  const takvimKaydet = useCallback(async (id:number, veri:NonNullable<ParselDto['takvim']>) => {
+    const takvim = await ParselService.takvimKaydet(id,veri);
+    const uygula=(p:ParselDto)=>p.id===id && (p.takvim?.surum??0)<takvim.surum ? {...p,takvim} : p;
+    setKayitliParseller(prev=>prev.map(uygula));
+    setAktifParsel(uygula);
+  }, []);
+
   const parselIncelemeGuncelle = useCallback((guncelParsel: ParselDto) => {
     setKayitliParseller((prev) =>
       prev.map((p) => (p.id === guncelParsel.id ? guncelParsel : p))
@@ -321,6 +328,7 @@ export function useTarlaCalismaAlani(haritaAktif: boolean) {
     parselSec,
     tarlaKaydet,
     parselSil,
+    takvimKaydet,
     parselIncelemeGuncelle,
   };
 }

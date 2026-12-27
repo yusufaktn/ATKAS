@@ -22,6 +22,8 @@ namespace Entity
         [Column(TypeName = "jsonb")]
         public string PoligonKoordidantJson { get; set; } = "[]";
         public double? AlanDekar { get; set; }
+        [ConcurrencyCheck, Column(TypeName = "jsonb")]
+        public string? TakvimJson { get; set; }
         public bool OrnekMi { get; set; }
         public string? SahipEposta { get; set; }
         public MuhendisIncelemesi? MuhendisIncelemesi { get; set; }

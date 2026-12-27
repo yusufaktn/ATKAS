@@ -70,7 +70,13 @@ export interface ToprakAnaliziDto {
 
 export type SinirDurumu = 'CizimYok' | 'Iceride' | 'Disarida' | 'Gecersiz' | 'KatmanYok';
 
+export type TakvimIslemi = {
+  id:string; tarih:string; durum:'acik'|'bitti'|'atla'; baslik?:string|null; urun?:string|null;
+};
+export type TakvimVerisi = {surum:number; islemler:TakvimIslemi[]; hatirlatmaGun:number};
+
 export interface ParselDto {
+  takvim?: TakvimVerisi|null;
   kullanim8?: 'tarla'|'bahce'|'nadas'|'diger'|'';
   araziDurumu?: 'taslak'|'onayli';
   sulamaDurumu?: 'var'|'yok'|'bilinmiyor';
