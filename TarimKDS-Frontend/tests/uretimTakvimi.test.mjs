@@ -82,3 +82,9 @@ test('iCalendar alarmı, Türkiye saati ve Türkçe satır güvenliği',()=>{
   assert.ok(dosya.split('\r\n').every(s=>Buffer.byteLength(s)<=75));
   assert.equal(dosya.match(/BEGIN:VALARM/g).length,ara(p,2027).length);
 });
+
+test('Kişisel görevler takvim yılı değiştiğinde eski yılda kalır',()=>{
+  const p={id:2,takvim:plan([{id:'el-test',baslik:'Kontrol',durum:'bitti',tarih:'2026-12-25'}])};
+  assert.ok(ara(p,2026).some(i=>i.id==='el-test'&&i.done));
+  assert.ok(!ara(p,2027).some(i=>i.id==='el-test'));
+});
